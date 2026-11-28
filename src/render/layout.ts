@@ -6,7 +6,7 @@ import { pieceArea, placePieces, seeThrough, type PlacedPiece } from './pieces'
 import { BLOCK_GAP, columnX, MIN_MARGIN, PAGE, spanWidth } from './grid'
 import { PT_TO_MM, type Measure } from './measure'
 import { homePosition, photoRatio, photoFrame } from './photo'
-import { themeOf } from './themes'
+import { themeFor } from './themes'
 import { outline, type Item, type Line } from './types'
 
 const BOTTOM = PAGE.height - PAGE.margin
@@ -86,7 +86,7 @@ const PAD = 2
 export function effectiveBlocks(project: Project): Block[] {
   const own = project.layout.blocks.filter((b) => !b.auto)
   const styles = new Map(project.layout.blocks.map((b) => [b.id, b.style]))
-  const theme = themeOf(project.template)
+  const theme = themeFor(project)
   const have = new Set(own.map((b) => b.id))
   const page = Math.max(0, ...own.map((b) => b.page))
   const y = Math.max(PAGE.margin, ...own.filter((b) => b.page === page).map((b) => b.y + 1))
@@ -180,7 +180,7 @@ function faint(project: Project, pages: Placed[][], pieces: PlacedPiece[]) {
   const texts = [
     ...pages
       .flat()
-      .flatMap((b) => (b.id === 'header' && themeOf(project.template).header.band ? [] : b.items)),
+      .flatMap((b) => (b.id === 'header' && themeFor(project).header.band ? [] : b.items)),
     ...pieces.flatMap((p) => (p.piece.kind === 'text' ? p.items : [])),
   ].flatMap((i) => (i.kind === 'text' ? [i.color] : []))
   if (!paper) return texts.length > 0
@@ -232,7 +232,7 @@ export function layoutSheet(
   pieces: PlacedPiece[]
   warnings: Warning[]
 } {
-  const theme = themeOf(project.template)
+  const theme = themeFor(project)
   const ratio = photoRatio(project)
   const stored = project.layout.photo.position
   const at = stored ?? homePosition(ratio ?? 1, theme.photo)

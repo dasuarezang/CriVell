@@ -2,7 +2,7 @@ import type { Project } from '../model/schema'
 import { sectionTitle, writeBody, type ContentWriter } from '../render/content'
 import { layoutSheet } from '../render/layout'
 import { measure } from '../render/measure'
-import { themeOf } from '../render/themes'
+import { themeFor } from '../render/themes'
 
 export type Row =
   | { kind: 'name' | 'headline' | 'bullet'; text: string }
@@ -43,7 +43,7 @@ export const encodeUrl = (url: string) =>
 function recorder(project: Project) {
   const rows: Row[] = []
   // sin casillas: en Word y .tex las etiquetas van en una línea
-  const theme = { ...themeOf(project.template), chips: null }
+  const theme = { ...themeFor(project), chips: null }
   const writer: ContentWriter = {
     theme,
     lines: rows,
@@ -87,14 +87,15 @@ function recorder(project: Project) {
   return { writer, rows }
 }
 
-function headerRows({ header, template }: Project): Row[] {
+function headerRows(project: Project): Row[] {
+  const { header } = project
   const rows: Row[] = []
   const contact = (text: string, url?: string) =>
     rows.push({ kind: 'text', text, font: 'regular', soft: true, url })
   if (clean(header.name)) rows.push({ kind: 'name', text: clean(header.name) })
   if (clean(header.headline)) rows.push({ kind: 'headline', text: clean(header.headline) })
   const data = [header.location, header.email, header.phone].map(clean).filter(Boolean)
-  if (data.length) contact(data.join(themeOf(template).header.separator || ' · '))
+  if (data.length) contact(data.join(themeFor(project).header.separator || ' · '))
   for (const link of header.links) {
     const url = clean(link.url)
     const text = [clean(link.label), url].filter(Boolean).join(': ')

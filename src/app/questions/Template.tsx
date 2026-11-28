@@ -1,7 +1,9 @@
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import { OpenButton } from '../../import/OpenButton'
+import { setArtStyle } from '../../model/decor'
 import { setTemplate } from '../../model/operations'
+import { ART_STYLES } from '../../model/schema'
 import { SheetThumb } from '../../render/SheetView'
 import type { Template as Kind } from '../../render/themes'
 import type { QuestionProps } from './types'
@@ -60,6 +62,25 @@ export function Template({ project, update, onFile }: QuestionProps) {
           </label>
         ))}
       </div>
+      {project.template === 'art' && (
+        <div role="radiogroup" aria-label={t('template.style')} className="flex flex-col">
+          <p aria-hidden="true" className="m-0 font-bold">
+            {t('template.style')}
+          </p>
+          {ART_STYLES.map((style) => (
+            <label key={style} className="flex min-h-11 cursor-pointer items-center gap-3">
+              <input
+                type="radio"
+                name="art-style"
+                checked={project.layout.artStyle === style}
+                onChange={() => update((p) => setArtStyle(p, style))}
+                className="size-5 shrink-0 cursor-pointer accent-ink"
+              />
+              {t(`template.styles.${style}`)}
+            </label>
+          ))}
+        </div>
+      )}
       <p className="m-0 text-sm">{t('template.change')}</p>
       {(project.layout.blocks.some((b) => !b.auto) || project.layout.photo.position) && (
         <p className="m-0 text-sm">{t('template.kept')}</p>

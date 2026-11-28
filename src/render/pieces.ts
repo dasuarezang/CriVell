@@ -3,7 +3,7 @@ import type { Placed } from './layout'
 import { measure, PT_TO_MM, sanitize, type FontName } from './measure'
 import { jpegSize, turnedSize } from './photo'
 import { STICKERS, stickerItems } from './stickers'
-import { themeOf } from './themes'
+import { themeFor } from './themes'
 import type { Item } from './types'
 
 /** Una pieza suelta ya colocada: sus elementos van medidos desde el centro. */
@@ -52,7 +52,7 @@ function shape(project: Project, piece: Piece): { w: number; h: number; items: I
     }
   }
   if (piece.kind === 'text') {
-    const theme = themeOf(project.template)
+    const theme = themeFor(project)
     const font: FontName = piece.font === 'hand' ? 'hand' : theme.body
     const lines = piece.text.split('\n').map((line) => sanitize(line, font).text)
     const step = piece.size * PT_TO_MM * 1.2

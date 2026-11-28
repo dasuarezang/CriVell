@@ -158,6 +158,8 @@ export const ca: Dictionary = {
     cancel: 'Moviment cancel·lat.',
   },
   template: {
+    style: 'Estil del full artístic',
+    styles: { notebook: 'Quadern', typewriter: "Màquina d'escriure", collage: 'Collage' },
     ats: { name: 'Clàssic', hint: 'El que millor llegeixen els filtres d’empresa.' },
     word: { name: 'Compacte', hint: 'Molt en poc espai. També en Word.' },
     modern: { name: 'Modern', hint: 'Dues columnes, per donar-lo a una persona.' },

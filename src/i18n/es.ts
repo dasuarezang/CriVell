@@ -156,6 +156,8 @@ export const es = {
     cancel: 'Movimiento cancelado.',
   },
   template: {
+    style: 'Estilo de la hoja artística',
+    styles: { notebook: 'Cuaderno', typewriter: 'Máquina de escribir', collage: 'Collage' },
     ats: { name: 'Clásica', hint: 'La que mejor leen los filtros de empresa.' },
     word: { name: 'Compacta', hint: 'Mucho en poco sitio. También en Word.' },
     modern: { name: 'Moderna', hint: 'Dos columnas, para entregarla a una persona.' },

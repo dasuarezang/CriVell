@@ -158,6 +158,8 @@ export const en: Dictionary = {
     cancel: 'Move cancelled.',
   },
   template: {
+    style: 'Style of the art page',
+    styles: { notebook: 'Notebook', typewriter: 'Typewriter', collage: 'Collage' },
     ats: { name: 'Classic', hint: 'The one company filters read best.' },
     word: { name: 'Compact', hint: 'A lot in little space. Also in Word.' },
     modern: { name: 'Modern', hint: 'Two columns, to hand to a person.' },

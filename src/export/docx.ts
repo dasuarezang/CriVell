@@ -21,7 +21,7 @@ import JSZip from 'jszip'
 import type { Project } from '../model/schema'
 import { layoutSheet, type PlacedPhoto } from '../render/layout'
 import { measure } from '../render/measure'
-import { themeOf } from '../render/themes'
+import { themeFor } from '../render/themes'
 import { encodeUrl, clean, outlineOf, type Part, type Row } from './outline'
 import { packText } from './payload'
 
@@ -54,7 +54,7 @@ function photoRun(data: string, photo: PlacedPhoto) {
 }
 
 function paragraphs(project: Project, part: Part): Paragraph[] {
-  const theme = themeOf(project.template)
+  const theme = themeFor(project)
   const band = theme.header.band
   const header = part.sectionId === 'header'
   const accent = hex(part.accent ?? theme.accent)
@@ -182,7 +182,7 @@ async function attach(docx: Uint8Array, data: Project): Promise<Uint8Array> {
 
 /** El Word de la hoja compacta: mismo contenido y orden; la maqueta es aproximada. */
 export async function buildDocx(project: Project, data: Project | null): Promise<Uint8Array> {
-  const theme = themeOf(project.template)
+  const theme = themeFor(project)
   const body = outlineOf(project).flatMap((part) => paragraphs(project, part))
   const { photo } = layoutSheet(project, measure)
   const asset = project.assets[project.layout.photo.assetId ?? '']

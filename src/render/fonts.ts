@@ -11,6 +11,7 @@ type Face = {
 const LATIN = 'CriVell CV'
 const SANS = 'CriVell Sans'
 const CLEAR = 'CriVell Clear'
+const TYPE = 'CriVell Type'
 
 export const FACES: Record<FontName, Face> = {
   // Latin Modern: la hoja clásica
@@ -25,6 +26,10 @@ export const FACES: Record<FontName, Face> = {
   clearBold: { file: 'atkinson-bold.ttf', family: CLEAR, bold: true },
   clearItalic: { file: 'atkinson-italic.ttf', family: CLEAR, italic: true },
   hand: { file: 'caveat-bold.ttf', family: 'CriVell Hand', bold: true },
+  // Courier Prime: la máquina de escribir
+  type: { file: 'courier-regular.ttf', family: TYPE },
+  typeBold: { file: 'courier-bold.ttf', family: TYPE, bold: true },
+  typeItalic: { file: 'courier-italic.ttf', family: TYPE, italic: true },
 }
 
 /**

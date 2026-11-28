@@ -11,6 +11,9 @@ export type FontName =
   | 'clearBold'
   | 'clearItalic'
   | 'hand'
+  | 'type'
+  | 'typeBold'
+  | 'typeItalic'
 /** Ancho en milímetros de un texto, a `size` puntos. */
 export type Measure = (text: string, font: FontName, size: number) => number
 

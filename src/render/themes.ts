@@ -167,6 +167,65 @@ const NOTEBOOK: Theme = {
   photo: { place: 'right', width: 32, rotation: 3, frame: true },
 }
 
+/** Folio mecanografiado: una sola letra y la cinta roja para lo que destaca. */
+const TYPEWRITER: Theme = {
+  ...CLASSIC,
+  body: 'type',
+  bold: 'typeBold',
+  italic: 'typeItalic',
+  nameFont: 'typeBold',
+  titleFont: 'typeBold',
+  size: { body: 9, name: 20, headline: 11, contact: 9, title: 11.5 },
+  ink: '#2a2724',
+  soft: '#4f4a44',
+  accent: '#9a3324',
+  date: '#4f4a44',
+  bullet: 'square',
+  header: {
+    band: null,
+    name: '#2a2724',
+    headline: '#9a3324',
+    contact: '#4f4a44',
+    stacked: false,
+    separator: ' / ',
+  },
+  page: () => [{ kind: 'rect', x: 0, y: 0, w: PAGE.width, h: PAGE.height, color: '#fbf7ec' }],
+}
+
+/** Recortes de papel pegados por los bordes: nunca por donde va el texto. */
+function collage(): Item[] {
+  const cut = (x: number, y: number, w: number, h: number, color: string): Item => ({
+    kind: 'rect',
+    x,
+    y,
+    w,
+    h,
+    color,
+  })
+  return [
+    cut(0, 0, PAGE.width, PAGE.height, '#f8f3e9'),
+    cut(0, 0, 7, 112, '#9fc0e4'),
+    cut(0, 112, 4.5, 74, '#f4a6b8'),
+    cut(146, 0, 64, 6, '#ffe45c'),
+    cut(PAGE.width - 6, 6, 6, 38, '#f4a6b8'),
+    cut(0, PAGE.height - 7, 92, 7, '#ffe45c'),
+    cut(PAGE.width - 5, 210, 5, 87, '#9fc0e4'),
+  ]
+}
+
+const COLLAGE: Theme = {
+  ...NOTEBOOK,
+  titleFont: 'sansBold',
+  size: { body: 9.5, name: 32, headline: 15, contact: 9.5, title: 13 },
+  accent: '#9a3324',
+  title: 'bar',
+  bullet: 'square',
+  chips: { fill: '#ffe45c', line: null, text: '#2b2b2b' },
+  header: { ...NOTEBOOK.header, name: '#9a3324' },
+  page: collage,
+  photo: { place: 'right', width: 34, rotation: -4, frame: true },
+}
+
 const THEMES: Record<Template, Theme> = {
   ats: CLASSIC,
   word: COMPACT,
@@ -174,4 +233,14 @@ const THEMES: Record<Template, Theme> = {
   art: NOTEBOOK,
 }
 
+const ART: Record<Project['layout']['artStyle'], Theme> = {
+  notebook: NOTEBOOK,
+  typewriter: TYPEWRITER,
+  collage: COLLAGE,
+}
+
 export const themeOf = (template: Template): Theme => THEMES[template]
+
+/** El tema de este CV: la hoja artística tiene además su estilo. */
+export const themeFor = (project: Pick<Project, 'template' | 'layout'>): Theme =>
+  project.template === 'art' ? ART[project.layout.artStyle] : THEMES[project.template]

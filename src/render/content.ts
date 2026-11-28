@@ -1,7 +1,7 @@
 import { cvText } from '../i18n/cv'
 import type { Block, Project, Section } from '../model/schema'
 import { PT_TO_MM, sanitize, type FontName, type Measure } from './measure'
-import { themeOf, type Theme } from './themes'
+import { themeFor, type Theme } from './themes'
 import { outline, type Item, type Line } from './types'
 import { wrap } from './wrap'
 
@@ -427,7 +427,7 @@ export function blockLines(
   measure: Measure,
   look: Look = PLAIN,
 ): Line[] {
-  const theme = themeOf(project.template)
+  const theme = themeFor(project)
   if (sectionId === 'header') return headerLines(project.header, width, measure, theme, look)
   const section = project.sections.find((s) => s.id === sectionId)
   if (!section) return []

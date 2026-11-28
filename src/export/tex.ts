@@ -1,7 +1,7 @@
 import type { Project } from '../model/schema'
 import { layoutSheet, type PlacedPhoto } from '../render/layout'
 import { measure } from '../render/measure'
-import { themeOf } from '../render/themes'
+import { themeFor } from '../render/themes'
 import { encodeUrl, outlineOf, type Part, type Row } from './outline'
 import { packText } from './payload'
 import { TEX_ATTACHMENT } from './tex-names'
@@ -111,7 +111,7 @@ const mm = (value: number) => `${Math.round(value * 100) / 100}mm`
 const hex = (color: string) => color.slice(1).toUpperCase()
 
 function body(project: Project, missing: Set<string>) {
-  const theme = themeOf(project.template)
+  const theme = themeFor(project)
   const e = (value: string) => escapeTex(value, missing)
   const soft = (value: string) => `{\\color[HTML]{${hex(theme.soft)}}${value}}`
 

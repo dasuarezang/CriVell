@@ -1,10 +1,10 @@
 import type { Project } from '../model/schema'
 import { sanitize, type FontName } from './measure'
-import { themeOf } from './themes'
+import { themeFor } from './themes'
 
 /** Signos escritos en lo que se imprime que la letra no puede dibujar. */
 export function missingChars(project: Project): string[] {
-  const { body, nameFont, titleFont } = themeOf(project.template)
+  const { body, nameFont, titleFont } = themeFor(project)
   const found = new Set<string>()
   const check = (text: string, font: FontName) => {
     for (const char of sanitize(text, font).missing) found.add(char)
