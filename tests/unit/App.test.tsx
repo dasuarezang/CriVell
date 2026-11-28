@@ -34,3 +34,9 @@ it('cambiar de idioma traduce la portada', async () => {
   expect(screen.getByRole('textbox', { name: 'What is your name?' })).toBeInTheDocument()
   expect(screen.getByRole('region', { name: 'Your page' })).toBeInTheDocument()
 })
+
+it('la portada no lleva adornos fijos', () => {
+  const { container } = render(<App />)
+  expect(screen.queryByRole('complementary')).not.toBeInTheDocument()
+  expect(container.querySelector('mark')).toBeNull()
+})

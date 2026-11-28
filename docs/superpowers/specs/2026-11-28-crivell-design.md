@@ -64,6 +64,12 @@ Los cuatro SVG están sin tocar en `design-source/`. Vienen de fuera de este rep
 - **Textos de las pegatinas** ("Skills", "LISTO"...): en la Fase 5 serán texto real y editable, no parte del dibujo.
 - **Mascotas:** no vienen en estos archivos; siguen pendientes para la Fase 6.
 
+## Dirección visual de la web
+
+Elegida: **la hoja en el centro**. Barra superior crema, mesa lisa sin veta, folio casi blanco en el centro y controles estrechos a un lado. Limpio y moderno.
+
+Post-it, cinta washi y resaltador no son decoración fija: se reservan para cuando sirvan de algo (un consejo puntual, pegatinas del lienzo). La letra manuscrita se usa poco: marca y preguntas.
+
 ## A criterio de quien construya
 
 Medidas, espaciados, sombras y textura del papel, nombres internos de componentes y detalles de las animaciones, siempre dentro de la sección 2 de la especificación.

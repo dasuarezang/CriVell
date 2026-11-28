@@ -23,6 +23,9 @@ it.each([
   ['ink', 'highlight'],
   ['graphite', 'desk'],
   ['ink', 'desk'],
+  ['graphite', 'sheet'],
+  ['ink', 'sheet'],
+  ['muted', 'sheet'],
 ] as const)('%s sobre %s cumple AA', (fg, bg) => {
   expect(contrastRatio(token(fg), token(bg))).toBeGreaterThanOrEqual(4.5)
 })

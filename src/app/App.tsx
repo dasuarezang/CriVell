@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Highlight, PencilCheck, PostIt, Sheet, TextField, WashiTape } from '../design'
+import { PencilCheck, Sheet, TextField } from '../design'
 import { Logo } from '../design/Logo'
 import { LanguageSwitcher } from '../i18n/LanguageSwitcher'
 
@@ -17,22 +17,15 @@ export function App() {
   })
 
   return (
-    <div className="mx-auto max-w-5xl px-4 pb-16">
-      <header className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3 py-5">
+    <>
+      <header className="flex flex-wrap items-center justify-between gap-x-8 border-b border-edge bg-cream px-4 py-2 md:px-12">
         <Logo />
         <LanguageSwitcher />
       </header>
 
-      <main className="grid items-start gap-10 pt-4 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:gap-14 md:pt-10">
+      <main className="mx-auto grid max-w-7xl items-start gap-8 px-4 py-8 lg:grid-cols-[16rem_minmax(0,29rem)_16rem] lg:justify-center lg:gap-12">
         <div className="flex min-w-0 flex-col gap-7">
-          <p className="m-0">{t('home.status')}</p>
-
-          <TextField
-            label={t('home.nameLabel')}
-            hint={t('home.nameHint')}
-            value={name}
-            onChange={setName}
-          />
+          <TextField label={t('home.nameLabel')} value={name} onChange={setName} />
 
           <fieldset className="m-0 border-0 p-0">
             <legend className="mb-1 p-0 font-bold">{t('home.sectionsLabel')}</legend>
@@ -46,34 +39,26 @@ export function App() {
             ))}
           </fieldset>
 
-          <div className="max-w-xs">
-            <PostIt>{t('home.tip')}</PostIt>
-          </div>
+          <p className="m-0 text-sm">{t('home.status')}</p>
         </div>
 
-        <div className="relative min-w-0">
-          <WashiTape className="absolute -top-3 left-1/2 z-10 -translate-x-1/2 -rotate-3" />
+        <div className="min-w-0">
           <Sheet label={t('sheet.label')}>
-            <h2 className="m-0 text-2xl font-bold break-words text-ink">
+            <h2 className="m-0 text-2xl leading-tight font-bold break-words text-night">
               {name || t('sheet.emptyName')}
             </h2>
+            <p className="mt-1 mb-0 text-sm break-words text-muted">{t('examples.contact')}</p>
             {SECTIONS.filter((id) => shown[id]).map((id) => (
-              <div key={id} className="mt-6">
-                <h3 className="m-0 border-b border-rule pb-1 text-base font-bold">
+              <div key={id} className="mt-7">
+                <h3 className="m-0 border-b border-grid pb-1 text-sm font-bold text-ink">
                   {t(`sections.${id}`)}
                 </h3>
-                <p className="mt-2 mb-0 text-sm leading-relaxed">
-                  {id === 'projects' ? (
-                    <Highlight>{t(`examples.${id}`)}</Highlight>
-                  ) : (
-                    t(`examples.${id}`)
-                  )}
-                </p>
+                <p className="mt-2 mb-0 text-sm leading-relaxed">{t(`examples.${id}`)}</p>
               </div>
             ))}
           </Sheet>
         </div>
       </main>
-    </div>
+    </>
   )
 }

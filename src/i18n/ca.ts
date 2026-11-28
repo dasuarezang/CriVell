@@ -7,9 +7,7 @@ export const ca: Dictionary = {
   home: {
     status: 'Encara l’estem construint. Aquest full és una prova i no es desa.',
     nameLabel: 'Com et dius?',
-    nameHint: 'S’escriu sol al full.',
-    sectionsLabel: 'Què vols que hi surti?',
-    tip: 'Comença cada frase pel que vas fer: "Vaig implementar", "Vaig dissenyar".',
+    sectionsLabel: 'Apartats',
   },
   sheet: {
     label: 'El teu full',
@@ -21,6 +19,7 @@ export const ca: Dictionary = {
     projects: 'Projectes',
   },
   examples: {
+    contact: 'julia.soler@exemple.cat, Barcelona',
     experience: 'Pràctiques de xarxes: vaig documentar i revisar la configuració dels equips.',
     education: 'Grau en Enginyeria de Telecomunicació.',
     projects: 'Vaig implementar un filtre FIR en MATLAB per al projecte de Senyals.',
