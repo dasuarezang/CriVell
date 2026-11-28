@@ -223,6 +223,24 @@ export const ca: Dictionary = {
     backup: 'Desar una còpia de seguretat',
     backupHint: 'Un fitxer amb tot el teu CV per desar-lo on vulguis.',
   },
+  open: {
+    button: 'Obrir un CV que ja tinc',
+    hint: 'Un PDF descarregat aquí o una còpia de seguretat. També el pots deixar anar a la pàgina.',
+    confirm:
+      'Obrir {{file}} substitueix el CV que tens ara. Desfer el recupera mentre no recarreguis la pàgina.',
+    accept: 'Obrir i substituir',
+    cancel: 'Cancel·lar',
+    backupFirst: 'Desar abans una còpia',
+    opened: 'CV obert.',
+    close: 'Tancar',
+    unknown:
+      'Aquest fitxer no és un CV de CriVell. Tria un PDF descarregat aquí o una còpia de seguretat.',
+    'no-data': 'Aquest PDF es va crear sense dades per editar, així que només es pot llegir.',
+    damaged: 'El fitxer està malmès i no es pot obrir.',
+    newer:
+      'Aquest CV es va desar amb una versió més nova de CriVell. Recarrega la pàgina i torna-ho a provar.',
+    'too-big': 'El fitxer és massa gran per ser un CV de CriVell.',
+  },
   sheet: {
     header: 'Les teves dades',
     label: 'El teu full',

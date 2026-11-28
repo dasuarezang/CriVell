@@ -222,6 +222,24 @@ export const es = {
     backup: 'Guardar una copia de seguridad',
     backupHint: 'Un archivo con todo tu CV para guardarlo donde quieras.',
   },
+  open: {
+    button: 'Abrir un CV que ya tengo',
+    hint: 'Un PDF descargado aquí o una copia de seguridad. También puedes soltarlo en la página.',
+    confirm:
+      'Abrir {{file}} sustituye el CV que tienes ahora. Deshacer lo recupera mientras no recargues la página.',
+    accept: 'Abrir y sustituir',
+    cancel: 'Cancelar',
+    backupFirst: 'Guardar antes una copia',
+    opened: 'CV abierto.',
+    close: 'Cerrar',
+    unknown:
+      'Ese archivo no es un CV de CriVell. Elige un PDF descargado aquí o una copia de seguridad.',
+    'no-data': 'Este PDF se creó sin datos para editar, así que solo se puede leer.',
+    damaged: 'El archivo está dañado y no se puede abrir.',
+    newer:
+      'Este CV se guardó con una versión más nueva de CriVell. Recarga la página e inténtalo otra vez.',
+    'too-big': 'El archivo es demasiado grande para ser un CV de CriVell.',
+  },
   sheet: {
     header: 'Tus datos',
     label: 'Tu hoja',

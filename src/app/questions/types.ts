@@ -5,4 +5,6 @@ export type QuestionProps = {
   /** `key` agrupa lo que se teclea seguido en un solo paso de deshacer. */
   update: (recipe: (project: Project) => Project, key?: string) => void
   next: () => void
+  /** Abrir un CV guardado. */
+  onFile?: (file: File) => void
 }

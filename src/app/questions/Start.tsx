@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button, TextField } from '../../design'
+import { OpenButton } from '../../import/OpenButton'
 import { setCvType, setHeader } from '../../model/operations'
 import type { QuestionProps } from './types'
 
 const PROFILES = ['student', 'phd', 'industry', 'faculty'] as const
 
-export function Start({ update, next }: QuestionProps) {
+export function Start({ update, next, onFile }: QuestionProps) {
   const { t } = useTranslation()
   const [other, setOther] = useState('')
 
@@ -45,6 +46,7 @@ export function Start({ update, next }: QuestionProps) {
       <Button variant="secondary" className="self-start" onClick={startOther}>
         {t('start.go')}
       </Button>
+      {onFile && <OpenButton onFile={onFile} />}
     </>
   )
 }

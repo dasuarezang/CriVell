@@ -224,6 +224,22 @@ export const en: Dictionary = {
     backup: 'Save a backup copy',
     backupHint: 'One file with your whole CV, to keep wherever you like.',
   },
+  open: {
+    button: 'Open a CV I already have',
+    hint: 'A PDF downloaded here or a backup copy. You can also drop it on the page.',
+    confirm:
+      'Opening {{file}} replaces the CV you have now. Undo brings it back until you reload the page.',
+    accept: 'Open and replace',
+    cancel: 'Cancel',
+    backupFirst: 'Save a copy first',
+    opened: 'CV opened.',
+    close: 'Close',
+    unknown: 'That file is not a CriVell CV. Pick a PDF downloaded here or a backup copy.',
+    'no-data': 'This PDF was created without data for editing, so it can only be read.',
+    damaged: 'The file is damaged and cannot be opened.',
+    newer: 'This CV was saved with a newer version of CriVell. Reload the page and try again.',
+    'too-big': 'The file is too large to be a CriVell CV.',
+  },
   sheet: {
     header: 'Your details',
     label: 'Your page',

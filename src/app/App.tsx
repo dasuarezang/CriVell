@@ -1,10 +1,11 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useStore } from 'zustand'
 import { Button } from '../design'
 import { Logo } from '../design/Logo'
 import { LanguageSwitcher } from '../i18n/LanguageSwitcher'
 import { SheetEditor } from '../editor/SheetEditor'
+import { useOpenCv } from '../import/useOpenCv'
 import type { ProjectStore } from '../store/projectStore'
 import { go } from './route'
 import { Wizard } from './Wizard'
@@ -17,6 +18,11 @@ export function App({ store }: { store: ProjectStore }) {
   // en pantallas pequeñas no caben las dos cosas a la vez
   const [view, setView] = useState<(typeof VIEWS)[number]>('questions')
   const hidden = (name: typeof view) => (view === name ? '' : 'max-lg:hidden')
+  const opened = useCallback(() => {
+    go('name')
+    setView('questions')
+  }, [])
+  const { open, notice } = useOpenCv(store, opened)
 
   const saveMessage = () => {
     if (!ready) return 'loading'
@@ -60,7 +66,8 @@ export function App({ store }: { store: ProjectStore }) {
               {t(`save.${saveMessage()}`)}
             </p>
           </div>
-          <Wizard store={store} />
+          {notice}
+          <Wizard store={store} onFile={(file) => void open(file)} />
         </div>
 
         <div

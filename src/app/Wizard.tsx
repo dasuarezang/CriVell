@@ -33,7 +33,9 @@ const typing = (target: EventTarget | null) =>
   target instanceof HTMLTextAreaElement ||
   (target instanceof HTMLInputElement && target.type !== 'checkbox')
 
-export function Wizard({ store }: { store: ProjectStore }) {
+type Props = { store: ProjectStore; onFile: (file: File) => void }
+
+export function Wizard({ store, onFile }: Props) {
   const { t } = useTranslation()
   const { ready, project, status, update, undo, redo } = useStore(store)
   const route = useRoute()
@@ -97,7 +99,7 @@ export function Wizard({ store }: { store: ProjectStore }) {
   }
 
   const section = sectionOf(screen, project)
-  const props: QuestionProps = { project, update, next: () => next() }
+  const props: QuestionProps = { project, update, next: () => next(), onFile }
   const Fixed = isFixed(screen) ? FIXED[screen] : null
 
   return (

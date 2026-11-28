@@ -7,7 +7,7 @@ import { jpegSize } from '../render/photo'
 export type Reason = 'unknown' | 'no-data' | 'damaged' | 'newer' | 'too-big'
 export type Read = { ok: true; project: Project } | { ok: false; reason: Reason }
 
-const MAX_FILE = 30 * 1024 * 1024
+export const MAX_FILE = 30 * 1024 * 1024
 const MAX_UNPACKED = 40 * 1024 * 1024
 /** Sin contar las imágenes: un CV muy largo no llega ni a la décima parte. */
 const MAX_TEXT = 1_000_000
