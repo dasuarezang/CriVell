@@ -1,0 +1,40 @@
+import type { Project } from '../model/schema'
+import type { FontName } from '../render/measure'
+
+export function fileName(project: Project): string {
+  const name = project.header.name
+    // eslint-disable-next-line no-control-regex
+    .replace(/[\\/:*?"<>|\u0000-\u001f]/g, '')
+    .trim()
+    .slice(0, 80)
+    .replace(/[. ]+$/, '')
+  return name ? `CV - ${name}.pdf` : 'CV.pdf'
+}
+
+async function font(name: FontName) {
+  const response = await fetch(`/fonts/lmroman10-${name}.otf`)
+  if (!response.ok) throw new Error(`falta la letra ${name}`)
+  return new Uint8Array(await response.arrayBuffer())
+}
+
+/** Genera el PDF en el navegador y lo guarda. La librería se carga solo al pedirlo. */
+export async function downloadPdf(project: Project): Promise<{ missing: string[] }> {
+  const [{ buildPdf }, regular, bold, italic] = await Promise.all([
+    import('./pdf'),
+    font('regular'),
+    font('bold'),
+    font('italic'),
+  ])
+  const { bytes, missing } = await buildPdf(project, { regular, bold, italic })
+
+  const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: 'application/pdf' }))
+  const link = document.createElement('a')
+  link.href = url
+  link.download = fileName(project)
+  document.body.append(link)
+  link.click()
+  link.remove()
+  // algunos navegadores aún están leyendo el archivo
+  setTimeout(() => URL.revokeObjectURL(url), 60_000)
+  return { missing }
+}

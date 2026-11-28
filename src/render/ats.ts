@@ -175,7 +175,7 @@ function writeEntry(w: Writer, section: Section, id: string, language: Language)
       const e = find(section.entries)
       if (!e) return
       w.dated(e.title, formatPeriod(e.period, language))
-      w.text(present(e.tags).join(', '), { font: 'italic', color: SOFT })
+      w.text(present(e.tags).join(', '), { color: SOFT })
       w.bullets(e.bullets)
       w.text(e.link, { color: SOFT, url: e.link.trim() })
       return
@@ -258,7 +258,8 @@ export function blockLines(
       : section.entries.map((e) => e.id).filter((id) => !apart.has(id))
     for (const id of ids) {
       const before = body.lines.length
-      if (before) body.gap()
+      // las listas de una línea por entrada van seguidas
+      if (before && section.kind !== 'skills' && section.kind !== 'languages') body.gap()
       const mark = body.lines.length
       writeEntry(body, section, id, language)
       if (body.lines.length === mark) body.lines.length = before

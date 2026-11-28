@@ -1,4 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
+import { readFileSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
 import { measure, PT_TO_MM, type FontName } from '../../src/render/measure'
 
@@ -51,7 +52,7 @@ test('cada control tiene foco visible al usar el teclado', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByRole('textbox')).toBeEnabled()
   const controls = await page.locator('button:not(:disabled), input:not(:disabled)').count()
-  expect(controls).toBe(8)
+  expect(controls).toBe(9)
   for (let i = 0; i < controls; i++) {
     await page.keyboard.press('Tab')
     const focused = page.locator(':focus')
@@ -162,4 +163,30 @@ test('en la hoja cada línea mide lo mismo que en el PDF', async ({ page }) => {
     const expected = measure(line.text, line.font as FontName, line.size / PT_TO_MM)
     expect(Math.abs(line.width - expected), line.text).toBeLessThan(0.5)
   }
+})
+
+test('descarga el CV en PDF con el nombre de la persona', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('textbox').fill('Júlia Soler')
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Descargar PDF' }).click(),
+  ])
+  expect(download.suggestedFilename()).toBe('CV - Júlia Soler.pdf')
+  const bytes = readFileSync(await download.path())
+  expect(bytes.subarray(0, 4).toString()).toBe('%PDF')
+  expect(bytes.length).toBeGreaterThan(10_000)
+})
+
+test('si el PDF no se puede crear avisa y deja volver a intentarlo', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByRole('textbox')).toBeEnabled()
+  await page.route('**/fonts/*.otf', (route) => route.abort())
+  const button = page.getByRole('button', { name: 'Descargar PDF' })
+  await button.click()
+  await expect(page.getByRole('alert')).toContainText('No se ha podido crear el PDF')
+  await page.unroute('**/fonts/*.otf')
+  const [download] = await Promise.all([page.waitForEvent('download'), button.click()])
+  expect(download.suggestedFilename()).toBe('CV.pdf')
+  await expect(page.getByRole('alert')).toHaveCount(0)
 })

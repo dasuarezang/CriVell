@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useStore } from 'zustand'
 import { Button, PencilCheck, TextField } from '../design'
 import { Logo } from '../design/Logo'
+import { DownloadButton } from '../export/DownloadButton'
 import { exampleProject } from '../i18n/example'
 import { LanguageSwitcher } from '../i18n/LanguageSwitcher'
 import { setHeaderName, setSectionVisible } from '../model/operations'
@@ -81,7 +82,7 @@ export function App({ store }: { store: ProjectStore }) {
           <p role="status" className="m-0 text-sm">
             {t(`save.${saveMessage()}`)}
           </p>
-          <p className="m-0 text-sm">{t('home.status')}</p>
+          <DownloadButton project={sheet} disabled={!ready} />
         </div>
 
         <div className="min-w-0">

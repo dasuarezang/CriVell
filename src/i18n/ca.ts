@@ -5,7 +5,6 @@ export const ca: Dictionary = {
     label: 'Idioma',
   },
   home: {
-    status: 'Aquest full és una prova: encara no es pot baixar.',
     example: 'Veure un full d’exemple',
     undo: 'Desfés',
     redo: 'Refés',
@@ -21,6 +20,12 @@ export const ca: Dictionary = {
     locked: 'No s’ha pogut obrir el teu CV anterior. Per no esborrar-lo, no es desen canvis.',
     newer:
       'El teu CV és d’una versió més nova de CriVell. Recarrega la pàgina; mentrestant, no es desa.',
+  },
+  download: {
+    button: 'Baixar PDF',
+    failed: 'No s’ha pogut crear el PDF. Torna-ho a provar.',
+    missing: 'Aquests signes no surten al PDF: {{signs}}',
+    noReopen: 'Aquest PDF encara no es pot tornar a obrir a CriVell.',
   },
   sheet: {
     header: 'Les teves dades',

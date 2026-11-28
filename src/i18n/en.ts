@@ -5,7 +5,6 @@ export const en: Dictionary = {
     label: 'Language',
   },
   home: {
-    status: 'This page is a test: it cannot be downloaded yet.',
     example: 'See an example page',
     undo: 'Undo',
     redo: 'Redo',
@@ -21,6 +20,12 @@ export const en: Dictionary = {
     locked: 'Your previous CV could not be opened. To avoid erasing it, changes are not saved.',
     newer:
       'Your CV is from a newer version of CriVell. Reload the page; until then nothing is saved.',
+  },
+  download: {
+    button: 'Download PDF',
+    failed: 'The PDF could not be created. Please try again.',
+    missing: 'These characters will not appear in the PDF: {{signs}}',
+    noReopen: 'This PDF cannot be reopened in CriVell yet.',
   },
   sheet: {
     header: 'Your details',

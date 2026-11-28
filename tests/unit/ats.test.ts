@@ -150,3 +150,15 @@ it('escribe las fechas en el idioma del CV', () => {
   expect(formatPeriod({ start: '2023', end: '2023', text: '' }, 'es')).toBe('2023')
   expect(formatPeriod({ start: '', end: '', text: '' }, 'en')).toBe('')
 })
+
+it('habilidades e idiomas van seguidos, sin aire entre líneas', () => {
+  const p = sampleProject()
+  const skills = p.sections.find((s) => s.id === 'skills')!
+  if (skills.kind === 'skills') skills.entries.push({ id: 's2', name: 'Redes', items: ['VLAN'] })
+  const lines = of('skills', 180, p)
+  expect(lines.slice(-2).every((l) => texts([l]).length > 0)).toBe(true)
+})
+
+it('las etiquetas de un proyecto van en letra recta', () => {
+  expect(texts(of('projects')).find((t) => t.text === 'MATLAB, VHDL')!.font).toBe('regular')
+})

@@ -3,7 +3,6 @@ export const es = {
     label: 'Idioma',
   },
   home: {
-    status: 'Esta hoja es una prueba: todavía no se puede descargar.',
     example: 'Ver una hoja de ejemplo',
     undo: 'Deshacer',
     redo: 'Rehacer',
@@ -19,6 +18,12 @@ export const es = {
     locked: 'No se ha podido abrir tu CV anterior. Para no borrarlo, no se guardan cambios.',
     newer:
       'Tu CV es de una versión más nueva de CriVell. Recarga la página; mientras, no se guarda.',
+  },
+  download: {
+    button: 'Descargar PDF',
+    failed: 'No se ha podido crear el PDF. Vuelve a intentarlo.',
+    missing: 'Estos signos no salen en el PDF: {{signs}}',
+    noReopen: 'Este PDF todavía no se puede volver a abrir en CriVell.',
   },
   sheet: {
     header: 'Tus datos',
