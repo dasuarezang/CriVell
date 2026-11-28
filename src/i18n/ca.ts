@@ -236,6 +236,14 @@ export const ca: Dictionary = {
     word: 'Descarregar en Word',
     wordHint: 'El Word s’assembla al full, però no és idèntic.',
     fileFailed: 'No s’ha pogut crear el fitxer. Torna-ho a provar.',
+    tex: 'Descarregar .tex',
+    texHint:
+      'El .tex és per continuar en LaTeX. S’assembla al full, però no és idèntic. Amb foto es descarrega un .zip.',
+    texMissing: 'Aquests signes no surten al .tex: {{signs}}',
+    overleaf: 'Obrir a Overleaf',
+    overleafAsk:
+      'El teu CV s’enviarà a overleaf.com, un servei aliè a CriVell. Només s’envia el que es veu al full.',
+    overleafSend: 'Enviar a Overleaf',
     onePage: 'El full compacte està pensat per a una pàgina.',
     pages_one: 'Ocupa {{count}} pàgina.',
     pages_other: 'Ocupa {{count}} pàgines.',
@@ -256,7 +264,7 @@ export const ca: Dictionary = {
   },
   open: {
     button: 'Obrir un CV que ja tinc',
-    hint: 'Un PDF o un Word descarregat aquí, o una còpia de seguretat. També el pots deixar anar a la pàgina.',
+    hint: 'Un PDF, un Word o un .tex descarregat aquí, o una còpia de seguretat. També el pots deixar anar a la pàgina.',
     confirm:
       'Obrir {{file}} substitueix el CV que tens ara. Desfer el recupera mentre no recarreguis la pàgina.',
     accept: 'Obrir i substituir',

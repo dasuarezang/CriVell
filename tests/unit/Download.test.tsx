@@ -1,5 +1,6 @@
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { gunzipSync } from 'node:zlib'
 import { Download } from '../../src/app/questions/Download'
 import * as files from '../../src/export/download'
 import { onlyVisible } from '../../src/export/visible'
@@ -11,6 +12,7 @@ vi.mock('../../src/export/download', async (original) => ({
   ...(await original<typeof files>()),
   downloadPdf: vi.fn(async () => ({ missing: [] })),
   downloadDocx: vi.fn(async () => {}),
+  downloadTex: vi.fn(async () => {}),
   downloadBackup: vi.fn(),
 }))
 
@@ -84,4 +86,36 @@ it('solo la hoja compacta ofrece Word, con lo mismo que el PDF', async () => {
     data: onlyVisible(compact),
     editable: false,
   })
+})
+
+it('la clásica ofrece .tex y Overleaf, que pregunta antes y nunca recibe lo oculto', async () => {
+  const sent: HTMLFormElement[] = []
+  const submit = vi.spyOn(HTMLFormElement.prototype, 'submit').mockImplementation(function (
+    this: HTMLFormElement,
+  ) {
+    sent.push(this.cloneNode(true) as HTMLFormElement)
+  })
+  await userEvent.click(screen.getByRole('button', { name: 'Descargar .tex' }))
+  expect(files.downloadTex).toHaveBeenCalledWith(project, { data: project, editable: true })
+
+  await userEvent.click(screen.getByRole('button', { name: 'Abrir en Overleaf' }))
+  expect(screen.getByText(/se enviará a overleaf\.com/)).toBeInTheDocument()
+  await userEvent.click(screen.getByRole('button', { name: 'Cancelar' }))
+  expect(submit).not.toHaveBeenCalled()
+
+  await userEvent.click(screen.getByRole('button', { name: 'Abrir en Overleaf' }))
+  const send = screen.getByRole('button', { name: 'Enviar a Overleaf' })
+  await waitFor(() => expect(send).toBeEnabled())
+  await userEvent.click(send)
+  expect(sent).toHaveLength(1)
+  expect(sent[0]!.action).toBe('https://www.overleaf.com/docs')
+  const snip = sent[0]!.querySelector<HTMLInputElement>('[name=encoded_snip]')!.value
+  const tex = decodeURIComponent(snip)
+  expect(tex).toContain('Redes Ficticias')
+  const base64 = [...tex.matchAll(/^% crivell-data: (.+)$/gm)].map((m) => m[1]).join('')
+  const stored = gunzipSync(Buffer.from(base64, 'base64')).toString()
+  expect(stored).toContain('Redes Ficticias')
+  // idiomas está oculto: elegido «para mí», aun así no sale de aquí
+  expect(stored).not.toContain('Inglés')
+  submit.mockRestore()
 })

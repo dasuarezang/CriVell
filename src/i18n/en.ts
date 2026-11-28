@@ -236,6 +236,14 @@ export const en: Dictionary = {
     word: 'Download as Word',
     wordHint: 'The Word file looks like the sheet, but not identical.',
     fileFailed: 'The file could not be created. Try again.',
+    tex: 'Download .tex',
+    texHint:
+      'The .tex file is for carrying on in LaTeX. It looks like the sheet, but not identical. With a photo you get a .zip.',
+    texMissing: 'These signs will not appear in the .tex file: {{signs}}',
+    overleaf: 'Open in Overleaf',
+    overleafAsk:
+      'Your CV will be sent to overleaf.com, a service outside CriVell. Only what shows on the sheet is sent.',
+    overleafSend: 'Send to Overleaf',
     onePage: 'The compact sheet is meant to fit on one page.',
     pages_one: 'It takes {{count}} page.',
     pages_other: 'It takes {{count}} pages.',
@@ -257,7 +265,7 @@ export const en: Dictionary = {
   },
   open: {
     button: 'Open a CV I already have',
-    hint: 'A PDF or Word file downloaded here, or a backup copy. You can also drop it on the page.',
+    hint: 'A PDF, Word or .tex file downloaded here, or a backup copy. You can also drop it on the page.',
     confirm:
       'Opening {{file}} replaces the CV you have now. Undo brings it back until you reload the page.',
     accept: 'Open and replace',

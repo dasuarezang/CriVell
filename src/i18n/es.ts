@@ -234,6 +234,14 @@ export const es = {
     word: 'Descargar en Word',
     wordHint: 'El Word se parece a la hoja, pero no es idéntico.',
     fileFailed: 'No se ha podido crear el archivo. Vuelve a intentarlo.',
+    tex: 'Descargar .tex',
+    texHint:
+      'El .tex es para seguir en LaTeX. Se parece a la hoja, pero no es idéntico. Con foto se descarga un .zip.',
+    texMissing: 'Estos signos no salen en el .tex: {{signs}}',
+    overleaf: 'Abrir en Overleaf',
+    overleafAsk:
+      'Tu CV se enviará a overleaf.com, un servicio ajeno a CriVell. Solo se envía lo que se ve en la hoja.',
+    overleafSend: 'Enviar a Overleaf',
     onePage: 'La hoja compacta está pensada para una página.',
     pages_one: 'Ocupa {{count}} página.',
     pages_other: 'Ocupa {{count}} páginas.',
@@ -255,7 +263,7 @@ export const es = {
   },
   open: {
     button: 'Abrir un CV que ya tengo',
-    hint: 'Un PDF o un Word descargado aquí, o una copia de seguridad. También puedes soltarlo en la página.',
+    hint: 'Un PDF, un Word o un .tex descargado aquí, o una copia de seguridad. También puedes soltarlo en la página.',
     confirm:
       'Abrir {{file}} sustituye el CV que tienes ahora. Deshacer lo recupera mientras no recargues la página.',
     accept: 'Abrir y sustituir',

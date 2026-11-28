@@ -1,5 +1,6 @@
 import type { Project } from '../model/schema'
 import { envelope } from './payload'
+import { buildTex } from './tex'
 import { FACES } from '../render/fonts'
 import { layoutSheet } from '../render/layout'
 import { measure, type FontName } from '../render/measure'
@@ -64,4 +65,22 @@ export async function downloadDocx(project: Project, { data, editable }: PdfOpti
   const { buildDocx } = await import('./docx')
   const bytes = await buildDocx(project, data)
   save(bytes as BlobPart, DOCX, fileName(project, editable ? ' (editable).docx' : '.docx'))
+}
+
+/** El .tex solo, o en un .zip con la foto al lado. */
+export async function texFile(project: Project, data: Project | null) {
+  const { tex, photo } = await buildTex(project, data)
+  if (!photo)
+    return { bytes: new TextEncoder().encode(tex), type: 'application/x-tex', end: '.tex' }
+  const { default: JSZip } = await import('jszip')
+  const zip = new JSZip()
+  zip.file('cv.tex', tex)
+  zip.file('foto.jpg', photo)
+  const bytes = await zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE' })
+  return { bytes, type: 'application/zip', end: '.zip' }
+}
+
+export async function downloadTex(project: Project, { data, editable }: PdfOptions) {
+  const { bytes, type, end } = await texFile(project, data)
+  save(bytes as BlobPart, type, fileName(project, editable ? ` (editable)${end}` : end))
 }

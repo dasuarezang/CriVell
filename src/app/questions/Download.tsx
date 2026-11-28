@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '../../design'
-import { downloadBackup, downloadDocx, downloadPdf } from '../../export/download'
+import { downloadBackup, downloadDocx, downloadPdf, downloadTex } from '../../export/download'
 import { DownloadButton } from '../../export/DownloadButton'
+import { OverleafButton } from '../../export/OverleafButton'
+import { texMissing } from '../../export/tex'
 import { onlyVisible } from '../../export/visible'
 import { layoutSheet } from '../../render/layout'
 import { measure } from '../../render/measure'
@@ -18,6 +20,7 @@ export function Download({ project }: QuestionProps) {
   const [include, setInclude] = useState(true)
   const pages = layoutSheet(project, measure).pages.length
   const missing = missingChars(project)
+  const lost = project.template === 'ats' ? texMissing(project) : []
   const mine = purpose === 'mine'
   const data = !include ? null : mine ? project : onlyVisible(project)
   const note = mine ? (include ? 'mineAll' : 'mineWithout') : include ? 'companyWith' : null
@@ -91,6 +94,27 @@ export function Download({ project }: QuestionProps) {
             run={() => downloadDocx(project, options)}
           />
           <p className="m-0 text-sm">{t('download.wordHint')}</p>
+        </div>
+      )}
+
+      {project.template === 'ats' && (
+        <div className="flex flex-col items-start gap-3">
+          <p className="m-0 text-sm">{t('download.texHint')}</p>
+          {lost.length > 0 && (
+            <p className="m-0 text-sm">{t('download.texMissing', { signs: lost.join(' ') })}</p>
+          )}
+          <DownloadButton
+            variant="secondary"
+            label={t('download.tex')}
+            failure={t('download.fileFailed')}
+            run={() => downloadTex(project, options)}
+          />
+          {/* a un servicio de fuera no va nada que no se vea, aunque se haya elegido guardar */}
+          <OverleafButton
+            key={`${purpose}-${include}`}
+            project={project}
+            data={include ? onlyVisible(project) : null}
+          />
         </div>
       )}
 
