@@ -49,7 +49,8 @@ export async function downloadPdf(
   project: Project,
   { data, editable }: PdfOptions,
 ): Promise<{ missing: string[] }> {
-  const used = usedFonts(layoutSheet(project, measure).pages)
+  const { pages, pieces } = layoutSheet(project, measure)
+  const used = usedFonts(pages, pieces)
   const [{ buildPdf }, ...files] = await Promise.all([import('./pdf'), ...used.map(font)])
   const { bytes, missing } = await buildPdf(project, Object.fromEntries(files), data)
 

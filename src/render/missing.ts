@@ -23,5 +23,10 @@ export function missingChars(project: Project): string[] {
     check(title, titleFont)
     visit(section, body)
   }
+  for (const piece of project.layout.decor) {
+    if (piece.kind === 'sticker') check(piece.text, 'hand')
+    if (piece.kind === 'text')
+      check(piece.text.replace(/\n/g, ' '), piece.font === 'hand' ? 'hand' : body)
+  }
   return [...found]
 }

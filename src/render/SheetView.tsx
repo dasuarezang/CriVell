@@ -7,9 +7,39 @@ import { PAGE } from './grid'
 import { layoutSheet, withNamePlaceholder, type Placed, type PlacedPhoto } from './layout'
 import { measure, PT_TO_MM } from './measure'
 import { photoFrame } from './photo'
+import type { PlacedPiece } from './pieces'
 import type { Item } from './types'
 
-function Drawing({ item }: { item: Item }) {
+type Assets = Project['assets']
+
+function Drawing({ item, assets }: { item: Item; assets: Assets }) {
+  if (item.kind === 'path')
+    return (
+      <path
+        d={item.d}
+        transform={`translate(${item.x} ${item.y}) scale(${item.scale})`}
+        fill={item.fill ?? 'none'}
+        fillOpacity={item.opacity}
+        stroke={item.stroke}
+        strokeOpacity={item.opacity}
+        strokeWidth={item.stroke ? item.width : undefined}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    )
+  if (item.kind === 'image') {
+    const asset = assets[item.assetId]
+    return asset ? (
+      <image
+        href={`data:${asset.mime};base64,${asset.data}`}
+        x={item.x}
+        y={item.y}
+        width={item.w}
+        height={item.h}
+        preserveAspectRatio="none"
+      />
+    ) : null
+  }
   if (item.kind === 'line')
     return (
       <line
@@ -45,12 +75,33 @@ function Drawing({ item }: { item: Item }) {
   )
 }
 
-const Drawings = ({ items }: { items: Item[] }) =>
-  items.map((item, i) => <Drawing key={i} item={item} />)
+const Drawings = ({ items, assets }: { items: Item[]; assets: Assets }) =>
+  items.map((item, i) => <Drawing key={i} item={item} assets={assets} />)
 
-const Backdrop = ({ items }: { items: Item[] }) => (
+const Pieces = ({
+  pieces,
+  page,
+  assets,
+}: {
+  pieces: PlacedPiece[]
+  page: number
+  assets: Assets
+}) =>
+  pieces
+    .filter((p) => p.page === page)
+    .map((p) => (
+      <g
+        key={p.id}
+        data-piece={p.id}
+        transform={`translate(${p.cx} ${p.cy}) rotate(${p.rotation})`}
+      >
+        <Drawings items={p.items} assets={assets} />
+      </g>
+    ))
+
+const Backdrop = ({ items, assets }: { items: Item[]; assets: Assets }) => (
   <g aria-hidden="true">
-    <Drawings items={items} />
+    <Drawings items={items} assets={assets} />
   </g>
 )
 
@@ -85,13 +136,14 @@ function Photo({ photo, asset }: { photo: PlacedPhoto; asset: Asset }) {
 
 /** La primera hoja en pequeño, solo para mirar. */
 export function SheetThumb({ project }: { project: Project }) {
-  const { pages, backgrounds, photo } = layoutSheet(project, measure)
+  const { pages, backgrounds, photo, pieces } = layoutSheet(project, measure)
   const asset = project.assets[project.layout.photo.assetId ?? '']
   return (
     <svg viewBox={`0 0 ${PAGE.width} ${PAGE.height}`} className="paper block h-auto w-full">
-      <Backdrop items={backgrounds[0]!} />
-      <Drawings items={pages[0]!.flatMap((block) => block.items)} />
+      <Backdrop items={backgrounds[0]!} assets={project.assets} />
+      <Drawings items={pages[0]!.flatMap((block) => block.items)} assets={project.assets} />
       {asset && photo?.page === 0 && <Photo photo={photo} asset={asset} />}
+      <Pieces pieces={pieces} page={0} assets={project.assets} />
     </svg>
   )
 }
@@ -108,7 +160,7 @@ export function SheetView({ project, label, overlay }: Props) {
   // el hueco del nombre solo existe en pantalla, nunca en el PDF
   const shown = withNamePlaceholder(project, t('sheet.emptyName'))
   const empty = shown !== project
-  const { pages, backgrounds, photo } = layoutSheet(shown, measure)
+  const { pages, backgrounds, photo, pieces } = layoutSheet(shown, measure)
   const asset = project.assets[project.layout.photo.assetId ?? '']
 
   const blockName = ({ sectionId }: Placed) => {
@@ -126,7 +178,7 @@ export function SheetView({ project, label, overlay }: Props) {
             viewBox={`0 0 ${PAGE.width} ${PAGE.height}`}
             className="paper block h-auto w-full shadow-sheet"
           >
-            <Backdrop items={backgrounds[page]!} />
+            <Backdrop items={backgrounds[page]!} assets={project.assets} />
             {blocks.map((block) => (
               <g
                 key={block.id}
@@ -134,10 +186,11 @@ export function SheetView({ project, label, overlay }: Props) {
                 aria-label={blockName(block)}
                 opacity={empty && block.sectionId === 'header' ? 0.55 : undefined}
               >
-                <Drawings items={block.items} />
+                <Drawings items={block.items} assets={project.assets} />
               </g>
             ))}
             {asset && photo?.page === page && <Photo photo={photo} asset={asset} />}
+            <Pieces pieces={pieces} page={page} assets={project.assets} />
           </svg>
           {overlay?.(blocks, page)}
         </div>

@@ -15,6 +15,19 @@ export type Item =
   | { kind: 'link'; x: number; y: number; w: number; h: number; url: string }
   | { kind: 'rect'; x: number; y: number; w: number; h: number; color: string }
   | { kind: 'circle'; x: number; y: number; r: number; color: string }
+  // trazado SVG: `d` y `width` van en unidades propias, que `scale` convierte a milímetros
+  | {
+      kind: 'path'
+      x: number
+      y: number
+      scale: number
+      d: string
+      fill?: string
+      stroke?: string
+      width?: number
+      opacity?: number
+    }
+  | { kind: 'image'; x: number; y: number; w: number; h: number; assetId: string }
 
 /** Una fila de un bloque: `x` desde el borde izquierdo del bloque, `y` desde lo alto de la fila. */
 export type Line = { height: number; items: Item[] }

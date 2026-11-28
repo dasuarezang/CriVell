@@ -186,7 +186,8 @@ function writer(width: number, measure: Measure, theme: Theme) {
     if (i.kind === 'line') return [i.x1, i.x2]
     if (i.kind === 'text') return [i.x, i.x + measure(i.text, i.font, i.size)]
     if (i.kind === 'circle') return [i.x - i.r, i.x + i.r]
-    return [i.x, i.x + i.w]
+    // los trazados solo salen en piezas sueltas, nunca en un bloque
+    return [i.x, 'w' in i ? i.x + i.w : i.x]
   }
 
   /** Centra cada fila escrita desde `from`. */

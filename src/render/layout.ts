@@ -1,5 +1,8 @@
 import type { Block, Project } from '../model/schema'
+import { contrastRatio } from '../design/contrast'
+import { backgroundItems, PAPER } from './backgrounds'
 import { blockLines } from './content'
+import { pieceArea, placePieces, seeThrough, type PlacedPiece } from './pieces'
 import { BLOCK_GAP, columnX, MIN_MARGIN, PAGE, spanWidth } from './grid'
 import { PT_TO_MM, type Measure } from './measure'
 import { homePosition, photoRatio, photoFrame } from './photo'
@@ -148,11 +151,12 @@ export type PlacedPhoto = {
   rotation: number
 }
 
-export type Warning = 'photo-covers-text'
+export type Warning = 'photo-covers-text' | 'decor-covers-text' | 'low-contrast'
 
-/** El texto que queda debajo de la foto, aunque sea en parte. */
-function covers(photo: PlacedPhoto, blocks: Placed[], measure: Measure) {
-  const areas = photoAreas(photo)
+type Area = { left: number; right: number; top: number; bottom: number }
+
+/** Si algún texto queda debajo de esas zonas, aunque sea en parte. */
+function covers(areas: Area[], blocks: Placed[], measure: Measure) {
   return blocks
     .flatMap((b) => b.items)
     .some(
@@ -166,6 +170,21 @@ function covers(photo: PlacedPhoto, blocks: Placed[], measure: Measure) {
             area.top < item.y,
         ),
     )
+}
+
+/** Texto que sobre el fondo elegido se leerá mal. Sobre una imagen no se puede saber: se avisa. */
+function faint(project: Project, pages: Placed[][], pieces: PlacedPiece[]) {
+  const kind = project.layout.background.kind
+  if (kind === 'template') return false
+  const paper = PAPER[kind]
+  const texts = [
+    ...pages
+      .flat()
+      .flatMap((b) => (b.id === 'header' && themeOf(project.template).header.band ? [] : b.items)),
+    ...pieces.flatMap((p) => (p.piece.kind === 'text' ? p.items : [])),
+  ].flatMap((i) => (i.kind === 'text' ? [i.color] : []))
+  if (!paper) return texts.length > 0
+  return texts.some((color) => contrastRatio(color, paper) < 4.5)
 }
 
 /** Lo que tapa la foto ya girada: ella y, si va pegada en el cuaderno, su marco y su cinta. */
@@ -209,6 +228,8 @@ export function layoutSheet(
   /** Lo que va debajo de cada hoja: fondo de la plantilla y franjas. */
   backgrounds: Item[][]
   photo: PlacedPhoto | null
+  /** Dibujos, pegatinas, textos e imágenes sueltos. */
+  pieces: PlacedPiece[]
   warnings: Warning[]
 } {
   const theme = themeOf(project.template)
@@ -298,7 +319,13 @@ export function layoutSheet(
   // orden de lectura: de arriba abajo y, a igual altura, de izquierda a derecha
   for (const blocks of pages) blocks.sort((a, b) => a.y - b.y || a.x - b.x)
 
-  const all = pages.length ? pages : [[]]
+  // las hojas que pide el contenido, más las añadidas, más las que pida una pieza suelta
+  const pieces = placePieces(project, pages.flat())
+  const total2 = Math.max(
+    Math.max(1, pages.length) + project.layout.extraPages,
+    ...pieces.map((p) => p.page + 1),
+  )
+  const all = Array.from({ length: total2 }, (_, i) => pages[i] ?? [])
   const page = Math.min(at.page, all.length - 1)
   const photo: PlacedPhoto | null = ratio
     ? {
@@ -311,10 +338,18 @@ export function layoutSheet(
         ...(theme.photo.frame ? { frame: true as const } : {}),
       }
     : null
+  const kind = project.layout.background.kind
+  const paper = kind === 'template' ? theme.page() : backgroundItems(project)
+  const warnings: Warning[] = []
+  if (photo && covers(photoAreas(photo), all[page]!, measure)) warnings.push('photo-covers-text')
+  if (pieces.some((p) => !seeThrough(p) && covers([pieceArea(p)], all[p.page]!, measure)))
+    warnings.push('decor-covers-text')
+  if (faint(project, all, pieces)) warnings.push('low-contrast')
   return {
     pages: all,
-    backgrounds: all.map((_, i) => [...theme.page(), ...(bands[i] ?? [])]),
+    backgrounds: all.map((_, i) => [...paper, ...(bands[i] ?? [])]),
     photo,
-    warnings: photo && covers(photo, all[page]!, measure) ? ['photo-covers-text'] : [],
+    pieces,
+    warnings,
   }
 }

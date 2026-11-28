@@ -38,7 +38,7 @@ const right = (item: Item) => {
   if (item.kind === 'text') return item.x + measure(item.text, item.font, item.size)
   if (item.kind === 'line') return Math.max(item.x1, item.x2)
   if (item.kind === 'circle') return item.x + item.r
-  return item.x + item.w
+  return 'w' in item ? item.x + item.w : item.x
 }
 
 it.each(TEMPLATES)('%s: nada se sale de su bloque, ni con textos enormes', (template) => {
