@@ -28,10 +28,13 @@ function materialize(project: Project, measure: Measure): { blocks: Block[]; pag
     if (!shown.has(placed.id)) shown.set(placed.id, { page: placed.page, y: placed.y })
 
   const own = new Set(project.layout.blocks.filter((b) => !b.auto).map((b) => b.id))
+  const styled = new Map(project.layout.blocks.filter((b) => b.auto).map((b) => [b.id, b]))
   const blocks = effectiveBlocks(project)
-    .filter((b) => own.has(b.id) || shown.has(b.id))
+    // el retoque de un apartado oculto se guarda para cuando vuelva
+    .filter((b) => own.has(b.id) || shown.has(b.id) || styled.has(b.id))
     .map((block) => {
       const at = shown.get(block.id)
+      if (!at && !own.has(block.id)) return styled.get(block.id) ?? block
       // el que ya era propio conserva la altura pedida, salvo que haya saltado de página
       if (!at || (own.has(block.id) && block.page === at.page)) return block
       return { ...block, page: at.page, y: hundredths(at.y) }

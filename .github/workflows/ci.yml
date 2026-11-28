@@ -43,7 +43,7 @@ jobs:
         run: |
           for dir in tex-out/*/; do
             (cd "$dir" && pdflatex -interaction=nonstopmode -halt-on-error cv.tex > salida.txt) || { cat "$dir/salida.txt"; exit 1; }
-            if grep -E "Missing character|File .foto.jpg. not found" "$dir/cv.log"; then exit 1; fi
+            if grep -E "Missing character|File .foto.jpg. not found|Overfull .+vbox" "$dir/cv.log"; then exit 1; fi
           done
       - run: npx vitest run tests/unit/texSamples.test.ts
         env:

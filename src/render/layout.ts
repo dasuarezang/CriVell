@@ -2,7 +2,7 @@ import type { Block, Project } from '../model/schema'
 import { blockLines } from './content'
 import { BLOCK_GAP, columnX, MIN_MARGIN, PAGE, spanWidth } from './grid'
 import { PT_TO_MM, type Measure } from './measure'
-import { homePosition, photoRatio, turnedSize } from './photo'
+import { homePosition, photoRatio, photoFrame } from './photo'
 import { themeOf } from './themes'
 import { outline, type Item, type Line } from './types'
 
@@ -152,19 +152,45 @@ export type Warning = 'photo-covers-text'
 
 /** El texto que queda debajo de la foto, aunque sea en parte. */
 function covers(photo: PlacedPhoto, blocks: Placed[], measure: Measure) {
-  const turned = turnedSize(photo.w, photo.h, photo.rotation)
-  const left = photo.x + (photo.w - turned.width) / 2
-  const top = photo.y + (photo.h - turned.height) / 2
+  const areas = photoAreas(photo)
   return blocks
     .flatMap((b) => b.items)
     .some(
       (item) =>
         item.kind === 'text' &&
-        item.x < left + turned.width &&
-        left < item.x + measure(item.text, item.font, item.size) &&
-        item.y - item.size * PT_TO_MM * 0.75 < top + turned.height &&
-        top < item.y,
+        areas.some(
+          (area) =>
+            item.x < area.right &&
+            area.left < item.x + measure(item.text, item.font, item.size) &&
+            item.y - item.size * PT_TO_MM * 0.75 < area.bottom &&
+            area.top < item.y,
+        ),
     )
+}
+
+/** Lo que tapa la foto ya girada: ella y, si va pegada en el cuaderno, su marco y su cinta. */
+function photoAreas(photo: PlacedPhoto) {
+  const { w, h } = photo
+  const frame = photo.frame ? photoFrame(w, h) : null
+  const rects = frame ? [...frame.behind, ...frame.above] : [{ x: -w / 2, y: -h / 2, w, h }]
+  const angle = (photo.rotation * Math.PI) / 180
+  const [cos, sin] = [Math.cos(angle), Math.sin(angle)]
+  return rects.map((r) => {
+    const corners = [
+      [r.x, r.y],
+      [r.x + r.w, r.y],
+      [r.x, r.y + r.h],
+      [r.x + r.w, r.y + r.h],
+    ] as const
+    const xs = corners.map(([x, y]) => photo.x + w / 2 + x * cos - y * sin)
+    const ys = corners.map(([x, y]) => photo.y + h / 2 + x * sin + y * cos)
+    return {
+      left: Math.min(...xs),
+      right: Math.max(...xs),
+      top: Math.min(...ys),
+      bottom: Math.max(...ys),
+    }
+  })
 }
 
 /** Lo que la franja sobresale por debajo de los datos cuando va de lado a lado. */

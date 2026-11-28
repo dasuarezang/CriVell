@@ -22,7 +22,7 @@ import type { Project } from '../model/schema'
 import { layoutSheet, type PlacedPhoto } from '../render/layout'
 import { measure } from '../render/measure'
 import { themeOf } from '../render/themes'
-import { clean, outlineOf, type Part, type Row } from './outline'
+import { encodeUrl, clean, outlineOf, type Part, type Row } from './outline'
 import { packText } from './payload'
 
 export const CV_NAMESPACE = 'urn:crivell:cv'
@@ -66,7 +66,7 @@ function paragraphs(project: Project, part: Part): Paragraph[] {
   const make = (options: IParagraphOptions) =>
     new Paragraph({ alignment: align, shading, ...options })
   const linked = (url: string | undefined, run: TextRun) =>
-    url ? new ExternalHyperlink({ link: url, children: [run] }) : run
+    url ? new ExternalHyperlink({ link: encodeUrl(url), children: [run] }) : run
   const soft = hex(theme.soft)
 
   const row = (r: Row): Paragraph => {

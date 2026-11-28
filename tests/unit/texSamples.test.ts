@@ -62,7 +62,18 @@ function hard(): Project {
   return movePhoto(project, measure, { page: 0, x: 150, y: 230, width: 35, rotation: -15 })
 }
 
-const SAMPLES = { completo: full, dificil: hard, vacio: () => createProject('es') }
+/** Cabecera mucho más alta que la foto. */
+function tall(): Project {
+  const p = full()
+  p.header.links = Array.from({ length: 12 }, (_, i) => ({
+    id: `l${i}`,
+    label: `Enlace ${i + 1}`,
+    url: `ejemplo.com/${i + 1}`,
+  }))
+  return p
+}
+
+const SAMPLES = { completo: full, dificil: hard, alto: tall, vacio: () => createProject('es') }
 const names = Object.keys(SAMPLES) as (keyof typeof SAMPLES)[]
 
 it.each(names)('prepara la muestra %s', async (name) => {

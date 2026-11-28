@@ -2,7 +2,7 @@ import type { Project } from '../model/schema'
 import { layoutSheet, type PlacedPhoto } from '../render/layout'
 import { measure } from '../render/measure'
 import { themeOf } from '../render/themes'
-import { outlineOf, type Part, type Row } from './outline'
+import { encodeUrl, outlineOf, type Part, type Row } from './outline'
 import { packText } from './payload'
 import { TEX_ATTACHMENT } from './tex-names'
 
@@ -105,8 +105,7 @@ export function escapeTex(value: string, missing: Set<string>): string {
   }
 }
 
-const escapeUrl = (url: string) =>
-  url.replace(/[^\x21-\x7e]|[\\{}^"<>`|]/gu, (c) => encodeURIComponent(c)).replace(/[%#]/g, '\\$&')
+const escapeUrl = (url: string) => encodeUrl(url).replace(/[%#]/g, '\\$&')
 
 const mm = (value: number) => `${Math.round(value * 100) / 100}mm`
 const hex = (color: string) => color.slice(1).toUpperCase()
@@ -191,7 +190,7 @@ export async function buildTex(project: Project, data: Project | null) {
   const written = parts.map((p) => {
     const text = part(p)
     if (p.sectionId !== 'header' || !home) return text
-    return `\\begin{minipage}[t][${mm(shown.h)}][t]{${mm(180 - shown.w - 4)}}\n${text}\n\\end{minipage}\\par`
+    return `\\begin{minipage}[t]{${mm(180 - shown.w - 4)}}\n${text}\n\\end{minipage}\\rule[-${mm(shown.h - 4)}]{0pt}{${mm(shown.h)}}\\par`
   })
   const base64 = data ? await packText(data) : null
   const chunks = base64?.match(/.{1,76}/g) ?? []

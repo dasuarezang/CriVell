@@ -36,6 +36,10 @@ export const clean = (value: string) =>
 
 const href = (url: string) => (/^(https?:\/\/|mailto:)/i.test(url) ? url : `https://${url}`)
 
+/** La dirección con lo que no puede ir tal cual (espacios, llaves, acentos) ya codificado. */
+export const encodeUrl = (url: string) =>
+  url.replace(/[^\x21-\x7e]|[\\{}^"<>`|]/gu, (c) => encodeURIComponent(c))
+
 function recorder(project: Project) {
   const rows: Row[] = []
   // sin casillas: en Word y .tex las etiquetas van en una línea

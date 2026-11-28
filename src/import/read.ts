@@ -151,7 +151,9 @@ function fromTex(text: string): Promise<Read> | Read {
   return fail(text.includes('% Hecho con CriVell') ? 'no-data' : 'unknown')
 }
 
-const isTex = (text: string) => text.includes('\\documentclass')
+/** Una copia de seguridad es JSON, aunque lo escrito mencione órdenes de LaTeX. */
+const isTex = (text: string) =>
+  !text.trimStart().startsWith('{') && text.includes('\\documentclass')
 
 async function fromZip(bytes: Uint8Array): Promise<Read> {
   const entries = zipEntries(bytes)
