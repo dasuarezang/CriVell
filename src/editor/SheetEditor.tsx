@@ -109,6 +109,12 @@ export function SheetEditor({ store, onEdit }: Props) {
     if (!target) return
     focusNext.current = null
     target.focus()
+    // las opciones van pegadas abajo: se deja ese hueco para que la pieza se siga viendo,
+    // se desplace la página (móvil) o la columna de la hoja (escritorio)
+    const tray = rootRef.current?.querySelector<HTMLElement>('[data-testid="tray"]')
+    if (next === 'palette' || !tray) return
+    target.style.scrollMarginBottom = `${tray.offsetHeight + 16}px`
+    target.scrollIntoView?.({ block: 'nearest' })
   })
   const removed = () => {
     focusNext.current = 'palette'
@@ -237,7 +243,10 @@ export function SheetEditor({ store, onEdit }: Props) {
 
       {ready && (
         // siempre a mano: la hoja arriba y las piezas abajo
-        <div className="sticky bottom-0 z-40 flex max-h-[55dvh] flex-col gap-3 overflow-y-auto border-t-2 border-edge bg-cream p-3">
+        <div
+          data-testid="tray"
+          className="sticky bottom-0 z-40 flex max-h-[55dvh] flex-col gap-3 overflow-y-auto border-t-2 border-edge bg-cream p-3"
+        >
           <Palette
             busy={!!selected}
             onCategory={() => setSelected(null)}

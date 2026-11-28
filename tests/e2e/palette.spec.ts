@@ -75,3 +75,16 @@ test('decorar la hoja: pegatina, dibujo, fondo y probar', async ({ page }, info)
   await expect(page.getByRole('button', { name: 'Pieza Estrella' })).toBeAttached()
   expect(errors).toEqual([])
 })
+
+test('la pieza recién puesta se ve por encima de sus opciones', async ({ page }) => {
+  await open(page)
+  await page.evaluate(() => window.scrollTo(0, 0))
+  await category(page, 'Pegatinas')
+  await page.getByRole('button', { name: 'Estrella', exact: true }).click()
+  const piece = page.getByRole('button', { name: 'Pieza Estrella' })
+  await expect(piece).toBeFocused()
+  await page.waitForTimeout(500)
+  const [box, tray] = [await piece.boundingBox(), await page.getByTestId('tray').boundingBox()]
+  expect(box!.y).toBeGreaterThanOrEqual(0)
+  expect(box!.y + box!.height).toBeLessThanOrEqual(tray!.y)
+})
