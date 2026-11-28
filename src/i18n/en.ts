@@ -5,9 +5,19 @@ export const en: Dictionary = {
     label: 'Language',
   },
   home: {
-    status: 'We are still building it. This page is a test and nothing is saved.',
+    status: 'This page is a test: it cannot be downloaded yet.',
+    undo: 'Undo',
+    redo: 'Redo',
     nameLabel: 'What is your name?',
     sectionsLabel: 'Sections',
+  },
+  save: {
+    ok: 'Saved automatically in this browser.',
+    unavailable: 'This browser does not allow saving. If you close the tab, it is lost.',
+    recovered: 'Your previous CV could not be opened. A copy has been kept.',
+    locked: 'Your previous CV could not be opened. To avoid erasing it, changes are not saved.',
+    newer:
+      'Your CV is from a newer version of CriVell. Reload the page; until then nothing is saved.',
   },
   sheet: {
     label: 'Your page',

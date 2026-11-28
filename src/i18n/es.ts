@@ -3,9 +3,19 @@ export const es = {
     label: 'Idioma',
   },
   home: {
-    status: 'Todavía lo estamos construyendo. Esta hoja es una prueba y no se guarda.',
+    status: 'Esta hoja es una prueba: todavía no se puede descargar.',
+    undo: 'Deshacer',
+    redo: 'Rehacer',
     nameLabel: '¿Cómo te llamas?',
     sectionsLabel: 'Apartados',
+  },
+  save: {
+    ok: 'Se guarda solo en este navegador.',
+    unavailable: 'Este navegador no deja guardar. Si cierras la pestaña, se pierde.',
+    recovered: 'No se ha podido abrir tu CV anterior. Queda una copia guardada.',
+    locked: 'No se ha podido abrir tu CV anterior. Para no borrarlo, no se guardan cambios.',
+    newer:
+      'Tu CV es de una versión más nueva de CriVell. Recarga la página; mientras, no se guarda.',
   },
   sheet: {
     label: 'Tu hoja',

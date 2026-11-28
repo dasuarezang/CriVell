@@ -48,7 +48,8 @@ test('con movimiento reducido el check se ve completo y sin animación', async (
 
 test('cada control tiene foco visible al usar el teclado', async ({ page }) => {
   await page.goto('/')
-  const controls = await page.locator('button, input').count()
+  await expect(page.getByRole('textbox')).toBeEnabled()
+  const controls = await page.locator('button:not(:disabled), input:not(:disabled)').count()
   expect(controls).toBe(7)
   for (let i = 0; i < controls; i++) {
     await page.keyboard.press('Tab')
@@ -88,4 +89,34 @@ test('en alto contraste el check usa el color del texto del sistema', async ({ p
     return getComputedStyle(probe).color
   })
   await expect(page.locator('.pencil-stroke').first()).toHaveCSS('stroke', systemText)
+})
+
+test('recargar justo después de escribir no pierde nada', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('checkbox', { name: 'Proyectos' }).uncheck()
+  await page.getByRole('textbox').fill('Júlia Soler')
+  await page.reload()
+  await expect(page.getByRole('textbox')).toHaveValue('Júlia Soler')
+  await expect(page.getByRole('checkbox', { name: 'Proyectos' })).not.toBeChecked()
+})
+
+test('con el guardado bloqueado se puede escribir y avisa', async ({ page }) => {
+  await page.addInitScript(() => {
+    IDBFactory.prototype.open = () => {
+      throw new Error('bloqueado')
+    }
+  })
+  await page.goto('/')
+  await page.getByRole('textbox').fill('Pau')
+  await expect(page.getByRole('heading', { level: 2 })).toHaveText('Pau')
+  await expect(page.getByRole('status')).toContainText('no deja guardar')
+})
+
+test('lo escrito en una pestaña aparece en la otra', async ({ page, context }) => {
+  await page.goto('/')
+  const other = await context.newPage()
+  await other.goto('/')
+  await expect(other.getByRole('textbox')).toBeEnabled()
+  await page.getByRole('textbox').fill('Júlia Soler')
+  await expect(other.getByRole('textbox')).toHaveValue('Júlia Soler')
 })

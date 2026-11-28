@@ -5,9 +5,19 @@ export const ca: Dictionary = {
     label: 'Idioma',
   },
   home: {
-    status: 'Encara l’estem construint. Aquest full és una prova i no es desa.',
+    status: 'Aquest full és una prova: encara no es pot baixar.',
+    undo: 'Desfés',
+    redo: 'Refés',
     nameLabel: 'Com et dius?',
     sectionsLabel: 'Apartats',
+  },
+  save: {
+    ok: 'Es desa sol en aquest navegador.',
+    unavailable: 'Aquest navegador no deixa desar. Si tanques la pestanya, es perd.',
+    recovered: 'No s’ha pogut obrir el teu CV anterior. En queda una còpia desada.',
+    locked: 'No s’ha pogut obrir el teu CV anterior. Per no esborrar-lo, no es desen canvis.',
+    newer:
+      'El teu CV és d’una versió més nova de CriVell. Recarrega la pàgina; mentrestant, no es desa.',
   },
   sheet: {
     label: 'El teu full',
