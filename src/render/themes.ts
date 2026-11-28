@@ -147,7 +147,7 @@ const NOTEBOOK: Theme = {
   italic: 'clearItalic',
   nameFont: 'hand',
   titleFont: 'hand',
-  size: { body: 9.5, name: 34, headline: 18, contact: 9.5, title: 20 },
+  size: { body: 9.5, name: 31, headline: 16, contact: 9.5, title: 17 },
   ink: '#2b2b2b',
   soft: '#555555',
   accent: '#2b4c9b',

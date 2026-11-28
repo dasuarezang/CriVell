@@ -31,6 +31,9 @@ export function Download({ project }: QuestionProps) {
   return (
     <>
       <p className="m-0">{t('download.pages', { count: pages })}</p>
+      {project.template === 'word' && pages > 1 && (
+        <p className="m-0 text-sm">{t('download.onePage')}</p>
+      )}
       {missing.length > 0 && (
         <p role="alert" className="m-0">
           {t('download.missing', { signs: missing.join(' ') })}

@@ -5,6 +5,7 @@ import { measure, PT_TO_MM, type FontName } from '../../src/render/measure'
 
 const LANGUAGES = ['Castellano', 'Català', 'English']
 const SCREENS = [
+  'template',
   'start',
   'name',
   'contact',
@@ -173,6 +174,7 @@ test('dos pestañas editando a la vez conservan los dos cambios', async ({ page,
 
 test('el botón atrás del navegador vuelve a la pregunta anterior', async ({ page }) => {
   await page.goto('/')
+  await page.getByRole('button', { name: 'Siguiente' }).click()
   await page.getByRole('button', { name: 'Trabajo o busco trabajo' }).click()
   await nameField(page).fill('Pau')
   await page.keyboard.press('Enter')
@@ -196,6 +198,7 @@ test('en la hoja cada línea mide lo mismo que en el PDF', async ({ page }) => {
         : node.getAttribute('font-style')
           ? 'italic'
           : 'regular',
+      family: node.getAttribute('font-family'),
       size: Number(node.getAttribute('font-size')),
       // de donde empieza la primera letra a donde acaba la última: lo que se ve de verdad
       width:

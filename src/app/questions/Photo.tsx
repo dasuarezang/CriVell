@@ -60,7 +60,8 @@ export function Photo({ project, update }: QuestionProps) {
             checked={visible}
             onChange={(checked) => update((p) => setPhotoVisible(p, checked))}
           />
-          {visible && <p className="m-0 text-sm">{t('photo.ats')}</p>}
+          {/* las demás hojas ya no están pensadas para los filtros */}
+          {visible && project.template === 'ats' && <p className="m-0 text-sm">{t('photo.ats')}</p>}
           <button
             type="button"
             className="min-h-11 cursor-pointer self-start underline"

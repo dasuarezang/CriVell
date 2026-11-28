@@ -25,8 +25,9 @@ const field = (name: string) => screen.getByRole('textbox', { name })
 const sheet = () => screen.getByRole('region', { name: 'Tu hoja' })
 const saved = (project = sampleProject()) => ({ revision: 1, project })
 
-it('sin CV previo empieza preguntando a qué te dedicas', async () => {
+it('después de la hoja pregunta a qué te dedicas', async () => {
   const { store } = await renderLoaded()
+  await click('Siguiente')
   expect(question()).toHaveTextContent('¿A qué te dedicas o qué buscas?')
   await click('Hago un doctorado')
   expect(store.getState().project.cvType).toBe('phd')
@@ -35,6 +36,7 @@ it('sin CV previo empieza preguntando a qué te dedicas', async () => {
 
 it('«otra cosa» rellena el titular', async () => {
   const { store } = await renderLoaded()
+  await click('Siguiente')
   await userEvent.type(field('Otra cosa'), 'Hago fotografía de eventos')
   await click('Empezar')
   expect(store.getState().project.header.headline).toBe('Hago fotografía de eventos')
@@ -49,6 +51,7 @@ it('todas las preguntas se pueden saltar, de principio a fin', async () => {
     seen.push(question().textContent)
   }
   expect(seen).toEqual([
+    '¿Qué hoja quieres?',
     '¿A qué te dedicas o qué buscas?',
     '¿Cómo te llamas?',
     '¿Qué quieres que se lea bajo tu nombre?',
@@ -68,6 +71,7 @@ it('todas las preguntas se pueden saltar, de principio a fin', async () => {
 
 it('Enter pasa a la siguiente y lo escrito está en la hoja', async () => {
   await renderLoaded()
+  await click('Siguiente')
   await click('Siguiente')
   await userEvent.type(field('Nombre y apellidos'), 'Júlia Soler{Enter}')
   expect(question()).toHaveTextContent('¿Qué quieres que se lea bajo tu nombre?')

@@ -61,7 +61,7 @@ export function SheetEditor({ store, onEdit }: Props) {
   const current = placed.find((b) => b.id === selected)
   const movable = resetLayout(project) !== project
   const { photo, warnings } = view
-  const parallel = inParallel(view.pages)
+  const parallel = project.template === 'ats' && inParallel(view.pages)
   const change = (recipe: (p: Project) => Project) => update(recipe)
   const movePhotoTo = (to: PhotoPosition, key?: string) =>
     update((p) => movePhoto(p, measure, to), key)

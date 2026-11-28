@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, waitFor, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { App } from '../../src/app/App'
 import * as files from '../../src/export/download'
@@ -59,7 +59,8 @@ it('con algo escrito pide confirmación, y Cancelar no cambia nada', async () =>
   const before = store.getState().project
   drop(file(envelope(saved())))
   expect(await screen.findByRole('alertdialog')).toHaveTextContent('cv.crivell.json')
-  expect(screen.getByRole('button', { name: 'Cancelar' })).toHaveFocus()
+  const cancel = screen.getByRole('button', { name: 'Cancelar' })
+  await waitFor(() => expect(cancel).toHaveFocus())
   await click('Guardar antes una copia')
   expect(files.downloadBackup).toHaveBeenCalledWith(before)
   await click('Cancelar')

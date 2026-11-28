@@ -1,4 +1,4 @@
-import fontkit from '@pdf-lib/fontkit'
+import { safeFontkit } from './fontkit'
 import { degrees, PDFDocument, PDFString, rgb, type PDFFont, type PDFPage } from 'pdf-lib'
 import type { Project } from '../model/schema'
 import { photoFrame } from '../render/photo'
@@ -119,7 +119,7 @@ export async function buildPdf(
   data: Project | null = null,
 ): Promise<{ bytes: Uint8Array; pages: number; missing: string[] }> {
   const doc = await PDFDocument.create()
-  doc.registerFontkit(fontkit)
+  doc.registerFontkit(safeFontkit)
 
   const creator = `CriVell v${__APP_VERSION__}`
   doc.setCreator(creator)

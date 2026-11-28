@@ -11,11 +11,13 @@ import { Section } from './questions/Section'
 import { Sections } from './questions/Sections'
 import { Start } from './questions/Start'
 import { Summary } from './questions/Summary'
+import { Template } from './questions/Template'
 import type { QuestionProps } from './questions/types'
 import { go, replace, useRoute } from './route'
 import { lastScreen, rememberScreen, screenList, sectionScreen } from './screens'
 
 const FIXED = {
+  template: Template,
   start: Start,
   name: Name,
   headline: Headline,
@@ -31,7 +33,7 @@ const isFixed = (screen: string): screen is keyof typeof FIXED => Object.hasOwn(
 
 const typing = (target: EventTarget | null) =>
   target instanceof HTMLTextAreaElement ||
-  (target instanceof HTMLInputElement && target.type !== 'checkbox')
+  (target instanceof HTMLInputElement && !['checkbox', 'radio'].includes(target.type))
 
 type Props = { store: ProjectStore; onFile: (file: File) => void }
 
@@ -42,7 +44,7 @@ export function Wizard({ store, onFile }: Props) {
   const screens = screenList(project)
 
   const fallback = () => {
-    if (ready && status === 'new') return 'start'
+    if (ready && status === 'new') return 'template'
     // el apartado que se estaba viendo ya no está (deshacer, otra pestaña)
     if (ready && route.startsWith('s-')) return 'sections'
     const last = lastScreen()
@@ -64,8 +66,9 @@ export function Wizard({ store, onFile }: Props) {
     if (!ready) return
     if (shown.current !== null && shown.current !== screen) {
       const target =
-        form.current?.querySelector<HTMLElement>('input:not([type=checkbox]), textarea') ??
-        form.current?.querySelector<HTMLElement>('h2')
+        form.current?.querySelector<HTMLElement>(
+          'input[type=radio]:checked, input:not([type=checkbox]):not([type=radio]), textarea',
+        ) ?? form.current?.querySelector<HTMLElement>('h2')
       target?.focus()
     }
     shown.current = screen

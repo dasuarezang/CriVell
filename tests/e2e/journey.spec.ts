@@ -37,6 +37,9 @@ test('de la primera pregunta al PDF, sin pedir nada fuera', async ({ page, baseU
   }
 
   await page.goto('/')
+  await expect(heading).toContainText('Qué hoja quieres')
+  await check(page, 'hoja')
+  await button('Siguiente').click()
   await expect(heading).toContainText('A qué te dedicas')
   await check(page, 'inicio')
   await button('Trabajo o busco trabajo').click()

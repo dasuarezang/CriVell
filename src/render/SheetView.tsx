@@ -45,7 +45,18 @@ function Drawing({ item }: { item: Item }) {
   )
 }
 
-function Photo({ photo, href }: { photo: PlacedPhoto; href: string }) {
+const Drawings = ({ items }: { items: Item[] }) =>
+  items.map((item, i) => <Drawing key={i} item={item} />)
+
+const Backdrop = ({ items }: { items: Item[] }) => (
+  <g aria-hidden="true">
+    <Drawings items={items} />
+  </g>
+)
+
+type Asset = Project['assets'][string]
+
+function Photo({ photo, asset }: { photo: PlacedPhoto; asset: Asset }) {
   const { t } = useTranslation()
   const [cx, cy] = [photo.x + photo.w / 2, photo.y + photo.h / 2]
   const frame = photo.frame ? photoFrame(photo.w, photo.h) : null
@@ -60,7 +71,7 @@ function Photo({ photo, href }: { photo: PlacedPhoto; href: string }) {
       <image
         role="img"
         aria-label={t('photo.alt')}
-        href={href}
+        href={`data:${asset.mime};base64,${asset.data}`}
         x={photo.x}
         y={photo.y}
         width={photo.w}
@@ -69,6 +80,19 @@ function Photo({ photo, href }: { photo: PlacedPhoto; href: string }) {
       />
       {frame && rects(frame.above)}
     </g>
+  )
+}
+
+/** La primera hoja en pequeño, solo para mirar. */
+export function SheetThumb({ project }: { project: Project }) {
+  const { pages, backgrounds, photo } = layoutSheet(project, measure)
+  const asset = project.assets[project.layout.photo.assetId ?? '']
+  return (
+    <svg viewBox={`0 0 ${PAGE.width} ${PAGE.height}`} className="paper block h-auto w-full">
+      <Backdrop items={backgrounds[0]!} />
+      <Drawings items={pages[0]!.flatMap((block) => block.items)} />
+      {asset && photo?.page === 0 && <Photo photo={photo} asset={asset} />}
+    </svg>
   )
 }
 
@@ -102,11 +126,7 @@ export function SheetView({ project, label, overlay }: Props) {
             viewBox={`0 0 ${PAGE.width} ${PAGE.height}`}
             className="paper block h-auto w-full shadow-sheet"
           >
-            <g aria-hidden="true">
-              {backgrounds[page]!.map((item, i) => (
-                <Drawing key={i} item={item} />
-              ))}
-            </g>
+            <Backdrop items={backgrounds[page]!} />
             {blocks.map((block) => (
               <g
                 key={block.id}
@@ -114,14 +134,10 @@ export function SheetView({ project, label, overlay }: Props) {
                 aria-label={blockName(block)}
                 opacity={empty && block.sectionId === 'header' ? 0.55 : undefined}
               >
-                {block.items.map((item, i) => (
-                  <Drawing key={i} item={item} />
-                ))}
+                <Drawings items={block.items} />
               </g>
             ))}
-            {asset && photo?.page === page && (
-              <Photo photo={photo} href={`data:${asset.mime};base64,${asset.data}`} />
-            )}
+            {asset && photo?.page === page && <Photo photo={photo} asset={asset} />}
           </svg>
           {overlay?.(blocks, page)}
         </div>

@@ -5,6 +5,7 @@ import { setSectionVisible } from '../model/operations'
 import type { Block, Project } from '../model/schema'
 import type { Placed } from '../render/layout'
 import { measure } from '../render/measure'
+import { themeOf } from '../render/themes'
 import { attachEntry, detachEntry, setBlockStyle } from './blocks'
 
 /** Colores que se leen bien sobre la hoja (contraste AA). */
@@ -81,9 +82,12 @@ export function BlockPanel({ project, block, name, update, onQuestion, onClose }
               <span
                 aria-hidden="true"
                 className="size-5 border border-graphite"
-                style={{ background: accent.value ?? '#1a1a1a' }}
+                style={{ background: accent.value ?? themeOf(project.template).accent }}
               />
-              {t(`editor.colors.${accent.name}`)}
+              {/* en la clásica el color de partida es el negro; en las demás, el suyo */}
+              {t(
+                `editor.colors.${accent.value === null && project.template !== 'ats' ? 'own' : accent.name}`,
+              )}
             </button>
           ))}
         </div>

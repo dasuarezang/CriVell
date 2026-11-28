@@ -1,6 +1,7 @@
 import type { Project } from '../model/schema'
 
 const FIXED = [
+  'template',
   'start',
   'name',
   'headline',

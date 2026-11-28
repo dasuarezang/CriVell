@@ -207,6 +207,10 @@ export function setCvType(project: Project, cvType: Project['cvType']): Project 
 export const setCvLanguage = (project: Project, cvLanguage: Project['cvLanguage']): Project =>
   project.cvLanguage === cvLanguage ? project : { ...project, cvLanguage }
 
+/** Cambiar de hoja no toca nada más: el contenido y lo movido siguen igual. */
+export const setTemplate = (project: Project, template: Project['template']): Project =>
+  project.template === template ? project : { ...project, template }
+
 type Photo = Project['layout']['photo']
 
 const withPhoto = (project: Project, photo: Photo): Project => ({
