@@ -1,7 +1,8 @@
 // @vitest-environment node
 import fontkit from '@pdf-lib/fontkit'
 import { PDFDocument } from 'pdf-lib'
-import { measure, PDF_FONT_OPTIONS, sanitize, type FontName } from '../../src/render/measure'
+import { pdfOptions } from '../../src/render/fonts'
+import { measure, sanitize, type FontName } from '../../src/render/measure'
 import { fontFiles } from './fonts'
 import { pdfText } from './pdfText'
 
@@ -11,7 +12,7 @@ const FONTS: FontName[] = ['regular', 'bold', 'italic']
 async function embedded(name: FontName) {
   const doc = await PDFDocument.create()
   doc.registerFontkit(fontkit)
-  return { doc, font: await doc.embedFont(fontFiles()[name], PDF_FONT_OPTIONS) }
+  return { doc, font: await doc.embedFont(fontFiles()[name], pdfOptions(name)) }
 }
 
 it.each(FONTS)('mide igual que el PDF: %s', async (name) => {

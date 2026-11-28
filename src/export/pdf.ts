@@ -1,9 +1,11 @@
 import fontkit from '@pdf-lib/fontkit'
-import { degrees, PDFDocument, PDFString, rgb, type PDFPage } from 'pdf-lib'
+import { degrees, PDFDocument, PDFString, rgb, type PDFFont, type PDFPage } from 'pdf-lib'
 import type { Project } from '../model/schema'
 import { PAGE } from '../render/grid'
 import { layoutSheet, type PlacedPhoto } from '../render/layout'
-import { measure, PDF_FONT_OPTIONS, type FontName } from '../render/measure'
+import { pdfOptions } from '../render/fonts'
+import { measure, type FontName } from '../render/measure'
+import { usedFonts } from '../render/used'
 import { missingChars } from '../render/missing'
 import { ATTACHMENT, pack } from './payload'
 
@@ -55,18 +57,13 @@ async function drawPhoto(page: PDFPage, data: string, photo: PlacedPhoto) {
 
 export async function buildPdf(
   project: Project,
-  fonts: Record<FontName, Uint8Array>,
+  /** Basta con las letras que use la hoja. */
+  fonts: Partial<Record<FontName, Uint8Array>>,
   /** Lo que se guarda dentro para volver a abrirlo; sin nada, el PDF solo se puede leer. */
   data: Project | null = null,
 ): Promise<{ bytes: Uint8Array; pages: number; missing: string[] }> {
   const doc = await PDFDocument.create()
   doc.registerFontkit(fontkit)
-  const embed = (name: FontName) => doc.embedFont(fonts[name], PDF_FONT_OPTIONS)
-  const faces = {
-    regular: await embed('regular'),
-    bold: await embed('bold'),
-    italic: await embed('italic'),
-  }
 
   const creator = `CriVell v${__APP_VERSION__}`
   doc.setCreator(creator)
@@ -82,6 +79,12 @@ export async function buildPdf(
 
   const layout = layoutSheet(project, measure)
   const asset = project.assets[project.layout.photo.assetId ?? '']
+  const faces = new Map<FontName, PDFFont>()
+  for (const name of usedFonts(layout.pages)) {
+    const file = fonts[name]
+    if (!file) throw new Error(`falta la letra ${name}`)
+    faces.set(name, await doc.embedFont(file, pdfOptions(name)))
+  }
   for (const [number, blocks] of layout.pages.entries()) {
     const page = doc.addPage([pt(PAGE.width), pt(PAGE.height)])
     // se escribe en orden de lectura: es el orden en que se copia y se lee en voz alta
@@ -91,7 +94,7 @@ export async function buildPdf(
           x: pt(item.x),
           y: flip(item.y),
           size: item.size,
-          font: faces[item.font],
+          font: faces.get(item.font),
           color: color(item.color),
         })
       else if (item.kind === 'line')

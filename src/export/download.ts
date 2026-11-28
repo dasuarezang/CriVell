@@ -1,6 +1,9 @@
 import type { Project } from '../model/schema'
 import { envelope } from './payload'
-import type { FontName } from '../render/measure'
+import { FACES } from '../render/fonts'
+import { layoutSheet } from '../render/layout'
+import { measure, type FontName } from '../render/measure'
+import { usedFonts } from '../render/used'
 
 export function fileName(project: Project, end = '.pdf'): string {
   const name = project.header.name
@@ -13,9 +16,9 @@ export function fileName(project: Project, end = '.pdf'): string {
 }
 
 async function font(name: FontName) {
-  const response = await fetch(`/fonts/lmroman10-${name}.otf`)
+  const response = await fetch(`/fonts/${FACES[name].file}`)
   if (!response.ok) throw new Error(`falta la letra ${name}`)
-  return new Uint8Array(await response.arrayBuffer())
+  return [name, new Uint8Array(await response.arrayBuffer())] as const
 }
 
 function save(content: BlobPart, type: string, name: string) {
@@ -45,13 +48,9 @@ export async function downloadPdf(
   project: Project,
   { data, editable }: PdfOptions,
 ): Promise<{ missing: string[] }> {
-  const [{ buildPdf }, regular, bold, italic] = await Promise.all([
-    import('./pdf'),
-    font('regular'),
-    font('bold'),
-    font('italic'),
-  ])
-  const { bytes, missing } = await buildPdf(project, { regular, bold, italic }, data)
+  const used = usedFonts(layoutSheet(project, measure).pages)
+  const [{ buildPdf }, ...files] = await Promise.all([import('./pdf'), ...used.map(font)])
+  const { bytes, missing } = await buildPdf(project, Object.fromEntries(files), data)
 
   const name = fileName(project, editable ? ' (editable).pdf' : '.pdf')
   save(bytes as BlobPart, 'application/pdf', name)

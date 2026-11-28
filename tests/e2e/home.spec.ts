@@ -224,13 +224,16 @@ test('descarga el CV en PDF con el nombre de la persona', async ({ page }) => {
 })
 
 test('si el PDF no se puede crear avisa y deja volver a intentarlo', async ({ page }) => {
-  await open(page, 'download')
+  await open(page)
+  // sin nada escrito el PDF sale en blanco y no necesita ninguna letra
+  await nameField(page).fill('Pau')
+  await page.evaluate(() => (window.location.hash = 'download'))
   await page.route('**/fonts/*.otf', (route) => route.abort())
   const button = page.getByRole('button', { name: 'Descargar PDF' })
   await button.click()
   await expect(page.getByRole('alert')).toContainText('No se ha podido crear el PDF')
   await page.unroute('**/fonts/*.otf')
   const [download] = await Promise.all([page.waitForEvent('download'), button.click()])
-  expect(download.suggestedFilename()).toBe('CV (editable).pdf')
+  expect(download.suggestedFilename()).toBe('CV - Pau (editable).pdf')
   await expect(page.getByRole('alert')).toHaveCount(0)
 })

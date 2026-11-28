@@ -2,16 +2,11 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cvText } from '../i18n/cv'
 import type { Project } from '../model/schema'
+import { FACES } from './fonts'
 import { PAGE } from './grid'
 import { layoutSheet, withNamePlaceholder, type Placed } from './layout'
 import { measure, PT_TO_MM } from './measure'
 import type { Item } from './types'
-
-const FACE = {
-  regular: {},
-  bold: { fontWeight: 700 },
-  italic: { fontStyle: 'italic' },
-} as const
 
 function Drawing({ item }: { item: Item }) {
   if (item.kind === 'line')
@@ -27,6 +22,7 @@ function Drawing({ item }: { item: Item }) {
     )
   // los enlaces solo se activan en el PDF
   if (item.kind === 'link') return null
+  const face = FACES[item.font]
   return (
     <text
       x={item.x}
@@ -36,7 +32,9 @@ function Drawing({ item }: { item: Item }) {
       textLength={measure(item.text, item.font, item.size)}
       fill={item.color}
       className="cv-text"
-      {...FACE[item.font]}
+      fontFamily={face.family}
+      fontWeight={face.bold ? 700 : undefined}
+      fontStyle={face.italic ? 'italic' : undefined}
     >
       {item.text}
     </text>

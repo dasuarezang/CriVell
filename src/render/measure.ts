@@ -1,6 +1,16 @@
 import metrics from './metrics.json' with { type: 'json' }
 
-export type FontName = 'regular' | 'bold' | 'italic'
+export type FontName =
+  | 'regular'
+  | 'bold'
+  | 'italic'
+  | 'sans'
+  | 'sansBold'
+  | 'sansItalic'
+  | 'clear'
+  | 'clearBold'
+  | 'clearItalic'
+  | 'hand'
 /** Ancho en milímetros de un texto, a `size` puntos. */
 export type Measure = (text: string, font: FontName, size: number) => number
 
@@ -28,7 +38,3 @@ export function sanitize(text: string, font: FontName): { text: string; missing:
   }
   return { text: clean, missing }
 }
-
-// Sin recortar: al recortar estas fuentes, pdf-lib las deja ilegibles y el visor pone otra.
-// Sin ligaduras ni kerning: el texto se copia tal cual y mide igual que en pantalla.
-export const PDF_FONT_OPTIONS = { subset: false, features: { liga: false, kern: false } }
