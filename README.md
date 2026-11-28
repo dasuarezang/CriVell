@@ -6,9 +6,11 @@ Interfaz en castellano, catalán e inglés.
 
 ## Estado
 
-Fases 0, 1 y 2 hechas. Se rellena un CV pregunta a pregunta, se ve la hoja real mientras se escribe, se mueven y redimensionan los bloques, se pone foto y se descarga en PDF con texto seleccionable. Todo se guarda solo en el navegador, con deshacer y rehacer.
+Fases 0 a 3 hechas. Se rellena un CV pregunta a pregunta, se ve la hoja real mientras se escribe, se mueven y redimensionan los bloques, se pone foto y se descarga en PDF con texto seleccionable. Todo se guarda solo en el navegador, con deshacer y rehacer.
 
-Todavía no: volver a abrir un PDF (Fase 3), otras plantillas y .docx (Fase 4), dibujos y pegatinas (Fase 5).
+El PDF se puede volver a abrir en la web (botón en la primera pregunta o soltándolo en la página), y también hay copia de seguridad. Al descargar se elige para qué es: "Guardar para mí" lleva todos los datos (el archivo termina en "(editable)"); "Enviar a una empresa" no lleva ninguno y, si se piden, solo lo que se ve en la hoja.
+
+Todavía no: otras plantillas, `.docx` y `.tex` (Fase 4), dibujos y pegatinas (Fase 5).
 
 ### Medidas de la Fase 2
 
@@ -49,6 +51,7 @@ La primera vez, `npm run e2e` necesita `npx playwright install chromium`.
 - [Diseño](docs/superpowers/specs/2026-11-28-crivell-design.md)
 - [Diseño del editor](docs/superpowers/specs/2026-11-28-editor-design.md)
 - [Plan de la Fase 2](docs/superpowers/plans/2026-11-28-fase-2.md)
+- [Plan de la Fase 3](docs/superpowers/plans/2026-11-28-fase-3.md)
 - [Plan de la Fase 1](docs/superpowers/plans/2026-11-28-fase-1.md)
 - [Plan de la Fase 0](docs/superpowers/plans/2026-11-28-fase-0.md)
 - [Dibujos de referencia](design-source/)

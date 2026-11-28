@@ -65,7 +65,7 @@ test('un CV con dos experiencias y su descarga, solo con teclado', async ({ page
     page.waitForEvent('download'),
     page.keyboard.press('Enter'),
   ])
-  expect(download.suggestedFilename()).toBe('CV - Pau Ferrer.pdf')
+  expect(download.suggestedFilename()).toBe('CV - Pau Ferrer (editable).pdf')
   expect(readFileSync(await download.path()).length).toBeGreaterThan(10_000)
 })
 

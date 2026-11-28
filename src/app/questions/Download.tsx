@@ -53,7 +53,7 @@ export function Download({ project }: QuestionProps) {
             <label htmlFor={`purpose-${value}`} className="cursor-pointer">
               {t(`download.${value}`)}
             </label>
-            <span id={`purpose-${value}-hint`} className="col-start-2 text-sm text-muted">
+            <span id={`purpose-${value}-hint`} className="col-start-2 text-sm">
               {t(`download.${value}Hint`)}
             </span>
           </div>

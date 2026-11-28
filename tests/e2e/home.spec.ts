@@ -217,7 +217,7 @@ test('descarga el CV en PDF con el nombre de la persona', async ({ page }) => {
     page.waitForEvent('download'),
     page.getByRole('button', { name: 'Descargar PDF' }).click(),
   ])
-  expect(download.suggestedFilename()).toBe('CV - Júlia Soler.pdf')
+  expect(download.suggestedFilename()).toBe('CV - Júlia Soler (editable).pdf')
   const bytes = readFileSync(await download.path())
   expect(bytes.subarray(0, 4).toString()).toBe('%PDF')
   expect(bytes.length).toBeGreaterThan(10_000)
@@ -231,6 +231,6 @@ test('si el PDF no se puede crear avisa y deja volver a intentarlo', async ({ pa
   await expect(page.getByRole('alert')).toContainText('No se ha podido crear el PDF')
   await page.unroute('**/fonts/*.otf')
   const [download] = await Promise.all([page.waitForEvent('download'), button.click()])
-  expect(download.suggestedFilename()).toBe('CV.pdf')
+  expect(download.suggestedFilename()).toBe('CV (editable).pdf')
   await expect(page.getByRole('alert')).toHaveCount(0)
 })

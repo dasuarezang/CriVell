@@ -80,7 +80,7 @@ test('de la primera pregunta al PDF, sin pedir nada fuera', async ({ page, baseU
     page.waitForEvent('download'),
     button('Descargar PDF').click(),
   ])
-  expect(download.suggestedFilename()).toBe('CV - Júlia Soler.pdf')
+  expect(download.suggestedFilename()).toBe('CV - Júlia Soler (editable).pdf')
   const text = (await pdfText(new Uint8Array(readFileSync(await download.path())))).join('')
   const order = [
     'Júlia Soler',
