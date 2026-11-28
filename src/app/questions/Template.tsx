@@ -31,7 +31,7 @@ export function Template({ project, update, onFile }: QuestionProps) {
                 <SheetThumb project={{ ...project, template }} />
               ) : (
                 <img
-                  src={`/thumbs/${template}-${i18n.language}.webp`}
+                  src={`${import.meta.env.BASE_URL}thumbs/${template}-${i18n.language}.webp`}
                   alt=""
                   width={420}
                   height={594}

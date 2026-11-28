@@ -4,6 +4,8 @@ Web para crear un CV: eliges una hoja, la rellenas y la descargas. Nació en la 
 
 Interfaz en castellano, catalán e inglés.
 
+**Web:** https://dasuarezang.github.io/CriVell/ (se publica sola al subir cambios a `main`).
+
 ## Estado
 
 Fases 0 a 4 hechas. Se elige una hoja entre cuatro, se rellena pregunta a pregunta, se ve la hoja real mientras se escribe, se mueven y redimensionan los bloques, se pone foto y se descarga. Todo se guarda solo en el navegador, con deshacer y rehacer.

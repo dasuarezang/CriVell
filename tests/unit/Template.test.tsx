@@ -134,3 +134,14 @@ it('en la primera visita no pinta otra pregunta mientras carga', () => {
   render(<App store={createProjectStore(memoryStorage().storage)} />)
   expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('¿Qué hoja quieres?')
 })
+
+it('publicada en una subcarpeta, las miniaturas salen de ella', async () => {
+  vi.stubEnv('BASE_URL', '/CriVell/')
+  const { container, unmount } = await renderLoaded()
+  expect(container.querySelector('[data-thumb] img')).toHaveAttribute(
+    'src',
+    '/CriVell/thumbs/ats-es.webp',
+  )
+  unmount()
+  vi.unstubAllEnvs()
+})

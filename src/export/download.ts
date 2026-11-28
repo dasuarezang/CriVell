@@ -17,7 +17,7 @@ export function fileName(project: Project, end = '.pdf'): string {
 }
 
 async function font(name: FontName) {
-  const response = await fetch(`/fonts/${FACES[name].file}`)
+  const response = await fetch(`${import.meta.env.BASE_URL}fonts/${FACES[name].file}`)
   if (!response.ok) throw new Error(`falta la letra ${name}`)
   return [name, new Uint8Array(await response.arrayBuffer())] as const
 }

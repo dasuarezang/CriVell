@@ -52,3 +52,31 @@ jobs:
         with:
           name: tex-compilado
           path: tex-out/*/cv.pdf
+
+  publicar:
+    # solo lo que ya está en main y ha pasado todo
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    needs: [check, latex]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+        env:
+          BASE_PATH: /CriVell/
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+      - id: pages
+        uses: actions/deploy-pages@v5
