@@ -2,9 +2,11 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '../design'
 import type { Project } from '../model/schema'
-import { downloadPdf } from './download'
+import { downloadPdf, type PdfOptions } from './download'
 
-export function DownloadButton({ project }: { project: Project }) {
+type Props = PdfOptions & { project: Project }
+
+export function DownloadButton({ project, data, editable }: Props) {
   const { t } = useTranslation()
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
@@ -13,7 +15,7 @@ export function DownloadButton({ project }: { project: Project }) {
     setBusy(true)
     setFailed(false)
     try {
-      await downloadPdf(project)
+      await downloadPdf(project, { data, editable })
     } catch (error) {
       console.error(error)
       setFailed(true)
@@ -31,7 +33,6 @@ export function DownloadButton({ project }: { project: Project }) {
           {t('download.failed')}
         </p>
       )}
-      <p className="m-0 text-sm">{t('download.noReopen')}</p>
     </div>
   )
 }

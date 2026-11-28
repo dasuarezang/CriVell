@@ -167,5 +167,4 @@ it('la descarga dice cuánto ocupa y avisa de lo que no saldrá', async () => {
   expect(screen.getByText('Ocupa 1 página.')).toBeInTheDocument()
   expect(screen.getByRole('alert')).toHaveTextContent('🙂')
   expect(screen.getByRole('button', { name: 'Descargar PDF' })).toBeEnabled()
-  expect(screen.getByText(/todavía no se puede volver a abrir/)).toBeInTheDocument()
 })
