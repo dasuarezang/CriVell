@@ -3,7 +3,8 @@ import { PDFDocument, PDFString, rgb, type PDFPage } from 'pdf-lib'
 import type { Project } from '../model/schema'
 import { PAGE } from '../render/grid'
 import { layoutSheet } from '../render/layout'
-import { measure, PDF_FONT_OPTIONS, sanitize, type FontName } from '../render/measure'
+import { measure, PDF_FONT_OPTIONS, type FontName } from '../render/measure'
+import { missingChars } from '../render/missing'
 
 const pt = (mm: number) => (mm * 72) / 25.4
 const flip = (mm: number) => pt(PAGE.height - mm)
@@ -11,21 +12,6 @@ const flip = (mm: number) => pt(PAGE.height - mm)
 const color = (hex: string) => {
   const n = parseInt(hex.slice(1), 16)
   return rgb((n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255)
-}
-
-/** Signos escritos en lo que se imprime que la letra no puede dibujar. */
-function missingChars(project: Project): string[] {
-  const found = new Set<string>()
-  const visit = (value: unknown, key = '') => {
-    if (key === 'id' || key === 'kind' || key === 'logo') return
-    if (typeof value === 'string')
-      for (const char of sanitize(value, 'regular').missing) found.add(char)
-    else if (typeof value === 'object' && value !== null)
-      for (const [k, v] of Object.entries(value)) visit(v, k)
-  }
-  visit(project.header)
-  visit(project.sections.filter((s) => s.visible))
-  return [...found]
 }
 
 function addLink(page: PDFPage, rect: number[], url: string) {

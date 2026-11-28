@@ -1,12 +1,14 @@
-import { act, render, screen, waitFor, within } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { App } from '../../src/app/App'
 import { setLang } from '../../src/i18n'
-import { setHeader, setSectionVisible } from '../../src/model/operations'
 import { createProjectStore } from '../../src/store/projectStore'
 import { memoryStorage } from './memoryStorage'
 
-beforeEach(() => setLang('es'))
+beforeEach(async () => {
+  window.history.replaceState(null, '', '/#name')
+  await setLang('es')
+})
 
 const storage = (read?: () => Promise<unknown>) => {
   const { storage: base } = memoryStorage()
@@ -21,7 +23,7 @@ async function renderLoaded(source = storage()) {
 }
 
 const sheet = () => screen.getByRole('region', { name: 'Tu hoja' })
-const nameField = () => screen.getByRole('textbox', { name: '¿Cómo te llamas?' })
+const nameField = () => screen.getByRole('textbox', { name: 'Nombre y apellidos' })
 
 it('la cabecera es solo el nombre y el selector de idioma, sin lemas', async () => {
   await renderLoaded()
@@ -33,28 +35,13 @@ it('hasta que no carga no deja escribir', () => {
   render(<App store={createProjectStore(storage())} />)
   expect(nameField()).toBeDisabled()
   expect(screen.getByRole('status')).toHaveTextContent('Abriendo tu CV')
-  expect(screen.getByRole('checkbox', { name: 'Proyectos' })).toBeDisabled()
 })
 
 it('el nombre escrito va a la hoja y al CV', async () => {
   const { store } = await renderLoaded()
   await userEvent.type(nameField(), 'Júlia Soler')
-  expect(within(sheet()).getByText('Júlia Soler')).toBeInTheDocument()
+  expect(sheet()).toHaveTextContent('Júlia Soler')
   expect(store.getState().project.header.name).toBe('Júlia Soler')
-})
-
-it('muestra lo que ya estaba guardado', async () => {
-  const { store, unmount } = await renderLoaded()
-  unmount()
-  act(() => {
-    store
-      .getState()
-      .update((p) => setSectionVisible(setHeader(p, { name: 'Pau' }), 'projects', false))
-  })
-  render(<App store={store} />)
-  expect(nameField()).toHaveValue('Pau')
-  expect(screen.getByRole('checkbox', { name: 'Proyectos' })).not.toBeChecked()
-  expect(within(sheet()).queryByText('Proyectos')).not.toBeInTheDocument()
 })
 
 it('deshacer y rehacer están siempre a la vista', async () => {
@@ -64,11 +51,11 @@ it('deshacer y rehacer están siempre a la vista', async () => {
   expect(undo).toBeDisabled()
   expect(redo).toBeDisabled()
 
-  await userEvent.click(screen.getByRole('checkbox', { name: 'Proyectos' }))
+  await userEvent.type(nameField(), 'Pau')
   await userEvent.click(undo)
-  expect(screen.getByRole('checkbox', { name: 'Proyectos' })).toBeChecked()
+  expect(nameField()).toHaveValue('')
   await userEvent.click(redo)
-  expect(screen.getByRole('checkbox', { name: 'Proyectos' })).not.toBeChecked()
+  expect(nameField()).toHaveValue('Pau')
 })
 
 it.each([
@@ -107,22 +94,10 @@ it('si un guardado falla lo dice sin dar la culpa al navegador', async () => {
   )
 })
 
-it('la hoja de ejemplo se mira sin tocar lo escrito', async () => {
-  const { store } = await renderLoaded()
-  await userEvent.type(nameField(), 'Pau')
-  await userEvent.click(screen.getByRole('checkbox', { name: 'Ver una hoja de ejemplo' }))
-  expect(sheet()).toHaveTextContent('Filtro FIR para audio')
-  await userEvent.click(screen.getByRole('checkbox', { name: 'Proyectos' }))
-  expect(sheet()).not.toHaveTextContent('Filtro FIR para audio')
-  expect(store.getState().project.header.name).toBe('Pau')
-  await userEvent.click(screen.getByRole('checkbox', { name: 'Ver una hoja de ejemplo' }))
-  expect(sheet()).toHaveTextContent('Pau')
-})
-
-it('cambiar de idioma traduce la portada', async () => {
+it('cambiar de idioma traduce la web', async () => {
   await renderLoaded()
   await userEvent.click(screen.getByRole('button', { name: 'English' }))
-  expect(screen.getByRole('textbox', { name: 'What is your name?' })).toBeInTheDocument()
+  expect(screen.getByRole('textbox', { name: 'Full name' })).toBeInTheDocument()
   expect(screen.getByRole('region', { name: 'Your page' })).toBeInTheDocument()
   expect(screen.getByRole('button', { name: 'Undo' })).toBeInTheDocument()
 })

@@ -1,23 +1,42 @@
 import AxeBuilder from '@axe-core/playwright'
+import { expect, test, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
-import { expect, test } from '@playwright/test'
 import { measure, PT_TO_MM, type FontName } from '../../src/render/measure'
 
 const LANGUAGES = ['Castellano', 'Català', 'English']
+const SCREENS = ['start', 'name', 'contact', 'links', 'summary', 'sections', 's-skills', 'download']
+
+const nameField = (page: Page) => page.getByRole('textbox', { name: 'Nombre y apellidos' })
+const sheet = (page: Page) => page.getByRole('region', { name: 'Tu hoja' })
+const projects = (page: Page) => page.getByRole('checkbox', { name: 'Proyectos' })
+
+async function open(page: Page, screen = 'name') {
+  await page.goto(`/#${screen}`)
+  await expect(page.locator('fieldset').first()).toBeEnabled()
+}
+
+/** En móvil la hoja está en la otra pestaña. */
+async function showSheet(page: Page) {
+  const tab = page.getByRole('button', { name: 'Tu hoja' })
+  if (await tab.isVisible()) await tab.click()
+}
 
 for (const language of LANGUAGES) {
   test(`${language}: sin infracciones de accesibilidad ni scroll lateral`, async ({ page }) => {
-    await page.goto('/')
+    await open(page)
     await page.getByRole('button', { name: language }).click()
     await page.getByRole('textbox').fill('Maria-Antònia Fernández-Casademunt Puigdellívol')
 
-    const { violations } = await new AxeBuilder({ page }).analyze()
-    expect(violations).toEqual([])
-
-    const overflow = await page.evaluate(
-      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    )
-    expect(overflow).toBeLessThanOrEqual(0)
+    for (const screen of SCREENS) {
+      await page.evaluate((s) => (window.location.hash = s), screen)
+      await expect(page).toHaveURL(new RegExp(`#${screen}$`))
+      const { violations } = await new AxeBuilder({ page }).analyze()
+      expect(violations, screen).toEqual([])
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      )
+      expect(overflow, screen).toBeLessThanOrEqual(0)
+    }
   })
 }
 
@@ -27,7 +46,7 @@ test('no pide nada a otros servidores y las fuentes cargan', async ({ page, base
     const url = request.url()
     if (!url.startsWith('data:') && new URL(url).origin !== baseURL) foreign.push(url)
   })
-  await page.goto('/')
+  await open(page)
   await page.waitForLoadState('networkidle')
   const fonts = await page.evaluate(async () => {
     await document.fonts.ready
@@ -40,7 +59,7 @@ test('no pide nada a otros servidores y las fuentes cargan', async ({ page, base
 
 test('con movimiento reducido el check se ve completo y sin animación', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('/')
+  await open(page, 'sections')
   const stroke = page.locator('.pencil-stroke').first()
   await expect(stroke).toHaveCSS('stroke-dashoffset', '0px')
   await expect(stroke).toHaveCSS('transition-property', 'none')
@@ -49,24 +68,26 @@ test('con movimiento reducido el check se ve completo y sin animación', async (
 })
 
 test('cada control tiene foco visible al usar el teclado', async ({ page }) => {
-  await page.goto('/')
-  await expect(page.getByRole('textbox')).toBeEnabled()
-  const controls = await page.locator('button:not(:disabled), input:not(:disabled)').count()
-  expect(controls).toBe(9)
-  for (let i = 0; i < controls; i++) {
+  await open(page, 'contact')
+  let seen = 0
+  for (let i = 0; i < 30; i++) {
     await page.keyboard.press('Tab')
     const focused = page.locator(':focus')
+    // al pasar del último control, el foco sale de la página
+    if ((await focused.count()) === 0) break
     await expect(focused).toHaveCSS('outline-style', 'solid')
     await expect(focused).toHaveCSS('outline-width', '3px')
+    seen += 1
   }
+  expect(seen).toBeGreaterThanOrEqual(9)
 })
 
 test('recuerda el idioma al recargar', async ({ page }) => {
-  await page.goto('/')
+  await open(page)
   await page.getByRole('button', { name: 'Català' }).click()
   await page.reload()
   await expect(page.locator('html')).toHaveAttribute('lang', 'ca')
-  await expect(page.getByRole('textbox', { name: 'Com et dius?' })).toBeVisible()
+  await expect(page.getByRole('textbox', { name: 'Nom i cognoms' })).toBeVisible()
 })
 
 test('carga igual con el almacenamiento bloqueado', async ({ page }) => {
@@ -83,7 +104,7 @@ test('carga igual con el almacenamiento bloqueado', async ({ page }) => {
 
 test('en alto contraste el check usa el color del texto del sistema', async ({ page }) => {
   await page.emulateMedia({ forcedColors: 'active', colorScheme: 'dark' })
-  await page.goto('/')
+  await open(page, 'sections')
   const systemText = await page.evaluate(() => {
     const probe = document.createElement('span')
     probe.style.color = 'CanvasText'
@@ -94,12 +115,14 @@ test('en alto contraste el check usa el color del texto del sistema', async ({ p
 })
 
 test('recargar justo después de escribir no pierde nada', async ({ page }) => {
-  await page.goto('/')
-  await page.getByRole('checkbox', { name: 'Proyectos' }).uncheck()
-  await page.getByRole('textbox').fill('Júlia Soler')
+  await open(page, 'sections')
+  await projects(page).uncheck()
+  await page.evaluate(() => (window.location.hash = 'name'))
+  await nameField(page).fill('Júlia Soler')
   await page.reload()
-  await expect(page.getByRole('textbox')).toHaveValue('Júlia Soler')
-  await expect(page.getByRole('checkbox', { name: 'Proyectos' })).not.toBeChecked()
+  await expect(nameField(page)).toHaveValue('Júlia Soler')
+  await page.evaluate(() => (window.location.hash = 'sections'))
+  await expect(projects(page)).not.toBeChecked()
 })
 
 test('con el guardado bloqueado se puede escribir y avisa', async ({ page }) => {
@@ -108,43 +131,52 @@ test('con el guardado bloqueado se puede escribir y avisa', async ({ page }) => 
       throw new Error('bloqueado')
     }
   })
-  await page.goto('/')
-  await page.getByRole('textbox').fill('Pau')
-  await expect(page.getByRole('region', { name: 'Tu hoja' })).toContainText('Pau')
+  await open(page)
+  await nameField(page).fill('Pau')
+  await showSheet(page)
+  await expect(sheet(page)).toContainText('Pau')
+  const tab = page.getByRole('button', { name: 'Preguntas' })
+  if (await tab.isVisible()) await tab.click()
   await expect(page.getByRole('status')).toContainText('no deja guardar')
 })
 
 test('lo escrito en una pestaña aparece en la otra', async ({ page, context }) => {
-  await page.goto('/')
+  await open(page)
   const other = await context.newPage()
-  await other.goto('/')
-  await expect(other.getByRole('textbox')).toBeEnabled()
-  await page.getByRole('textbox').fill('Júlia Soler')
-  await expect(other.getByRole('textbox')).toHaveValue('Júlia Soler')
+  await open(other)
+  await nameField(page).fill('Júlia Soler')
+  await expect(nameField(other)).toHaveValue('Júlia Soler')
 })
 
 test('dos pestañas editando a la vez conservan los dos cambios', async ({ page, context }) => {
-  await page.goto('/')
-  await expect(page.getByRole('textbox')).toBeEnabled()
+  await open(page)
   const other = await context.newPage()
-  await other.goto('/')
-  await expect(other.getByRole('textbox')).toBeEnabled()
-  await Promise.all([
-    page.getByRole('textbox').fill('Anna'),
-    other.getByRole('checkbox', { name: 'Proyectos' }).uncheck(),
-  ])
-  for (const tab of [page, other]) {
-    await expect(tab.getByRole('textbox')).toHaveValue('Anna')
-    await expect(tab.getByRole('checkbox', { name: 'Proyectos' })).not.toBeChecked()
-  }
+  await open(other, 'sections')
+  await Promise.all([nameField(page).fill('Anna'), projects(other).uncheck()])
+  await expect(nameField(page)).toHaveValue('Anna')
+  await expect(projects(other)).not.toBeChecked()
   await page.reload()
-  await expect(page.getByRole('textbox')).toHaveValue('Anna')
-  await expect(page.getByRole('checkbox', { name: 'Proyectos' })).not.toBeChecked()
+  await expect(nameField(page)).toHaveValue('Anna')
+  await page.evaluate(() => (window.location.hash = 'sections'))
+  await expect(projects(page)).not.toBeChecked()
+})
+
+test('el botón atrás del navegador vuelve a la pregunta anterior', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Trabajo o busco trabajo' }).click()
+  await nameField(page).fill('Pau')
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('heading', { level: 2 })).toContainText('bajo tu nombre')
+  await page.goBack()
+  await expect(nameField(page)).toHaveValue('Pau')
 })
 
 test('en la hoja cada línea mide lo mismo que en el PDF', async ({ page }) => {
-  await page.goto('/')
-  await page.getByRole('checkbox', { name: 'Ver una hoja de ejemplo' }).check()
+  await open(page, 'summary')
+  await page
+    .getByRole('textbox', { name: 'Tu perfil' })
+    .fill('AV fi l·l Júlia Puigdellívol: señales, redes y electrónica. '.repeat(6))
+  await showSheet(page)
   const lines = await page.locator('svg text.cv-text').evaluateAll(async (nodes) => {
     await document.fonts.ready
     return (nodes as SVGTextElement[]).map((node) => ({
@@ -158,7 +190,7 @@ test('en la hoja cada línea mide lo mismo que en el PDF', async ({ page }) => {
       width: node.getComputedTextLength(),
     }))
   })
-  expect(lines.length).toBeGreaterThan(20)
+  expect(lines.length).toBeGreaterThan(3)
   for (const line of lines) {
     const expected = measure(line.text, line.font as FontName, line.size / PT_TO_MM)
     expect(Math.abs(line.width - expected), line.text).toBeLessThan(0.5)
@@ -166,8 +198,9 @@ test('en la hoja cada línea mide lo mismo que en el PDF', async ({ page }) => {
 })
 
 test('descarga el CV en PDF con el nombre de la persona', async ({ page }) => {
-  await page.goto('/')
-  await page.getByRole('textbox').fill('Júlia Soler')
+  await open(page)
+  await nameField(page).fill('Júlia Soler')
+  await page.evaluate(() => (window.location.hash = 'download'))
   const [download] = await Promise.all([
     page.waitForEvent('download'),
     page.getByRole('button', { name: 'Descargar PDF' }).click(),
@@ -179,8 +212,7 @@ test('descarga el CV en PDF con el nombre de la persona', async ({ page }) => {
 })
 
 test('si el PDF no se puede crear avisa y deja volver a intentarlo', async ({ page }) => {
-  await page.goto('/')
-  await expect(page.getByRole('textbox')).toBeEnabled()
+  await open(page, 'download')
   await page.route('**/fonts/*.otf', (route) => route.abort())
   const button = page.getByRole('button', { name: 'Descargar PDF' })
   await button.click()

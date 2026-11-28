@@ -1,35 +1,22 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useStore } from 'zustand'
-import { Button, PencilCheck, TextField } from '../design'
+import { Button } from '../design'
 import { Logo } from '../design/Logo'
-import { DownloadButton } from '../export/DownloadButton'
-import { exampleProject } from '../i18n/example'
 import { LanguageSwitcher } from '../i18n/LanguageSwitcher'
-import { setHeader, setSectionVisible } from '../model/operations'
 import { SheetView } from '../render/SheetView'
 import type { ProjectStore } from '../store/projectStore'
+import { Wizard } from './Wizard'
 
-const SECTIONS = ['experience', 'education', 'projects'] as const
+const VIEWS = ['questions', 'sheet'] as const
 
 export function App({ store }: { store: ProjectStore }) {
   const { t } = useTranslation()
-  const { ready, project, status, saveFailed, canSave, canUndo, canRedo, update, undo, redo } =
+  const { ready, project, status, saveFailed, canSave, canUndo, canRedo, undo, redo } =
     useStore(store)
-  const { name } = project.header
-  const shown = (id: string) => project.sections.some((s) => s.id === id && s.visible)
-
-  const [example, setExample] = useState(false)
-  // el ejemplo solo se mira: no se guarda ni toca lo escrito
-  const sheet = example
-    ? {
-        ...exampleProject(),
-        sections: exampleProject().sections.map((s) => ({
-          ...s,
-          visible: project.sections.some((own) => own.id === s.id && own.visible),
-        })),
-      }
-    : project
+  // en pantallas pequeñas no caben las dos cosas a la vez
+  const [view, setView] = useState<(typeof VIEWS)[number]>('questions')
+  const hidden = (name: typeof view) => (view === name ? '' : 'max-lg:hidden')
 
   const saveMessage = () => {
     if (!ready) return 'loading'
@@ -46,47 +33,45 @@ export function App({ store }: { store: ProjectStore }) {
         <LanguageSwitcher />
       </header>
 
-      <main className="mx-auto grid max-w-7xl items-start gap-8 px-4 py-8 lg:grid-cols-[16rem_minmax(0,40rem)_16rem] lg:justify-center lg:gap-12">
-        <div className="flex min-w-0 flex-col gap-7">
-          <div className="flex gap-3">
+      <main className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-6 lg:grid lg:grid-cols-[minmax(18rem,26rem)_minmax(0,40rem)] lg:items-start lg:justify-center lg:gap-12">
+        <div className="flex gap-2 lg:hidden">
+          {VIEWS.map((name) => (
+            <button
+              key={name}
+              type="button"
+              aria-pressed={view === name}
+              onClick={() => setView(name)}
+              className="min-h-11 flex-1 cursor-pointer border-b-4 border-transparent font-bold aria-pressed:border-ink"
+            >
+              {t(`nav.${name}`)}
+            </button>
+          ))}
+        </div>
+
+        <div className={`flex min-w-0 flex-col gap-6 ${hidden('questions')}`}>
+          <div className="flex flex-wrap items-center gap-3">
             <Button variant="secondary" onClick={undo} disabled={!canUndo}>
               {t('home.undo')}
             </Button>
             <Button variant="secondary" onClick={redo} disabled={!canRedo}>
               {t('home.redo')}
             </Button>
+            <p role="status" className="m-0 basis-full text-sm">
+              {t(`save.${saveMessage()}`)}
+            </p>
           </div>
-
-          <fieldset disabled={!ready} className="m-0 flex min-w-0 flex-col gap-7 border-0 p-0">
-            <TextField
-              label={t('home.nameLabel')}
-              value={name}
-              onChange={(value) => update((p) => setHeader(p, { name: value }), 'header.name')}
-            />
-
-            <fieldset className="m-0 border-0 p-0">
-              <legend className="mb-1 p-0 font-bold">{t('home.sectionsLabel')}</legend>
-              {SECTIONS.map((id) => (
-                <PencilCheck
-                  key={id}
-                  label={t(`sections.${id}`)}
-                  checked={shown(id)}
-                  onChange={(checked) => update((p) => setSectionVisible(p, id, checked))}
-                />
-              ))}
-            </fieldset>
-          </fieldset>
-
-          <PencilCheck label={t('home.example')} checked={example} onChange={setExample} />
-
-          <p role="status" className="m-0 text-sm">
-            {t(`save.${saveMessage()}`)}
-          </p>
-          <DownloadButton project={sheet} disabled={!ready} />
+          <Wizard store={store} />
         </div>
 
-        <div className="min-w-0">
-          <SheetView project={sheet} label={t('sheet.label')} />
+        <div
+          // si hay varias páginas se desplaza por dentro, también con el teclado
+          // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+          tabIndex={0}
+          role="group"
+          aria-label={t('nav.preview')}
+          className={`min-w-0 lg:sticky lg:top-4 lg:max-h-[calc(100dvh-2rem)] lg:overflow-y-auto ${hidden('sheet')}`}
+        >
+          <SheetView project={project} label={t('sheet.label')} />
         </div>
       </main>
     </>
