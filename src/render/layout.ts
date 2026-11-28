@@ -1,7 +1,8 @@
 import type { Block, Project } from '../model/schema'
 import { blockLines } from './ats'
 import { BLOCK_GAP, columnX, MIN_MARGIN, PAGE, spanWidth } from './grid'
-import type { Measure } from './measure'
+import { PT_TO_MM, type Measure } from './measure'
+import { homePosition, photoRatio, turnedSize } from './photo'
 import type { Item, Line } from './types'
 
 const BOTTOM = PAGE.height - PAGE.margin
@@ -151,17 +152,62 @@ export function withNamePlaceholder(project: Project, name: string): Project {
   return empty ? { ...project, header: { ...header, name } } : project
 }
 
-export function layoutSheet(project: Project, measure: Measure): { pages: Placed[][] } {
+export type PlacedPhoto = {
+  page: number
+  x: number
+  y: number
+  w: number
+  h: number
+  rotation: number
+}
+
+export type Warning = 'photo-covers-text'
+
+/** El texto que queda debajo de la foto, aunque sea en parte. */
+function covers(photo: PlacedPhoto, blocks: Placed[], measure: Measure) {
+  const turned = turnedSize(photo.w, photo.h, photo.rotation)
+  const left = photo.x + (photo.w - turned.width) / 2
+  const top = photo.y + (photo.h - turned.height) / 2
+  return blocks
+    .flatMap((b) => b.items)
+    .some(
+      (item) =>
+        item.kind === 'text' &&
+        item.x < left + turned.width &&
+        left < item.x + measure(item.text, item.font, item.size) &&
+        item.y - item.size * PT_TO_MM * 0.75 < top + turned.height &&
+        top < item.y,
+    )
+}
+
+export function layoutSheet(
+  project: Project,
+  measure: Measure,
+): { pages: Placed[][]; photo: PlacedPhoto | null; warnings: Warning[] } {
+  const ratio = photoRatio(project)
+  const stored = project.layout.photo.position
+  const at = stored ?? homePosition()
+  // en su sitio de plantilla, la cabecera le deja hueco
+  const beside = ratio && !stored ? { width: at.width + BLOCK_GAP, height: at.width * ratio } : null
   const hidden = new Set(project.sections.filter((s) => !s.visible).map((s) => s.id))
   const contents = effectiveBlocks(project)
     .filter((block) => !hidden.has(block.sectionId))
     .map((block) => {
       const pad = block.style.frame ? PAD : 0
-      const width = spanWidth(block.span) - 2 * pad
+      const shares =
+        beside &&
+        block.id === 'header' &&
+        block.page === 0 &&
+        block.y <= PAGE.margin &&
+        block.col + block.span === 12 &&
+        block.span >= 8
+      const width = spanWidth(block.span) - 2 * pad - (shares ? beside.width : 0)
       const { sectionId, entryId, style } = block
       const written = blockLines(project, sectionId, entryId, width, measure, style)
       const air = { height: pad, items: [] }
-      return { block, pad, lines: pad && written.length ? [air, ...written, air] : written }
+      const lines = pad && written.length ? [air, ...written, air] : written
+      const spare = shares && lines.length ? beside.height - total(lines) : 0
+      return { block, pad, lines: spare > 0 ? [...lines, { height: spare, items: [] }] : lines }
     })
     .filter(({ lines }) => lines.length > 0)
 
@@ -210,5 +256,14 @@ export function layoutSheet(project: Project, measure: Measure): { pages: Placed
   // orden de lectura: de arriba abajo y, a igual altura, de izquierda a derecha
   for (const blocks of pages) blocks.sort((a, b) => a.y - b.y || a.x - b.x)
 
-  return { pages: pages.length ? pages : [[]] }
+  const all = pages.length ? pages : [[]]
+  const page = Math.min(at.page, all.length - 1)
+  const photo = ratio
+    ? { page, x: at.x, y: at.y, w: at.width, h: at.width * ratio, rotation: at.rotation }
+    : null
+  return {
+    pages: all,
+    photo,
+    warnings: photo && covers(photo, all[page]!, measure) ? ['photo-covers-text'] : [],
+  }
 }

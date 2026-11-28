@@ -55,6 +55,7 @@ it('todas las preguntas se pueden saltar, de principio a fin', async () => {
     '¿Cómo te pueden contactar?',
     '¿Quieres añadir algún enlace?',
     'Cuéntalo en tres o cuatro líneas',
+    '¿Quieres poner una foto?',
     '¿Qué apartados quieres?',
     '¿Dónde has trabajado?',
     '¿Qué has estudiado?',

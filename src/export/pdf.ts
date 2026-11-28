@@ -1,8 +1,8 @@
 import fontkit from '@pdf-lib/fontkit'
-import { PDFDocument, PDFString, rgb, type PDFPage } from 'pdf-lib'
+import { degrees, PDFDocument, PDFString, rgb, type PDFPage } from 'pdf-lib'
 import type { Project } from '../model/schema'
 import { PAGE } from '../render/grid'
-import { layoutSheet } from '../render/layout'
+import { layoutSheet, type PlacedPhoto } from '../render/layout'
 import { measure, PDF_FONT_OPTIONS, type FontName } from '../render/measure'
 import { missingChars } from '../render/missing'
 
@@ -36,6 +36,22 @@ function addLink(page: PDFPage, rect: number[], url: string) {
   )
 }
 
+/** pdf-lib gira desde la esquina de abajo y al revés que la pantalla, que gira desde el centro. */
+async function drawPhoto(page: PDFPage, data: string, photo: PlacedPhoto) {
+  const image = await page.doc.embedJpg(data)
+  const width = pt(photo.w)
+  const height = pt(photo.h)
+  const angle = (-photo.rotation * Math.PI) / 180
+  const [cos, sin] = [Math.cos(angle), Math.sin(angle)]
+  page.drawImage(image, {
+    x: pt(photo.x + photo.w / 2) - (width / 2) * cos + (height / 2) * sin,
+    y: flip(photo.y + photo.h / 2) - (width / 2) * sin - (height / 2) * cos,
+    width,
+    height,
+    rotate: degrees(-photo.rotation),
+  })
+}
+
 export async function buildPdf(
   project: Project,
   fonts: Record<FontName, Uint8Array>,
@@ -56,7 +72,8 @@ export async function buildPdf(
   if (project.header.name.trim()) doc.setTitle(project.header.name.trim())
 
   const layout = layoutSheet(project, measure)
-  for (const blocks of layout.pages) {
+  const asset = project.assets[project.layout.photo.assetId ?? '']
+  for (const [number, blocks] of layout.pages.entries()) {
     const page = doc.addPage([pt(PAGE.width), pt(PAGE.height)])
     // se escribe en orden de lectura: es el orden en que se copia y se lee en voz alta
     for (const item of blocks.flatMap((b) => b.items)) {
@@ -82,6 +99,7 @@ export async function buildPdf(
           item.url,
         )
     }
+    if (asset && layout.photo?.page === number) await drawPhoto(page, asset.data, layout.photo)
   }
 
   return { bytes: await doc.save(), pages: layout.pages.length, missing: missingChars(project) }

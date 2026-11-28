@@ -4,7 +4,17 @@ import { readFileSync } from 'node:fs'
 import { measure, PT_TO_MM, type FontName } from '../../src/render/measure'
 
 const LANGUAGES = ['Castellano', 'Català', 'English']
-const SCREENS = ['start', 'name', 'contact', 'links', 'summary', 'sections', 's-skills', 'download']
+const SCREENS = [
+  'start',
+  'name',
+  'contact',
+  'links',
+  'summary',
+  'photo',
+  'sections',
+  's-skills',
+  'download',
+]
 
 const nameField = (page: Page) => page.getByRole('textbox', { name: 'Nombre y apellidos' })
 const sheet = (page: Page) => page.getByRole('region', { name: 'Tu hoja' })

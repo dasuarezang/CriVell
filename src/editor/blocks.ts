@@ -1,4 +1,5 @@
 import { COLUMNS, type Block, type Project } from '../model/schema'
+import { keepInside, photoRatio, type PhotoPosition } from '../render/photo'
 import { MIN_MARGIN, PAGE } from '../render/grid'
 import { effectiveBlocks, layoutSheet, withNamePlaceholder } from '../render/layout'
 import type { Measure } from '../render/measure'
@@ -135,6 +136,16 @@ export function attachEntry(project: Project, sectionId: string, entryId: string
     (b) => !(b.sectionId === sectionId && b.entryId === entryId),
   )
   return blocks.length === project.layout.blocks.length ? project : withBlocks(project, blocks)
+}
+
+export function movePhoto(project: Project, measure: Measure, to: PhotoPosition): Project {
+  const ratio = photoRatio(project)
+  if (!ratio) return project
+  const position = keepInside(to, ratio)
+  const { photo } = project.layout
+  if (JSON.stringify(photo.position) === JSON.stringify(position)) return project
+  const { blocks } = materialize(project, measure)
+  return { ...project, layout: { blocks, photo: { ...photo, position } } }
 }
 
 export function resetLayout(project: Project): Project {

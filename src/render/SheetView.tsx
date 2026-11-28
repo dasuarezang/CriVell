@@ -53,7 +53,8 @@ export function SheetView({ project, label, overlay }: Props) {
   // el hueco del nombre solo existe en pantalla, nunca en el PDF
   const shown = withNamePlaceholder(project, t('sheet.emptyName'))
   const empty = shown !== project
-  const { pages } = layoutSheet(shown, measure)
+  const { pages, photo } = layoutSheet(shown, measure)
+  const asset = project.assets[project.layout.photo.assetId ?? '']
 
   const blockName = ({ sectionId }: Placed) => {
     const section = project.sections.find((s) => s.id === sectionId)
@@ -82,6 +83,19 @@ export function SheetView({ project, label, overlay }: Props) {
                 ))}
               </g>
             ))}
+            {asset && photo?.page === page && (
+              <image
+                role="img"
+                aria-label={t('photo.alt')}
+                href={`data:${asset.mime};base64,${asset.data}`}
+                x={photo.x}
+                y={photo.y}
+                width={photo.w}
+                height={photo.h}
+                preserveAspectRatio="none"
+                transform={`rotate(${photo.rotation} ${photo.x + photo.w / 2} ${photo.y + photo.h / 2})`}
+              />
+            )}
           </svg>
           {overlay?.(blocks, page)}
         </div>

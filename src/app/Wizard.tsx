@@ -5,6 +5,7 @@ import { Button } from '../design'
 import type { Project } from '../model/schema'
 import type { ProjectStore } from '../store/projectStore'
 import { Download } from './questions/Download'
+import { Photo } from './questions/Photo'
 import { Contact, Headline, Links, Name } from './questions/Header'
 import { Section } from './questions/Section'
 import { Sections } from './questions/Sections'
@@ -21,6 +22,7 @@ const FIXED = {
   contact: Contact,
   links: Links,
   summary: Summary,
+  photo: Photo,
   sections: Sections,
   download: Download,
 }

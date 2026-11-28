@@ -205,3 +205,33 @@ export function setCvType(project: Project, cvType: Project['cvType']): Project 
 
 export const setCvLanguage = (project: Project, cvLanguage: Project['cvLanguage']): Project =>
   project.cvLanguage === cvLanguage ? project : { ...project, cvLanguage }
+
+type Photo = Project['layout']['photo']
+
+const withPhoto = (project: Project, photo: Photo): Project => ({
+  ...project,
+  layout: { ...project.layout, photo },
+})
+
+/** Pone, cambia o quita la foto; la anterior no se queda guardada. */
+export function setPhoto(project: Project, asset: Project['assets'][string] | null): Project {
+  const { photo } = project.layout
+  if (!asset && !photo.assetId) return project
+  const assets = { ...project.assets }
+  if (photo.assetId) delete assets[photo.assetId]
+  if (!asset)
+    return { ...withPhoto(project, { assetId: null, visible: false, position: null }), assets }
+  const assetId = newId()
+  assets[assetId] = asset
+  return { ...withPhoto(project, { ...photo, assetId, visible: true }), assets }
+}
+
+export const setPhotoVisible = (project: Project, visible: boolean): Project =>
+  project.layout.photo.visible === visible || !project.layout.photo.assetId
+    ? project
+    : withPhoto(project, { ...project.layout.photo, visible })
+
+export const sendPhotoHome = (project: Project): Project =>
+  project.layout.photo.position
+    ? withPhoto(project, { ...project.layout.photo, position: null })
+    : project

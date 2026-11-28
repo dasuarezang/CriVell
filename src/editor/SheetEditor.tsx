@@ -3,13 +3,19 @@ import { useTranslation } from 'react-i18next'
 import { useStore } from 'zustand'
 import { entryName } from '../app/questions/fields'
 import { sectionScreen } from '../app/screens'
+import { sendPhotoHome } from '../model/operations'
+import { layoutSheet } from '../render/layout'
+import { measure } from '../render/measure'
+import type { PhotoPosition } from '../render/photo'
+import { PhotoOverlay, positionOf } from './PhotoOverlay'
+import { PhotoPanel } from './PhotoPanel'
 import { Button } from '../design'
 import type { Project } from '../model/schema'
 import { SheetView } from '../render/SheetView'
 import type { ProjectStore } from '../store/projectStore'
 import { BlockOverlay } from './BlockOverlay'
 import { BlockPanel } from './BlockPanel'
-import { resetLayout } from './blocks'
+import { movePhoto, resetLayout } from './blocks'
 import { Guides } from './Guides'
 import { inParallel } from './parallel'
 import { placedBlocks } from './placed'
@@ -26,7 +32,10 @@ export function SheetEditor({ store, onEdit }: Props) {
   const { t } = useTranslation()
   const { ready, project, update } = useStore(store)
   const [selected, setSelected] = useState<string | null>(null)
+  const [photoDraft, setPhotoDraft] = useState<PhotoPosition | null>(null)
   const help = useId()
+  const photoHelp = useId()
+  const { photo, warnings } = layoutSheet(project, measure)
   const placed = placedBlocks(project)
 
   const nameOf = (id: string) => {
@@ -55,18 +64,25 @@ export function SheetEditor({ store, onEdit }: Props) {
     [...new Set(placed.map((b) => b.page))].map((page) => placed.filter((b) => b.page === page)),
   )
   const change = (recipe: (p: Project) => Project) => update(recipe)
+  const movePhotoTo = (to: PhotoPosition, key?: string) =>
+    update((p) => movePhoto(p, measure, to), key)
+  const shownProject = photoDraft ? movePhoto(project, measure, photoDraft) : preview
+  const photoShown = layoutSheet(shownProject, measure).photo
 
   return (
     <div ref={rootRef} className="flex flex-col gap-3 select-none">
       <p id={help} className="sr-only">
         {t('editor.help')}
       </p>
+      <p id={photoHelp} className="sr-only">
+        {t('photo.help')}
+      </p>
       <p aria-live="assertive" className="sr-only">
         {message}
       </p>
 
       <SheetView
-        project={preview}
+        project={shownProject}
         label={t('sheet.label')}
         overlay={(blocks, page) => (
           <>
@@ -93,11 +109,26 @@ export function SheetEditor({ store, onEdit }: Props) {
                     onBlur={onBlur}
                   />
                 ))}
+            {ready && photoShown?.page === page && (
+              <PhotoOverlay
+                photo={photoShown}
+                describedBy={photoHelp}
+                selected={selected === 'photo'}
+                onSelect={() => setSelected('photo')}
+                onEdit={() => onEdit('photo')}
+                onPreview={setPhotoDraft}
+                onMove={movePhotoTo}
+              />
+            )}
           </>
         )}
       />
 
-      {(current || movable || parallel) && (
+      {(current ||
+        movable ||
+        parallel ||
+        warnings.length > 0 ||
+        (selected === 'photo' && photo)) && (
         <div className="sticky bottom-0 z-20 flex max-h-[45dvh] flex-col gap-3 overflow-y-auto border-t-2 border-edge bg-cream p-3">
           {current && (
             <BlockPanel
@@ -108,6 +139,20 @@ export function SheetEditor({ store, onEdit }: Props) {
               onQuestion={() => onEdit(screenOf(current.sectionId))}
               onClose={() => setSelected(null)}
             />
+          )}
+          {selected === 'photo' && photo && (
+            <PhotoPanel
+              position={positionOf(photo)}
+              moved={!!project.layout.photo.position}
+              update={change}
+              onMove={movePhotoTo}
+              onHome={() => update(sendPhotoHome)}
+              onQuestion={() => onEdit('photo')}
+              onClose={() => setSelected(null)}
+            />
+          )}
+          {warnings.includes('photo-covers-text') && (
+            <p className="m-0 text-sm">{t('editor.covered')}</p>
           )}
           {parallel && <p className="m-0 text-sm">{t('editor.parallel')}</p>}
           {movable && (

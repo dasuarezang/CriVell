@@ -1,6 +1,15 @@
 import type { Project } from '../model/schema'
 
-const FIXED = ['start', 'name', 'headline', 'contact', 'links', 'summary', 'sections'] as const
+const FIXED = [
+  'start',
+  'name',
+  'headline',
+  'contact',
+  'links',
+  'summary',
+  'photo',
+  'sections',
+] as const
 
 export const sectionScreen = (sectionId: string) => `s-${sectionId}`
 
