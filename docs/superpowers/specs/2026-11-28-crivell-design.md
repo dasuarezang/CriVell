@@ -70,6 +70,12 @@ Elegida: **la hoja en el centro**. Barra superior crema, mesa lisa sin veta, fol
 
 Post-it, cinta washi y resaltador no son decoración fija: se reservan para cuando sirvan de algo (un consejo puntual, pegatinas del lienzo). La letra manuscrita se usa poco: marca y preguntas.
 
+## Dirección de los CV
+
+Aprobados los tres bocetos: sobria (ATS-LaTeX), con color (Word) y artística.
+
+La artística da **mucha libertad** y no tiene por qué parecer un cuaderno. El cuaderno es solo una de las hojas de partida. Se afinará con ejemplos que aporte el usuario antes de la Fase 5.
+
 ## A criterio de quien construya
 
 Medidas, espaciados, sombras y textura del papel, nombres internos de componentes y detalles de las animaciones, siempre dentro de la sección 2 de la especificación.
