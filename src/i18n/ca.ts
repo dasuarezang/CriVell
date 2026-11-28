@@ -18,6 +18,145 @@ export const ca: Dictionary = {
     newer:
       'El teu CV és d’una versió més nova de CriVell. Recarrega la pàgina; mentrestant, no es desa.',
   },
+  entry: {
+    add: 'Afegir',
+    addLine: 'Afegir una altra línia',
+    edit: 'Editar',
+    close: 'Fet',
+    remove: 'Treure',
+    editOne: 'Editar {{name}}',
+    closeOne: 'Fet: {{name}}',
+    removeOne: 'Treure {{name}}',
+    move: 'Moure {{name}}',
+    untitled: 'Sense títol {{n}}',
+    empty: 'Si no tens res a posar-hi, passa a la següent.',
+    experience: {
+      organization: 'Organització',
+      location: 'Ciutat',
+    },
+    volunteering: {
+      organization: 'Organització',
+      location: 'Ciutat',
+    },
+    education: {
+      degree: 'Titulació',
+      school: 'Centre',
+      details: 'Detalls',
+      highlights: 'Fites',
+    },
+    projects: {
+      title: 'Nom del projecte',
+      tags: 'Eines',
+      bullets: 'Què vas fer',
+      link: 'Enllaç',
+    },
+    skills: {
+      name: 'Grup',
+      items: 'Habilitats',
+    },
+    languages: {
+      name: 'Idioma',
+      level: 'Nivell',
+    },
+    certifications: {
+      title: 'Certificació',
+      issuer: 'Entitat',
+    },
+    publications: {
+      title: 'Títol',
+      venue: 'On es va publicar',
+      link: 'Enllaç',
+    },
+    awards: {
+      title: 'Premi',
+      issuer: 'Qui el va donar',
+      description: 'Detalls',
+    },
+    custom: {
+      title: 'Títol',
+      body: 'Text',
+    },
+  },
+  example: {
+    experience: {
+      organization: 'Forn del barri',
+      location: 'Girona',
+    },
+    volunteering: {
+      organization: 'Associació de veïns',
+      location: 'Reus',
+    },
+    education: {
+      degree: 'Grau en Enginyeria de Telecomunicació',
+      school: 'Nom de la universitat',
+      details: 'Menció o especialitat',
+      highlights: 'Matrícula d’honor en una assignatura',
+    },
+    projects: {
+      title: 'Estació meteorològica',
+      tags: 'Python',
+      bullets: 'Vaig muntar els sensors i vaig programar les lectures',
+      link: 'github.com/el-teu-usuari/projecte',
+    },
+    skills: {
+      name: 'Programació',
+      items: 'Python',
+    },
+    languages: {
+      name: 'Anglès',
+      level: 'B2, o natiu, o bàsic',
+    },
+    certifications: {
+      title: 'Nom del curs o certificat',
+      issuer: 'Qui l’expedeix',
+    },
+    publications: {
+      title: 'Títol de l’article',
+      venue: 'Revista o congrés',
+    },
+    awards: {
+      title: 'Primer premi d’un concurs',
+      issuer: 'Organitzador',
+    },
+    custom: {
+      title: 'Carnet de conduir',
+      body: 'B, amb cotxe propi',
+    },
+  },
+  role: {
+    title: 'Càrrec',
+    titleExample: 'Dependenta',
+    bullets: 'Què vas fer',
+    bulletsExample: 'Vaig atendre clients i quadrar la caixa',
+    add: 'Afegir un altre càrrec',
+    remove: 'Treure aquest càrrec',
+  },
+  quote: {
+    title: 'Recomanació (opcional)',
+    text: 'Què van dir',
+    author: 'Qui ho va dir',
+    role: 'Què és teu aquesta persona',
+  },
+  period: {
+    startYear: 'Any d’inici',
+    startMonth: 'Mes d’inici',
+    endYear: 'Any de final',
+    endMonth: 'Mes de final',
+    year: 'Any',
+    month: 'Mes',
+    noMonth: 'Sense mes',
+    current: 'Fins ara',
+    text: 'O escriu-ho com vulguis',
+    textExample: 'Estius del 2023 al 2025',
+  },
+  drag: {
+    instructions:
+      'Per moure’l, prem Espai, fes servir les fletxes i torna a prémer Espai. Escape cancel·la.',
+    start: 'Has agafat {{name}}.',
+    over: '{{name}} és a la posició {{position}} de {{total}}.',
+    end: '{{name}} es queda a la posició {{position}}.',
+    cancel: 'Moviment cancel·lat.',
+  },
   download: {
     pages_one: 'Ocupa {{count}} pàgina.',
     pages_other: 'Ocupa {{count}} pàgines.',

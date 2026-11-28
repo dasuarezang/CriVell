@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { TextField } from '../../design'
 import { setSectionTitle } from '../../model/operations'
 import type { Section as SectionData } from '../../model/schema'
+import { EntryList } from './EntryList'
 import type { QuestionProps } from './types'
 
 export function Section({ section, update }: QuestionProps & { section: SectionData }) {
@@ -18,6 +19,7 @@ export function Section({ section, update }: QuestionProps & { section: SectionD
           }
         />
       )}
+      {section.kind !== 'summary' && <EntryList section={section} update={update} />}
     </>
   )
 }

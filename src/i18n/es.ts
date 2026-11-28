@@ -16,6 +16,145 @@ export const es = {
     newer:
       'Tu CV es de una versión más nueva de CriVell. Recarga la página; mientras, no se guarda.',
   },
+  entry: {
+    add: 'Añadir',
+    addLine: 'Añadir otra línea',
+    edit: 'Editar',
+    close: 'Listo',
+    remove: 'Quitar',
+    editOne: 'Editar {{name}}',
+    closeOne: 'Listo: {{name}}',
+    removeOne: 'Quitar {{name}}',
+    move: 'Mover {{name}}',
+    untitled: 'Sin título {{n}}',
+    empty: 'Si no tienes nada que poner, pasa a la siguiente.',
+    experience: {
+      organization: 'Organización',
+      location: 'Ciudad',
+    },
+    volunteering: {
+      organization: 'Organización',
+      location: 'Ciudad',
+    },
+    education: {
+      degree: 'Titulación',
+      school: 'Centro',
+      details: 'Detalles',
+      highlights: 'Logros',
+    },
+    projects: {
+      title: 'Nombre del proyecto',
+      tags: 'Herramientas',
+      bullets: 'Qué hiciste',
+      link: 'Enlace',
+    },
+    skills: {
+      name: 'Grupo',
+      items: 'Habilidades',
+    },
+    languages: {
+      name: 'Idioma',
+      level: 'Nivel',
+    },
+    certifications: {
+      title: 'Certificación',
+      issuer: 'Entidad',
+    },
+    publications: {
+      title: 'Título',
+      venue: 'Dónde se publicó',
+      link: 'Enlace',
+    },
+    awards: {
+      title: 'Premio',
+      issuer: 'Quién lo dio',
+      description: 'Detalles',
+    },
+    custom: {
+      title: 'Título',
+      body: 'Texto',
+    },
+  },
+  example: {
+    experience: {
+      organization: 'Panadería del barrio',
+      location: 'Girona',
+    },
+    volunteering: {
+      organization: 'Asociación de vecinos',
+      location: 'Reus',
+    },
+    education: {
+      degree: 'Grado en Ingeniería de Telecomunicación',
+      school: 'Nombre de la universidad',
+      details: 'Mención o especialidad',
+      highlights: 'Matrícula de honor en una asignatura',
+    },
+    projects: {
+      title: 'Estación meteorológica',
+      tags: 'Python',
+      bullets: 'Monté los sensores y programé las lecturas',
+      link: 'github.com/tu-usuario/proyecto',
+    },
+    skills: {
+      name: 'Programación',
+      items: 'Python',
+    },
+    languages: {
+      name: 'Inglés',
+      level: 'B2, o nativo, o básico',
+    },
+    certifications: {
+      title: 'Nombre del curso o certificado',
+      issuer: 'Quién lo expide',
+    },
+    publications: {
+      title: 'Título del artículo',
+      venue: 'Revista o congreso',
+    },
+    awards: {
+      title: 'Primer premio de un concurso',
+      issuer: 'Organizador',
+    },
+    custom: {
+      title: 'Carnet de conducir',
+      body: 'B, con coche propio',
+    },
+  },
+  role: {
+    title: 'Cargo',
+    titleExample: 'Dependienta',
+    bullets: 'Qué hiciste',
+    bulletsExample: 'Atendí a clientes y cuadré la caja',
+    add: 'Añadir otro cargo',
+    remove: 'Quitar este cargo',
+  },
+  quote: {
+    title: 'Recomendación (opcional)',
+    text: 'Qué dijeron',
+    author: 'Quién lo dijo',
+    role: 'Qué es de ti esa persona',
+  },
+  period: {
+    startYear: 'Año de inicio',
+    startMonth: 'Mes de inicio',
+    endYear: 'Año de fin',
+    endMonth: 'Mes de fin',
+    year: 'Año',
+    month: 'Mes',
+    noMonth: 'Sin mes',
+    current: 'Hasta ahora',
+    text: 'O escríbelo como quieras',
+    textExample: 'Veranos de 2023 a 2025',
+  },
+  drag: {
+    instructions:
+      'Para moverlo, pulsa Espacio, usa las flechas y vuelve a pulsar Espacio. Escape cancela.',
+    start: 'Has cogido {{name}}.',
+    over: '{{name}} está en la posición {{position}} de {{total}}.',
+    end: '{{name}} se queda en la posición {{position}}.',
+    cancel: 'Movimiento cancelado.',
+  },
   download: {
     pages_one: 'Ocupa {{count}} página.',
     pages_other: 'Ocupa {{count}} páginas.',

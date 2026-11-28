@@ -18,6 +18,145 @@ export const en: Dictionary = {
     newer:
       'Your CV is from a newer version of CriVell. Reload the page; until then nothing is saved.',
   },
+  entry: {
+    add: 'Add',
+    addLine: 'Add another line',
+    edit: 'Edit',
+    close: 'Done',
+    remove: 'Remove',
+    editOne: 'Edit {{name}}',
+    closeOne: 'Done: {{name}}',
+    removeOne: 'Remove {{name}}',
+    move: 'Move {{name}}',
+    untitled: 'Untitled {{n}}',
+    empty: 'If you have nothing to put here, go to the next one.',
+    experience: {
+      organization: 'Organisation',
+      location: 'City',
+    },
+    volunteering: {
+      organization: 'Organisation',
+      location: 'City',
+    },
+    education: {
+      degree: 'Qualification',
+      school: 'Institution',
+      details: 'Details',
+      highlights: 'Achievements',
+    },
+    projects: {
+      title: 'Project name',
+      tags: 'Tools',
+      bullets: 'What you did',
+      link: 'Link',
+    },
+    skills: {
+      name: 'Group',
+      items: 'Skills',
+    },
+    languages: {
+      name: 'Language',
+      level: 'Level',
+    },
+    certifications: {
+      title: 'Certification',
+      issuer: 'Issuer',
+    },
+    publications: {
+      title: 'Title',
+      venue: 'Where it was published',
+      link: 'Link',
+    },
+    awards: {
+      title: 'Award',
+      issuer: 'Who gave it',
+      description: 'Details',
+    },
+    custom: {
+      title: 'Title',
+      body: 'Text',
+    },
+  },
+  example: {
+    experience: {
+      organization: 'Local bakery',
+      location: 'Girona',
+    },
+    volunteering: {
+      organization: 'Neighbourhood association',
+      location: 'Reus',
+    },
+    education: {
+      degree: 'BSc in Telecommunications Engineering',
+      school: 'University name',
+      details: 'Major or specialisation',
+      highlights: 'Top mark in a course',
+    },
+    projects: {
+      title: 'Weather station',
+      tags: 'Python',
+      bullets: 'Wired the sensors and wrote the readings code',
+      link: 'github.com/your-user/project',
+    },
+    skills: {
+      name: 'Programming',
+      items: 'Python',
+    },
+    languages: {
+      name: 'English',
+      level: 'B2, native or basic',
+    },
+    certifications: {
+      title: 'Course or certificate name',
+      issuer: 'Who issues it',
+    },
+    publications: {
+      title: 'Paper title',
+      venue: 'Journal or conference',
+    },
+    awards: {
+      title: 'First prize in a contest',
+      issuer: 'Organiser',
+    },
+    custom: {
+      title: 'Driving licence',
+      body: 'Category B, own car',
+    },
+  },
+  role: {
+    title: 'Role',
+    titleExample: 'Shop assistant',
+    bullets: 'What you did',
+    bulletsExample: 'Served customers and balanced the till',
+    add: 'Add another role',
+    remove: 'Remove this role',
+  },
+  quote: {
+    title: 'Recommendation (optional)',
+    text: 'What they said',
+    author: 'Who said it',
+    role: 'Who they are to you',
+  },
+  period: {
+    startYear: 'Start year',
+    startMonth: 'Start month',
+    endYear: 'End year',
+    endMonth: 'End month',
+    year: 'Year',
+    month: 'Month',
+    noMonth: 'No month',
+    current: 'Until now',
+    text: 'Or write it your way',
+    textExample: 'Summers from 2023 to 2025',
+  },
+  drag: {
+    instructions:
+      'To move it, press Space, use the arrow keys and press Space again. Escape cancels.',
+    start: 'Picked up {{name}}.',
+    over: '{{name}} is at position {{position}} of {{total}}.',
+    end: '{{name}} stays at position {{position}}.',
+    cancel: 'Move cancelled.',
+  },
   download: {
     pages_one: 'It takes {{count}} page.',
     pages_other: 'It takes {{count}} pages.',

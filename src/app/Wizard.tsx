@@ -39,6 +39,8 @@ export function Wizard({ store }: { store: ProjectStore }) {
 
   const fallback = () => {
     if (ready && status === 'new') return 'start'
+    // el apartado que se estaba viendo ya no está (deshacer, otra pestaña)
+    if (ready && route.startsWith('s-')) return 'sections'
     const last = lastScreen()
     return last && screens.includes(last) ? last : 'name'
   }
