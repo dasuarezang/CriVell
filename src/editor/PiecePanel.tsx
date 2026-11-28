@@ -11,9 +11,15 @@ type Props = {
   name: string
   update: (recipe: (p: Project) => Project, key?: string) => void
   onClose: () => void
+  onRemoved: () => void
+  /** Hoja en la que se ve, y cuántas hay. */
+  page: number
+  pages: number
+  onPage: (page: number) => void
 }
 
-export function PiecePanel({ piece, name, update, onClose }: Props) {
+export function PiecePanel(props: Props) {
+  const { piece, name, update, onClose, page, pages } = props
   const { t } = useTranslation()
   const patch = (values: Record<string, unknown>, key?: string) =>
     update((p) => updatePiece(p, piece.id, values), key && `piece.${piece.id}.${key}`)
@@ -78,6 +84,16 @@ export function PiecePanel({ piece, name, update, onClose }: Props) {
         patch({ rotation }, 'turn'),
       )}
       <div className="flex flex-wrap gap-3">
+        {page > 0 && (
+          <Button variant="secondary" onClick={() => props.onPage(page - 1)}>
+            {t('piece.prevPage')}
+          </Button>
+        )}
+        {page < pages - 1 && (
+          <Button variant="secondary" onClick={() => props.onPage(page + 1)}>
+            {t('piece.nextPage')}
+          </Button>
+        )}
         {piece.kind === 'text' && (
           <Button
             variant="secondary"
@@ -98,7 +114,7 @@ export function PiecePanel({ piece, name, update, onClose }: Props) {
           variant="secondary"
           onClick={() => {
             update((p) => removePiece(p, piece.id))
-            onClose()
+            props.onRemoved()
           }}
         >
           {t('piece.remove')}

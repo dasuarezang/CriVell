@@ -165,7 +165,7 @@ export const en: Dictionary = {
     modern: { name: 'Modern', hint: 'Two columns, to hand to a person.' },
     art: { name: 'Notebook', hint: 'Handmade, for when you want something different.' },
     change: 'You can switch sheets whenever you like: what you write stays.',
-    kept: 'Since you have placed things by hand, blocks stay where they are. “Back to the original page”, next to the sheet, places them as in the chosen one and removes frames and colours.',
+    kept: 'Since you have placed things by hand, blocks stay where they are. “Back to the original page”, next to the sheet, places them as in the chosen one and removes frames, colours, drawings, stickers, the background and added pages.',
   },
   photo: {
     optional: 'It is optional. It stays in this browser.',
@@ -243,6 +243,8 @@ export const en: Dictionary = {
     allGood: 'No text is covered or hard to read.',
   },
   piece: {
+    prevPage: 'To the previous page',
+    nextPage: 'To the next page',
     control: 'Piece {{name}}',
     text: 'Piece text',
     newText: 'Write here',
@@ -271,6 +273,7 @@ export const en: Dictionary = {
     wave: 'Wave',
   },
   editor: {
+    full: "The page can't take any more: remove a drawing, text or image.",
     decorCovers: 'Some decoration sits on top of the text.',
     faint: 'On this background, part of the text will be hard to read.',
     covered: 'The photo is covering some text.',

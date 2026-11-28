@@ -165,7 +165,7 @@ export const ca: Dictionary = {
     modern: { name: 'Modern', hint: 'Dues columnes, per donar-lo a una persona.' },
     art: { name: 'Quadern', hint: 'Fet a mà, per quan busques una cosa diferent.' },
     change: 'Pots canviar de full quan vulguis: el que escriguis es queda.',
-    kept: 'Com que has col·locat coses a mà, els blocs es queden on són. «Tornar al full original», al costat del full, els col·loca com en el triat i treu requadres i colors.',
+    kept: 'Com que has col·locat coses a mà, els blocs es queden on són. «Tornar al full original», al costat del full, els col·loca com en el triat i treu requadres, colors, dibuixos, adhesius, fons i fulls afegits.',
   },
   photo: {
     optional: 'És opcional. Es queda en aquest navegador.',
@@ -243,6 +243,8 @@ export const ca: Dictionary = {
     allGood: 'No hi ha text tapat ni difícil de llegir.',
   },
   piece: {
+    prevPage: 'Al full anterior',
+    nextPage: 'Al full següent',
     control: 'Peça {{name}}',
     text: 'Text de la peça',
     newText: 'Escriu aquí',
@@ -271,6 +273,7 @@ export const ca: Dictionary = {
     wave: 'Ona',
   },
   editor: {
+    full: 'El full ja no admet més: treu algun dibuix, text o imatge.',
     decorCovers: 'Hi ha decoració damunt del text.',
     faint: 'Amb aquest fons, part del text es llegirà malament.',
     covered: 'La foto està tapant text.',

@@ -29,6 +29,7 @@ type Props = {
   update: Update
   magnet: boolean
   describedBy: string
+  onRemoved: () => void
 }
 
 /** Los mandos de cada pieza suelta: elegir, arrastrar y teclado. */
@@ -37,7 +38,8 @@ export function PieceLayer({ page, pieces, update, magnet, ...props }: Props) {
   const drag = useRef<{ id: string; dx: number; dy: number; moved: boolean } | null>(null)
 
   const down = (event: PointerEvent, piece: PlacedPiece) => {
-    if (event.button !== 0) return
+    // con el dedo, hay que elegirla antes: así deslizar la página no la mueve
+    if (event.button !== 0 || (event.pointerType === 'touch' && props.selected !== piece.id)) return
     props.onSelect(piece.id)
     const point = at(event, page)
     drag.current = { id: piece.id, dx: piece.cx - point.x, dy: piece.cy - point.y, moved: false }
@@ -96,7 +98,7 @@ export function PieceLayer({ page, pieces, update, magnet, ...props }: Props) {
       )
     else if (event.key === 'Delete' || event.key === 'Backspace') {
       update((p) => removePiece(p, piece.id))
-      props.onSelect(null)
+      props.onRemoved()
     } else if (event.key === 'Escape') props.onSelect(null)
     else return
     event.preventDefault()
@@ -104,29 +106,57 @@ export function PieceLayer({ page, pieces, update, magnet, ...props }: Props) {
 
   return pieces
     .filter((piece) => piece.page === page)
-    .map((piece) => (
-      <button
-        key={piece.id}
-        type="button"
-        aria-label={t('piece.control', { name: props.nameOf(piece) })}
-        aria-describedby={props.describedBy}
-        aria-current={props.selected === piece.id ? 'true' : undefined}
-        onClick={() => props.onSelect(piece.id)}
-        onKeyDown={(event) => key(event, piece)}
-        onPointerDown={(event) => down(event, piece)}
-        onPointerMove={(event) => move(event, piece)}
-        onPointerUp={() => up(piece)}
-        onPointerCancel={() => up(piece)}
-        style={{
-          left: percent(piece.cx - piece.w / 2, PAGE.width),
-          top: percent(piece.cy - piece.h / 2, PAGE.height),
-          width: percent(piece.w, PAGE.width),
-          height: percent(piece.h, PAGE.height),
-          transform: `rotate(${piece.rotation}deg)`,
-        }}
-        className="absolute z-20 cursor-grab touch-none border border-transparent hover:border-dashed hover:border-ink/60 aria-[current=true]:border-solid aria-[current=true]:border-ink"
-      />
-    ))
+    .map((piece) => {
+      const chosen = props.selected === piece.id
+      // un dibujo sin elegir solo se toca en su línea: su recuadro taparía media hoja
+      const line = !chosen && piece.piece.kind === 'stroke' ? piece.piece : null
+      return (
+        <button
+          key={piece.id}
+          type="button"
+          data-piece-id={piece.id}
+          aria-label={t('piece.control', { name: props.nameOf(piece) })}
+          aria-describedby={props.describedBy}
+          aria-current={chosen ? 'true' : undefined}
+          onClick={() => props.onSelect(piece.id)}
+          onKeyDown={(event) => key(event, piece)}
+          onPointerDown={(event) => down(event, piece)}
+          onPointerMove={(event) => move(event, piece)}
+          onPointerUp={() => up(piece)}
+          onPointerCancel={() => up(piece)}
+          style={{
+            left: percent(piece.cx - piece.w / 2, PAGE.width),
+            top: percent(piece.cy - piece.h / 2, PAGE.height),
+            width: percent(piece.w, PAGE.width),
+            height: percent(piece.h, PAGE.height),
+            transform: `rotate(${piece.rotation}deg)`,
+          }}
+          className={`absolute z-20 cursor-grab border border-transparent aria-[current=true]:border-solid aria-[current=true]:border-ink ${
+            chosen ? 'touch-none' : 'touch-manipulation'
+          } ${line ? 'pointer-events-none' : 'hover:border-dashed hover:border-ink/60'}`}
+        >
+          {line && (
+            <svg
+              aria-hidden="true"
+              viewBox={`${-piece.w / 2} ${-piece.h / 2} ${piece.w} ${piece.h}`}
+              preserveAspectRatio="none"
+              className="size-full overflow-visible"
+            >
+              <polyline
+                points={[...line.points, ...line.points.slice(-2)]
+                  .map((v) => v * line.scale)
+                  .join(' ')}
+                fill="none"
+                stroke="transparent"
+                strokeWidth={Math.max(6, line.width * line.scale)}
+                strokeLinecap="round"
+                pointerEvents="stroke"
+              />
+            </svg>
+          )}
+        </button>
+      )
+    })
 }
 
 type SurfaceProps = {
@@ -141,6 +171,8 @@ export function Surface({ page, tool, pieces, update }: SurfaceProps) {
   const [points, setPoints] = useState<number[]>([])
   const path = useRef<number[] | null>(null)
   const erasing = useRef(false)
+  // un solo dedo: un segundo toque (o la palma) no cuenta
+  const finger = useRef<number | null>(null)
 
   const erase = (point: { page: number; x: number; y: number }) => {
     const id = pieceAt(pieces, point)
@@ -148,8 +180,9 @@ export function Surface({ page, tool, pieces, update }: SurfaceProps) {
   }
 
   const down = (event: PointerEvent) => {
-    if (event.button !== 0) return
+    if (event.button !== 0 || (finger.current ?? event.pointerId) !== event.pointerId) return
     event.preventDefault()
+    finger.current = event.pointerId
     ;(event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId)
     const point = at(event, page)
     if (tool.kind === 'erase') {
@@ -167,6 +200,7 @@ export function Surface({ page, tool, pieces, update }: SurfaceProps) {
   }
 
   const move = (event: PointerEvent) => {
+    if (finger.current !== event.pointerId) return
     const point = at(event, page)
     if (erasing.current) return erase(point)
     const line = path.current
@@ -178,9 +212,11 @@ export function Surface({ page, tool, pieces, update }: SurfaceProps) {
     setPoints(path.current)
   }
 
-  const up = () => {
+  const up = (event: PointerEvent, keep = true) => {
+    if (finger.current !== event.pointerId) return
+    finger.current = null
     erasing.current = false
-    const line = path.current
+    const line = keep ? path.current : null
     path.current = null
     setPoints([])
     if (!line || tool.kind === 'erase' || tool.kind === 'stamp') return
@@ -195,7 +231,7 @@ export function Surface({ page, tool, pieces, update }: SurfaceProps) {
       onPointerDown={down}
       onPointerMove={move}
       onPointerUp={up}
-      onPointerCancel={up}
+      onPointerCancel={(event) => up(event, false)}
       className="absolute inset-0 z-30 cursor-crosshair touch-none"
     >
       {points.length > 0 && tool.kind !== 'erase' && tool.kind !== 'stamp' && (

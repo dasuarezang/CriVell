@@ -163,7 +163,7 @@ export const es = {
     modern: { name: 'Moderna', hint: 'Dos columnas, para entregarla a una persona.' },
     art: { name: 'Cuaderno', hint: 'Hecha a mano, para cuando buscas algo distinto.' },
     change: 'Puedes cambiar de hoja cuando quieras: lo que escribas se queda.',
-    kept: 'Como has colocado cosas a mano, los bloques se quedan donde están. «Volver a la hoja original», junto a la hoja, los coloca como en la elegida y quita recuadros y colores.',
+    kept: 'Como has colocado cosas a mano, los bloques se quedan donde están. «Volver a la hoja original», junto a la hoja, los coloca como en la elegida y quita recuadros, colores, dibujos, pegatinas, fondo y hojas añadidas.',
   },
   photo: {
     optional: 'Es opcional. Se queda en este navegador.',
@@ -241,6 +241,8 @@ export const es = {
     allGood: 'No hay texto tapado ni difícil de leer.',
   },
   piece: {
+    prevPage: 'A la hoja anterior',
+    nextPage: 'A la hoja siguiente',
     control: 'Pieza {{name}}',
     text: 'Texto de la pieza',
     newText: 'Escribe aquí',
@@ -269,6 +271,7 @@ export const es = {
     wave: 'Onda',
   },
   editor: {
+    full: 'La hoja ya no admite más: quita algún dibujo, texto o imagen.',
     decorCovers: 'Hay decoración encima del texto.',
     faint: 'Con este fondo, parte del texto se leerá mal.',
     covered: 'La foto está tapando texto.',

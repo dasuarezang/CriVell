@@ -83,6 +83,9 @@ const block = z
   })
   .refine((b) => b.col + b.span <= COLUMNS)
 
+/** Lo más que cabe de adorno: con más, el archivo no se podría volver a abrir. */
+export const DECOR_LIMITS = { points: 60_000, text: 20_000, images: 12 }
+
 export const BACKGROUNDS = [
   'template',
   'plain',
@@ -205,6 +208,20 @@ export const projectSchema = z
     if (!project.layout.blocks.every(exists)) issue('bloque sin contenido')
 
     if (!unique(project.layout.decor)) issue('piezas repetidas')
+    let points = 0
+    let words = 0
+    const pictures = new Set<string>()
+    for (const d of project.layout.decor) {
+      if (d.kind === 'stroke') points += d.points.length
+      else if (d.kind === 'image') pictures.add(d.assetId)
+      else words += d.text.length
+    }
+    if (
+      points > DECOR_LIMITS.points ||
+      words > DECOR_LIMITS.text ||
+      pictures.size > DECOR_LIMITS.images
+    )
+      issue('demasiado adorno')
     const used = [project.layout.photo.assetId, project.layout.background.assetId]
     for (const d of project.layout.decor) if (d.kind === 'image') used.push(d.assetId)
     for (const s of project.sections)

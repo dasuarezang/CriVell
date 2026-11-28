@@ -1,3 +1,4 @@
+import { removePiece, setBackground } from '../model/decor'
 import { COLUMNS, type Block, type Project } from '../model/schema'
 import { keepInside, photoRatio, type PhotoPosition } from '../render/photo'
 import { MIN_MARGIN, PAGE, spanWidth } from '../render/grid'
@@ -175,11 +176,16 @@ export function movePhoto(project: Project, measure: Measure, to: PhotoPosition)
   return { ...project, layout: { ...project.layout, blocks, photo: { ...photo, position } } }
 }
 
+/** La hoja como venía: bloques y foto en su sitio, sin piezas, fondo ni hojas de más. */
 export function resetLayout(project: Project): Project {
-  const { blocks, photo } = project.layout
-  if (!blocks.length && !photo.position) return project
+  const { blocks, photo, decor, background, extraPages } = project.layout
+  const moved = blocks.length > 0 || !!photo.position
+  if (!moved && !decor.length && background.kind === 'template' && !extraPages) return project
+  let next = project
+  for (const piece of decor) next = removePiece(next, piece.id)
+  next = setBackground(next, 'template')
   return {
-    ...project,
-    layout: { ...project.layout, blocks: [], photo: { ...photo, position: null } },
+    ...next,
+    layout: { ...next.layout, blocks: [], extraPages: 0, photo: { ...photo, position: null } },
   }
 }

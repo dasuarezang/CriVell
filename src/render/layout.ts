@@ -175,14 +175,25 @@ function covers(areas: Area[], blocks: Placed[], measure: Measure) {
 /** Texto que sobre el fondo elegido se leerá mal. Sobre una imagen no se puede saber: se avisa. */
 function faint(project: Project, pages: Placed[][], pieces: PlacedPiece[]) {
   const kind = project.layout.background.kind
-  if (kind === 'template') return false
+  const loose = pieces.flatMap((p) =>
+    p.piece.kind === 'text' || (p.piece.kind === 'sticker' && p.piece.name === 'underline')
+      ? p.items.flatMap((i) => (i.kind === 'text' ? [i.color] : []))
+      : [],
+  )
+  // sobre el papel de la hoja, el texto del CV ya se lee: solo se mira lo añadido
+  if (kind === 'template') {
+    const [first] = themeFor(project).page()
+    const full = first?.kind === 'rect' && first.w === PAGE.width && first.h === PAGE.height
+    const paper = full ? first.color : '#ffffff'
+    return loose.some((color) => contrastRatio(color, paper) < 4.5)
+  }
   const paper = PAPER[kind]
   const texts = [
     ...pages
       .flat()
       .flatMap((b) => (b.id === 'header' && themeFor(project).header.band ? [] : b.items)),
-    ...pieces.flatMap((p) => (p.piece.kind === 'text' ? p.items : [])),
   ].flatMap((i) => (i.kind === 'text' ? [i.color] : []))
+  texts.push(...loose)
   if (!paper) return texts.length > 0
   return texts.some((color) => contrastRatio(color, paper) < 4.5)
 }

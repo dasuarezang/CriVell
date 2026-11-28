@@ -1,15 +1,15 @@
-import { useCallback, useId, useMemo, useState } from 'react'
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useStore } from 'zustand'
 import { entryName } from '../app/questions/fields'
 import { sectionScreen } from '../app/screens'
-import { addPiece, newImage, newSticker, newText } from '../model/decor'
+import { addPage, addPiece, newImage, newSticker, newText } from '../model/decor'
 import { sendPhotoHome } from '../model/operations'
 import type { Piece } from '../model/schema'
 import { Palette, type Tool } from './Palette'
 import { PieceLayer, Surface } from './PieceLayer'
 import { PiecePanel } from './PiecePanel'
-import { anchorAt } from './pieces'
+import { anchorAt, placePiece } from './pieces'
 import { TryDialog, WARNING_KEY } from './TryDialog'
 import type { PlacedPiece } from '../render/pieces'
 import { layoutSheet, withNamePlaceholder } from '../render/layout'
@@ -54,6 +54,11 @@ export function SheetEditor({ store, onEdit }: Props) {
   const [magnet, setMagnetState] = useState(savedMagnet)
   const [trying, setTrying] = useState(false)
   const stopTrying = useCallback(() => setTrying(false), [])
+  const [full, setFull] = useState(false)
+  // la última hoja que se tocó: ahí cae lo nuevo
+  const [activePage, setActivePage] = useState(0)
+  // a dónde debe ir el foco cuando se vuelva a pintar
+  const focusNext = useRef<string | null>(null)
   const help = useId()
   const pieceHelp = useId()
   const photoHelp = useId()
@@ -85,7 +90,34 @@ export function SheetEditor({ store, onEdit }: Props) {
   const movable = resetLayout(project) !== project
   const { photo, warnings } = view
   const parallel = project.template === 'ats' && inParallel(view.pages)
-  const change = (recipe: (p: Project) => Project, key?: string) => update(recipe, key)
+  /** Falso si el cambio no cabe en el CV: se dice, en vez de no hacer nada. */
+  const change = (recipe: (p: Project) => Project, key?: string) => {
+    const before = store.getState().project
+    let wanted = before
+    update((p) => (wanted = recipe(p)), key)
+    const refused = wanted !== before && store.getState().project === before
+    setFull(refused)
+    return !refused
+  }
+  useEffect(() => {
+    const next = focusNext.current
+    if (!next) return
+    const selector = next === 'palette' ? '[role="toolbar"] button' : `[data-piece-id="${next}"]`
+    const target = rootRef.current?.querySelector<HTMLElement>(selector)
+    if (!target) return
+    focusNext.current = null
+    target.focus()
+  })
+  const removed = () => {
+    focusNext.current = 'palette'
+    setSelected(null)
+  }
+  const touched = (target: EventTarget) => {
+    const sheet = (target as Element).closest('[data-page]')
+    if (!sheet) return
+    const sheets = [...rootRef.current!.querySelectorAll('[data-page]')]
+    setActivePage(sheets.indexOf(sheet))
+  }
   const setMagnet = (on: boolean) => {
     setMagnetState(on)
     try {
@@ -103,13 +135,14 @@ export function SheetEditor({ store, onEdit }: Props) {
     return t(piece.kind === 'image' ? 'piece.image' : 'piece.drawing')
   }
 
-  /** Lo nuevo cae hacia el centro de la primera hoja, sin quedar justo encima de lo anterior. */
+  /** Lo nuevo cae hacia el centro de la última hoja tocada, sin quedar justo encima de lo anterior. */
   const spot = () => {
     const shift = (project.layout.decor.length % 6) * 8
-    return { page: current?.page ?? chosen?.page ?? 0, x: 105 + shift, y: 130 + shift }
+    return { page: Math.min(activePage, view.pages.length - 1), x: 105 + shift, y: 130 + shift }
   }
   const add = (piece: Piece, asset?: { mime: string; data: string }) => {
-    update((p) => addPiece(p, { ...piece, anchor: anchorAt(p, piece) }, asset))
+    if (!change((p) => addPiece(p, { ...piece, anchor: anchorAt(p, piece) }, asset))) return
+    focusNext.current = piece.id
     setSelected(piece.id)
   }
   const movePhotoTo = (to: PhotoPosition, key?: string) =>
@@ -119,7 +152,11 @@ export function SheetEditor({ store, onEdit }: Props) {
     shownProject === project ? view.photo : layoutSheet(shownProject, measure).photo
 
   return (
-    <div ref={rootRef} className="flex flex-col gap-3 select-none">
+    <div
+      ref={rootRef}
+      onPointerDownCapture={(event) => touched(event.target)}
+      className="flex flex-col gap-3 select-none"
+    >
       <p id={help} className="sr-only">
         {t('editor.help')}
       </p>
@@ -171,6 +208,7 @@ export function SheetEditor({ store, onEdit }: Props) {
                 update={change}
                 magnet={magnet}
                 describedBy={pieceHelp}
+                onRemoved={removed}
               />
             )}
             {ready && tool && (
@@ -213,6 +251,9 @@ export function SheetEditor({ store, onEdit }: Props) {
             onSticker={(name, color) => add(newSticker(name, spot(), color))}
             onImage={(asset) => add(newImage(spot()), asset)}
             onTry={() => setTrying(true)}
+            onAddPage={() => {
+              if (change(addPage)) setActivePage(view.pages.length)
+            }}
           />
 
           {current && (
@@ -242,7 +283,19 @@ export function SheetEditor({ store, onEdit }: Props) {
               name={pieceName(chosen)}
               update={change}
               onClose={() => setSelected(null)}
+              onRemoved={removed}
+              page={chosen.page}
+              pages={view.pages.length}
+              onPage={(page) => {
+                setActivePage(page)
+                change((p) => placePiece(p, chosen.id, { page, x: chosen.cx, y: chosen.cy }))
+              }}
             />
+          )}
+          {full && (
+            <p role="alert" className="m-0 font-bold">
+              {t('editor.full')}
+            </p>
           )}
           {warnings.map((warning) => (
             <p key={warning} className="m-0 text-sm">

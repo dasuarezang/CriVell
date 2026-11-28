@@ -1,7 +1,7 @@
 import { useState, type ChangeEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button, PencilCheck } from '../design'
-import { addPage, removePage, setBackground } from '../model/decor'
+import { removePage, setBackground } from '../model/decor'
 import { setSectionVisible } from '../model/operations'
 import { BACKGROUNDS, type Project } from '../model/schema'
 import { stickerItems, STICKER_NAMES, STICKERS } from '../render/stickers'
@@ -46,6 +46,7 @@ type Props = {
   onSticker: (name: string, color: string) => void
   onImage: (asset: { mime: string; data: string }) => void
   onTry: () => void
+  onAddPage: () => void
   /** Hay algo elegido en la hoja: sus opciones necesitan el sitio. */
   busy: boolean
   onCategory: () => void
@@ -315,7 +316,7 @@ export function Palette({ project, update, tool, setTool, ...props }: Props) {
         <button
           type="button"
           className="min-h-11 cursor-pointer underline"
-          onClick={() => update(addPage)}
+          onClick={props.onAddPage}
         >
           {t('palette.addPage')}
         </button>
