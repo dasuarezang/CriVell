@@ -1,5 +1,6 @@
 import type { PDFDict, PDFDocument } from 'pdf-lib'
 import { ATTACHMENT } from '../export/payload'
+import { TEX_ATTACHMENT } from '../export/tex-names'
 import { parseProject } from '../model/migrate'
 import type { Project } from '../model/schema'
 import { jpegSize } from '../render/photo'
@@ -38,7 +39,7 @@ function impossible({ sections, header, layout }: Project): boolean {
 }
 
 /** El archivo que CriVell metió en el PDF, aunque otro programa lo haya reordenado. */
-async function attachment(doc: PDFDocument): Promise<Uint8Array | null> {
+async function attachment(doc: PDFDocument): Promise<{ name: string; bytes: Uint8Array } | null> {
   const { PDFArray, PDFDict, PDFHexString, PDFName, PDFRawStream, PDFString } =
     await import('pdf-lib')
   const key = (name: string) => PDFName.of(name)
@@ -59,7 +60,8 @@ async function attachment(doc: PDFDocument): Promise<Uint8Array | null> {
     for (let i = 0; names && i + 1 < names.size(); i += 2) {
       const name = names.lookup(i)
       if (!(name instanceof PDFString || name instanceof PDFHexString)) continue
-      if (name.decodeText() !== ATTACHMENT) continue
+      const found = name.decodeText()
+      if (found !== ATTACHMENT && found !== TEX_ATTACHMENT) continue
       const stream = names
         .lookup(i + 1, PDFDict)
         .lookup(key('EF'), PDFDict)
@@ -68,9 +70,9 @@ async function attachment(doc: PDFDocument): Promise<Uint8Array | null> {
       let filter = stream.dict.lookup(key('Filter'))
       // otros programas lo escriben como lista de un solo elemento
       if (filter instanceof PDFArray && filter.size() === 1) filter = filter.lookup(0)
-      if (!filter) return stream.getContents()
+      if (!filter) return { name: found, bytes: stream.getContents() }
       if (filter !== key('FlateDecode')) throw new Error('adjunto ilegible')
-      return inflate(stream.getContents(), 'deflate')
+      return { name: found, bytes: await inflate(stream.getContents(), 'deflate') }
     }
   }
   return null
@@ -142,6 +144,15 @@ async function unpack(base64: string): Promise<Read> {
   return open(new TextDecoder().decode(await inflate(bytes, 'gzip')), 'damaged')
 }
 
+/** Los datos van repetidos en comentarios al final del .tex. */
+function fromTex(text: string): Promise<Read> | Read {
+  const lines = [...text.matchAll(/^% crivell-data: ([A-Za-z0-9+/=]+)\r?$/gm)]
+  if (lines.length) return unpack(lines.map((line) => line[1]).join(''))
+  return fail(text.includes('% Hecho con CriVell') ? 'no-data' : 'unknown')
+}
+
+const isTex = (text: string) => text.includes('\\documentclass')
+
 async function fromZip(bytes: Uint8Array): Promise<Read> {
   const entries = zipEntries(bytes)
   const text = async (entry: (typeof entries)[number]) =>
@@ -151,11 +162,13 @@ async function fromZip(bytes: Uint8Array): Promise<Read> {
     const found = (await text(entry)).match(/xmlns="urn:crivell:cv"[^>]*>([A-Za-z0-9+/=\s]+)</)
     if (found) return unpack(found[1]!)
   }
+  const tex = entries.find((e) => e.name.endsWith('.tex'))
+  if (tex) return fromTex(await text(tex))
   const core = entries.find((e) => e.name === 'docProps/core.xml')
   return fail(core && (await text(core)).includes('CriVell') ? 'no-data' : 'unknown')
 }
 
-/** Lee un PDF, un Word de CriVell o una copia de seguridad. Todo pasa en el navegador. */
+/** Lee un PDF, un Word o un .tex de CriVell, o una copia de seguridad. Todo pasa en el navegador. */
 export async function readCv(bytes: Uint8Array): Promise<Read> {
   if (bytes.length > MAX_FILE) return fail('too-big')
   if (isZip(bytes)) {
@@ -165,13 +178,24 @@ export async function readCv(bytes: Uint8Array): Promise<Read> {
       return fail(error instanceof TooBig ? 'too-big' : 'damaged')
     }
   }
-  if (!isPdf(bytes)) return open(new TextDecoder().decode(bytes), 'unknown')
+  if (!isPdf(bytes)) {
+    const text = new TextDecoder().decode(bytes)
+    // una copia de seguridad es JSON; un .tex puede mencionar %PDF sin serlo
+    if (!isTex(text)) return open(text, 'unknown')
+    try {
+      return await fromTex(text)
+    } catch (error) {
+      return fail(error instanceof TooBig ? 'too-big' : 'damaged')
+    }
+  }
   try {
     const { PDFDocument } = await import('pdf-lib')
     const doc = await PDFDocument.load(bytes, { updateMetadata: false })
     const packed = await attachment(doc)
     if (!packed) return fail(doc.getCreator()?.startsWith('CriVell') ? 'no-data' : 'unknown')
-    return open(new TextDecoder().decode(await inflate(packed, 'gzip')), 'damaged')
+    // el PDF compilado desde el .tex lleva los datos en base64
+    if (packed.name === TEX_ATTACHMENT) return await unpack(new TextDecoder().decode(packed.bytes))
+    return open(new TextDecoder().decode(await inflate(packed.bytes, 'gzip')), 'damaged')
   } catch (error) {
     return fail(error instanceof TooBig ? 'too-big' : 'damaged')
   }
