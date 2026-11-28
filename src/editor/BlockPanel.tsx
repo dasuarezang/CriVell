@@ -90,6 +90,7 @@ export function BlockPanel({ project, block, name, update, onQuestion, onClose }
       )}
 
       {entries.map((entry, i) => {
+        if (detachEntry(project, measure, sectionId, entry.id) === project) return null
         const entryLabel = entryName(kind!, entry) || t('entry.untitled', { n: i + 1 })
         return (
           <button

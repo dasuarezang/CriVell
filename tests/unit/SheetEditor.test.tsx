@@ -11,8 +11,8 @@ beforeEach(async () => {
   await setLang('es')
 })
 
-async function renderSheet() {
-  const store = createProjectStore(memoryStorage({ revision: 1, project: sampleProject() }).storage)
+async function renderSheet(project = sampleProject()) {
+  const store = createProjectStore(memoryStorage({ revision: 1, project }).storage)
   await store.getState().load('es')
   render(<App store={store} />)
   const stored = (id: string) => store.getState().project.layout.blocks.find((b) => b.id === id)
@@ -58,7 +58,11 @@ it('ocultar quita el apartado de la hoja', async () => {
 })
 
 it('una entrada se puede sacar aparte y devolver', async () => {
-  const { stored } = await renderSheet()
+  const project = sampleProject()
+  const section = project.sections.find((s) => s.id === 'projects')!
+  if (section.kind === 'projects')
+    section.entries.push({ ...section.entries[0]!, id: 'p2', title: 'Antena' })
+  const { stored } = await renderSheet(project)
   await click('Bloque Proyectos')
   await click('Sacar aparte Filtro FIR')
   expect(stored('projects:p1')).toBeDefined()

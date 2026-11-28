@@ -24,7 +24,11 @@ const SLOP = 5
 const EDGE = 48
 const PITCH = spanWidth(1) + GUTTER
 
-const spotOf = ({ page, col, span, y }: Placed): Spot => ({ page, col, span, y })
+/** Dónde empieza el bloque: si está repartido, en su primera parte, no en la que se toca. */
+function startOf(project: Project, block: Placed): Spot {
+  const { page, col, span, y } = placedBlocks(project).find((b) => b.id === block.id) ?? block
+  return { page, col, span, y }
+}
 
 /** Dónde está el puntero: en qué hoja y a cuántos milímetros de su esquina. */
 function locate(root: HTMLElement, x: number, y: number) {
@@ -104,6 +108,9 @@ export function useDrag(
     stop.current?.()
     if (drag) cancel()
     const { id } = block
+    const begin = startOf(project, block)
+    // la continuación en otra hoja no se arrastra: llevaría hasta allí el principio
+    if (mode === 'move' && (begin.page !== block.page || Math.abs(begin.y - block.y) > 0.01)) return
     const sheet = rootRef.current
     const start = { x: event.clientX, y: event.clientY }
     const grab = locate(sheet, start.x, start.y)
@@ -116,7 +123,7 @@ export function useDrag(
       if (!live && Math.hypot(e.clientX - start.x, e.clientY - start.y) < SLOP) return
       scrollNear(sheet, e.clientY)
       const at = locate(sheet, e.clientX, e.clientY)
-      let to = spotOf(block)
+      let to = { ...begin }
       let guides: Guide[] = []
       if (mode === 'move') {
         const snapped = snap(
@@ -192,7 +199,7 @@ export function useDrag(
       if (!press) return
       event.preventDefault()
       refocus.current = block.id
-      setDrag({ id: block.id, to: spotOf(block), guides: [], by: 'keyboard' })
+      setDrag({ id: block.id, to: startOf(project, block), guides: [], by: 'keyboard' })
       setMessage(t('editor.grabbed', { name: nameOf(block.id) }))
       return
     }

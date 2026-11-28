@@ -186,7 +186,7 @@ export function layoutSheet(
 ): { pages: Placed[][]; photo: PlacedPhoto | null; warnings: Warning[] } {
   const ratio = photoRatio(project)
   const stored = project.layout.photo.position
-  const at = stored ?? homePosition()
+  const at = stored ?? homePosition(ratio ?? 1)
   // en su sitio de plantilla, la cabecera le deja hueco
   const beside = ratio && !stored ? { width: at.width + BLOCK_GAP, height: at.width * ratio } : null
   const hidden = new Set(project.sections.filter((s) => !s.visible).map((s) => s.id))

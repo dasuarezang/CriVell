@@ -91,8 +91,15 @@ it('el aspecto del bloque se guarda', () => {
   valid(p)
 })
 
-it('sacar una entrada y devolverla deja la hoja como estaba', () => {
+const twoProjects = () => {
   const p = sampleProject()
+  const s = p.sections.find((x) => x.id === 'projects')!
+  if (s.kind === 'projects') s.entries.push({ ...s.entries[0]!, id: 'p2', title: 'Antena' })
+  return p
+}
+
+it('sacar una entrada y devolverla deja la hoja como estaba', () => {
+  const p = twoProjects()
   const out = detachEntry(p, measure, 'projects', 'p1')
   valid(out)
   expect(at(out, 'projects:p1')).toBeDefined()

@@ -1,3 +1,4 @@
+import { jpegSize, keepInside } from '../render/photo'
 import { newId } from './ids'
 import type { Project, Section, SectionKind } from './schema'
 
@@ -223,7 +224,11 @@ export function setPhoto(project: Project, asset: Project['assets'][string] | nu
     return { ...withPhoto(project, { assetId: null, visible: false, position: null }), assets }
   const assetId = newId()
   assets[assetId] = asset
-  return { ...withPhoto(project, { ...photo, assetId, visible: true }), assets }
+  // la nueva puede tener otra forma: donde estaba la anterior podría salirse de la hoja
+  const size = jpegSize(asset.data)
+  const position =
+    photo.position && size ? keepInside(photo.position, size.height / size.width) : photo.position
+  return { ...withPhoto(project, { assetId, visible: true, position }), assets }
 }
 
 export const setPhotoVisible = (project: Project, visible: boolean): Project =>

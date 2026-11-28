@@ -2,6 +2,7 @@ import { createStore } from 'zustand/vanilla'
 import { createProject } from '../model/create'
 import { projectSchema, type Project } from '../model/schema'
 import { push, redo, startHistory, undo, type History } from './history'
+import { repair } from '../model/repair'
 import { merge, same } from './merge'
 import { loadProject, type Loaded, type ProjectStorage, type WriteResult } from './persistence'
 
@@ -75,7 +76,7 @@ export function createProjectStore(storage: ProjectStorage, channel?: Channel) {
       if (loaded.status === 'newer') lock('newer')
       else if (!loaded.canSave) lock(loaded.status)
       else if (loaded.status === 'loaded') {
-        const merged = merge(base, history.present, loaded.project)
+        const merged = repair(merge(base, history.present, loaded.project))
         const next = projectSchema.safeParse(merged).success ? merged : history.present
         base = loaded.project
         dirty = !same(next, base)

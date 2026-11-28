@@ -35,14 +35,20 @@ export function photoRatio(project: Project): number | null {
   return size && size.width ? size.height / size.width : null
 }
 
+/** Alto máximo en su sitio de plantilla: una imagen alargada se estrecha. */
+const HOME_HEIGHT = 60
+
 /** Donde la pone la plantilla: arriba a la derecha. */
-export const homePosition = (): PhotoPosition => ({
-  page: 0,
-  x: PAGE.width - PAGE.margin - PHOTO_WIDTH.start,
-  y: PAGE.margin,
-  width: PHOTO_WIDTH.start,
-  rotation: 0,
-})
+export const homePosition = (ratio: number): PhotoPosition => {
+  const width = Math.min(PHOTO_WIDTH.start, HOME_HEIGHT / ratio)
+  return {
+    page: 0,
+    x: PAGE.width - PAGE.margin - width,
+    y: PAGE.margin,
+    width,
+    rotation: 0,
+  }
+}
 
 /** Lo que ocupa, ya girada. */
 export function turnedSize(width: number, height: number, rotation: number) {

@@ -1,8 +1,9 @@
 import { COLUMNS, type Block, type Project } from '../model/schema'
 import { keepInside, photoRatio, type PhotoPosition } from '../render/photo'
-import { MIN_MARGIN, PAGE } from '../render/grid'
+import { MIN_MARGIN, PAGE, spanWidth } from '../render/grid'
 import { effectiveBlocks, layoutSheet, withNamePlaceholder } from '../render/layout'
 import type { Measure } from '../render/measure'
+import { blockLines } from '../render/ats'
 
 // Todas devuelven el mismo objeto cuando no cambian nada, como las del cuestionario.
 
@@ -128,7 +129,10 @@ export function detachEntry(
   const parent = blocks[from]!
   // justo detrás de su apartado y antes que lo que viniera después
   const own: Block = { ...parent, id, entryId, y: hundredths(parent.y + 0.01) }
-  return withBlocks(project, [...blocks.slice(0, from + 1), own, ...blocks.slice(from + 1)])
+  const next = withBlocks(project, [...blocks.slice(0, from + 1), own, ...blocks.slice(from + 1)])
+  // sin nada dentro, el apartado perdería su título
+  const left = blockLines(next, sectionId, null, spanWidth(parent.span), measure)
+  return left.length ? next : project
 }
 
 export function attachEntry(project: Project, sectionId: string, entryId: string): Project {
