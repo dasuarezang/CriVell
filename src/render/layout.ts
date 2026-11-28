@@ -117,6 +117,20 @@ function move(item: Item, x: number, y: number): Item {
   return { ...item, x: item.x + x, y: item.y + y }
 }
 
+/** En pantalla, una hoja sin cabecera enseña el hueco del nombre; nunca llega al PDF. */
+export function withNamePlaceholder(project: Project, name: string): Project {
+  const { header } = project
+  const empty = [
+    header.name,
+    header.headline,
+    header.location,
+    header.email,
+    header.phone,
+    ...header.links.map((l) => l.label + l.url),
+  ].every((value) => !value.trim())
+  return empty ? { ...project, header: { ...header, name } } : project
+}
+
 export function layoutSheet(project: Project, measure: Measure): { pages: Placed[][] } {
   const hidden = new Set(project.sections.filter((s) => !s.visible).map((s) => s.id))
   const contents = effectiveBlocks(project)

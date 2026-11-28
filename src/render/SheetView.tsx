@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { cvText } from '../i18n/cv'
 import type { Project } from '../model/schema'
 import { PAGE } from './grid'
-import { layoutSheet, type Placed } from './layout'
+import { layoutSheet, withNamePlaceholder, type Placed } from './layout'
 import { measure, PT_TO_MM } from './measure'
 import type { Item } from './types'
 
@@ -42,17 +42,9 @@ function Drawing({ item }: { item: Item }) {
 
 export function SheetView({ project, label }: { project: Project; label: string }) {
   const { t } = useTranslation()
-  const { header } = project
-  const empty = [
-    header.name,
-    header.headline,
-    header.location,
-    header.email,
-    header.phone,
-    ...header.links.map((l) => l.label + l.url),
-  ].every((value) => !value.trim())
   // el hueco del nombre solo existe en pantalla, nunca en el PDF
-  const shown = empty ? { ...project, header: { ...header, name: t('sheet.emptyName') } } : project
+  const shown = withNamePlaceholder(project, t('sheet.emptyName'))
+  const empty = shown !== project
   const { pages } = layoutSheet(shown, measure)
 
   const blockName = ({ sectionId }: Placed) => {
