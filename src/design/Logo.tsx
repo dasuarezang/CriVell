@@ -1,4 +1,4 @@
-export function Logo({ tagline }: { tagline?: string }) {
+export function Logo() {
   return (
     <div className="flex items-center gap-3">
       <svg viewBox="-2 -2 66 86" aria-hidden="true" className="h-16 w-auto shrink-0 fill-none">
@@ -18,26 +18,23 @@ export function Logo({ tagline }: { tagline?: string }) {
           <path d="M10 66H40M10 74H30" stroke="#9aa9c9" strokeWidth="2" />
         </g>
       </svg>
-      <div>
-        <h1 className="relative isolate m-0 w-max font-hand text-5xl leading-none text-ink">
-          CriVell
-          <svg
-            viewBox="0 0 150 22"
-            aria-hidden="true"
-            preserveAspectRatio="none"
-            className="absolute -bottom-2 left-0 -z-10 h-6 w-full fill-none"
-          >
-            <path
-              d="M4 9Q70 14 146 7"
-              className="stroke-highlight"
-              strokeWidth="11"
-              strokeLinecap="round"
-            />
-            <path d="M5 19Q72 22 144 17" stroke="#7a7a7a" strokeWidth="1.6" strokeLinecap="round" />
-          </svg>
-        </h1>
-        {tagline && <p className="m-0 mt-2 font-hand text-xl leading-none">{tagline}</p>}
-      </div>
+      <h1 className="relative isolate m-0 w-max font-hand text-5xl leading-none text-ink">
+        CriVell
+        <svg
+          viewBox="0 0 150 22"
+          aria-hidden="true"
+          preserveAspectRatio="none"
+          className="absolute -bottom-2 left-0 -z-10 h-6 w-full fill-none"
+        >
+          <path
+            d="M4 9Q70 14 146 7"
+            className="stroke-highlight"
+            strokeWidth="11"
+            strokeLinecap="round"
+          />
+          <path d="M5 19Q72 22 144 17" stroke="#7a7a7a" strokeWidth="1.6" strokeLinecap="round" />
+        </svg>
+      </h1>
     </div>
   )
 }

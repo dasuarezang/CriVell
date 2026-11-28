@@ -63,7 +63,7 @@ test('recuerda el idioma al recargar', async ({ page }) => {
   await page.getByRole('button', { name: 'Català' }).click()
   await page.reload()
   await expect(page.locator('html')).toHaveAttribute('lang', 'ca')
-  await expect(page.getByText('fet a mà, a punt per enviar')).toBeVisible()
+  await expect(page.getByRole('textbox', { name: 'Com et dius?' })).toBeVisible()
 })
 
 test('carga igual con el almacenamiento bloqueado', async ({ page }) => {

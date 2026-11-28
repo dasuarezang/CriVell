@@ -59,6 +59,7 @@ Los cuatro SVG están sin tocar en `design-source/`. Vienen de fuera de este rep
 - **Paleta:** tinta `#2B4C9B`, azul noche `#1F2A44`, crema `#FBF7EC`, resaltador `#FFE45C`, grafito `#2B2B2B`, gris `#6B6B6B`, cuadrícula `#D9E4F2`, renglón `#BCD0EA`, ocre `#E0A800`, rojo `#C0392B`, rosa `#F4A6B8`, kraft `#C9A877`.
 - **Son láminas de muestra**, con varias piezas y rótulos en castellano. Se usan separadas, pieza a pieza, sin los rótulos.
 - **Google Fonts:** `logo.svg` y `pegatinas.svg` lo importan. Se quita; el logo usa la Caveat local.
+- **Sin lemas ni titulares publicitarios:** el lema de `logo.svg` no se usa y la web no lleva eslóganes. Suenan a IA.
 - **Cuándo entra cada uno:** logo e icono de app en la Fase 0; iconos del editor, pegatinas y fondos en la Fase 5.
 - **Textos de las pegatinas** ("Skills", "LISTO"...): en la Fase 5 serán texto real y editable, no parte del dibujo.
 - **Mascotas:** no vienen en estos archivos; siguen pendientes para la Fase 6.

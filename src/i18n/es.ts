@@ -2,9 +2,7 @@ export const es = {
   language: {
     label: 'Idioma',
   },
-  tagline: 'hecho a mano, listo para enviar',
   home: {
-    title: 'Tu CV, sin pelearte con él',
     status: 'Todavía lo estamos construyendo. Esta hoja es una prueba y no se guarda.',
     nameLabel: '¿Cómo te llamas?',
     nameHint: 'Se escribe solo en la hoja.',

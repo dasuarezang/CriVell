@@ -1,6 +1,6 @@
 # CriVell
 
-Web para crear un CV sin complicaciones: eliges una hoja, la rellenas y la descargas. Nació en la ETSETB y sirve para cualquiera. Sin cuentas, sin servidor y sin recoger datos.
+Web para crear un CV: eliges una hoja, la rellenas y la descargas. Nació en la ETSETB y sirve para cualquiera. Sin cuentas, sin servidor y sin recoger datos.
 
 Interfaz en castellano, catalán e inglés.
 

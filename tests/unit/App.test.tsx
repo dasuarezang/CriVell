@@ -7,10 +7,11 @@ beforeEach(() => setLang('es'))
 
 const sheet = () => screen.getByRole('region', { name: 'Tu hoja' })
 
-it('muestra el nombre del producto, el lema y el selector de idioma', () => {
+it('la cabecera es solo el nombre y el selector de idioma, sin lemas', () => {
   render(<App />)
   expect(screen.getByRole('heading', { level: 1, name: 'CriVell' })).toBeInTheDocument()
-  expect(screen.getByText('hecho a mano, listo para enviar')).toBeInTheDocument()
+  expect(screen.getByRole('banner')).toHaveTextContent(/^CriVellCastellanoCatalàEnglish$/)
+  expect(screen.queryByRole('heading', { level: 2 })).toHaveTextContent('Tu nombre')
   expect(screen.getByRole('group', { name: 'Idioma' })).toBeInTheDocument()
 })
 
@@ -30,6 +31,6 @@ it('desmarcar un apartado lo quita de la hoja', async () => {
 it('cambiar de idioma traduce la portada', async () => {
   render(<App />)
   await userEvent.click(screen.getByRole('button', { name: 'English' }))
-  expect(screen.getByText('handmade, ready to send')).toBeInTheDocument()
+  expect(screen.getByRole('textbox', { name: 'What is your name?' })).toBeInTheDocument()
   expect(screen.getByRole('region', { name: 'Your page' })).toBeInTheDocument()
 })

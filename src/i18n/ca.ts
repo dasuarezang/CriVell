@@ -4,9 +4,7 @@ export const ca: Dictionary = {
   language: {
     label: 'Idioma',
   },
-  tagline: 'fet a mà, a punt per enviar',
   home: {
-    title: 'El teu CV, sense barallar-t’hi',
     status: 'Encara l’estem construint. Aquest full és una prova i no es desa.',
     nameLabel: 'Com et dius?',
     nameHint: 'S’escriu sol al full.',

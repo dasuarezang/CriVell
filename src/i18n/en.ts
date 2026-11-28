@@ -4,9 +4,7 @@ export const en: Dictionary = {
   language: {
     label: 'Language',
   },
-  tagline: 'handmade, ready to send',
   home: {
-    title: 'Your CV, without the fight',
     status: 'We are still building it. This page is a test and nothing is saved.',
     nameLabel: 'What is your name?',
     nameHint: 'It writes itself on the page.',
