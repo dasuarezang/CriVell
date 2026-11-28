@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '../../design'
-import { downloadBackup } from '../../export/download'
+import { downloadBackup, downloadDocx, downloadPdf } from '../../export/download'
 import { DownloadButton } from '../../export/DownloadButton'
 import { onlyVisible } from '../../export/visible'
 import { layoutSheet } from '../../render/layout'
@@ -21,6 +21,8 @@ export function Download({ project }: QuestionProps) {
   const mine = purpose === 'mine'
   const data = !include ? null : mine ? project : onlyVisible(project)
   const note = mine ? (include ? 'mineAll' : 'mineWithout') : include ? 'companyWith' : null
+  // lo que se elige vale igual para todos los formatos
+  const options = { data, editable: mine && include }
 
   const choose = (next: Purpose) => {
     setPurpose(next)
@@ -74,7 +76,23 @@ export function Download({ project }: QuestionProps) {
       </label>
       {note && <p className="m-0 text-sm">{t(`download.${note}`)}</p>}
 
-      <DownloadButton project={project} data={data} editable={mine && include} />
+      <DownloadButton
+        label={t('download.button')}
+        failure={t('download.failed')}
+        run={() => downloadPdf(project, options)}
+      />
+
+      {project.template === 'word' && (
+        <div className="flex flex-col items-start gap-2">
+          <DownloadButton
+            variant="secondary"
+            label={t('download.word')}
+            failure={t('download.fileFailed')}
+            run={() => downloadDocx(project, options)}
+          />
+          <p className="m-0 text-sm">{t('download.wordHint')}</p>
+        </div>
+      )}
 
       {mine && (
         <div className="flex flex-col items-start gap-2 border-t border-edge pt-4">

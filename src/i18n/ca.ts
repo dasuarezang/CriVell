@@ -159,7 +159,7 @@ export const ca: Dictionary = {
   },
   template: {
     ats: { name: 'Clàssic', hint: 'El que millor llegeixen els filtres d’empresa.' },
-    word: { name: 'Compacte', hint: 'Molt en poc espai.' },
+    word: { name: 'Compacte', hint: 'Molt en poc espai. També en Word.' },
     modern: { name: 'Modern', hint: 'Dues columnes, per donar-lo a una persona.' },
     art: { name: 'Quadern', hint: 'Fet a mà, per quan busques una cosa diferent.' },
     change: 'Pots canviar de full quan vulguis: el que escriguis es queda.',
@@ -233,6 +233,9 @@ export const ca: Dictionary = {
     cancelled: 'Es queda com estava.',
   },
   download: {
+    word: 'Descarregar en Word',
+    wordHint: 'El Word s’assembla al full, però no és idèntic.',
+    fileFailed: 'No s’ha pogut crear el fitxer. Torna-ho a provar.',
     onePage: 'El full compacte està pensat per a una pàgina.',
     pages_one: 'Ocupa {{count}} pàgina.',
     pages_other: 'Ocupa {{count}} pàgines.',
@@ -253,7 +256,7 @@ export const ca: Dictionary = {
   },
   open: {
     button: 'Obrir un CV que ja tinc',
-    hint: 'Un PDF descarregat aquí o una còpia de seguretat. També el pots deixar anar a la pàgina.',
+    hint: 'Un PDF o un Word descarregat aquí, o una còpia de seguretat. També el pots deixar anar a la pàgina.',
     confirm:
       'Obrir {{file}} substitueix el CV que tens ara. Desfer el recupera mentre no recarreguis la pàgina.',
     accept: 'Obrir i substituir',
@@ -263,7 +266,7 @@ export const ca: Dictionary = {
     close: 'Tancar',
     unknown:
       'Aquest fitxer no és un CV de CriVell. Tria un PDF descarregat aquí o una còpia de seguretat.',
-    'no-data': 'Aquest PDF es va crear sense dades per editar, així que només es pot llegir.',
+    'no-data': 'Aquest fitxer es va crear sense dades per editar, així que només es pot llegir.',
     damaged: 'El fitxer està malmès i no es pot obrir.',
     newer:
       'Aquest CV es va desar amb una versió més nova de CriVell. Recarrega la pàgina i torna-ho a provar.',

@@ -157,7 +157,7 @@ export const es = {
   },
   template: {
     ats: { name: 'Clásica', hint: 'La que mejor leen los filtros de empresa.' },
-    word: { name: 'Compacta', hint: 'Mucho en poco sitio.' },
+    word: { name: 'Compacta', hint: 'Mucho en poco sitio. También en Word.' },
     modern: { name: 'Moderna', hint: 'Dos columnas, para entregarla a una persona.' },
     art: { name: 'Cuaderno', hint: 'Hecha a mano, para cuando buscas algo distinto.' },
     change: 'Puedes cambiar de hoja cuando quieras: lo que escribas se queda.',
@@ -231,6 +231,9 @@ export const es = {
     cancelled: 'Se queda como estaba.',
   },
   download: {
+    word: 'Descargar en Word',
+    wordHint: 'El Word se parece a la hoja, pero no es idéntico.',
+    fileFailed: 'No se ha podido crear el archivo. Vuelve a intentarlo.',
     onePage: 'La hoja compacta está pensada para una página.',
     pages_one: 'Ocupa {{count}} página.',
     pages_other: 'Ocupa {{count}} páginas.',
@@ -252,7 +255,7 @@ export const es = {
   },
   open: {
     button: 'Abrir un CV que ya tengo',
-    hint: 'Un PDF descargado aquí o una copia de seguridad. También puedes soltarlo en la página.',
+    hint: 'Un PDF o un Word descargado aquí, o una copia de seguridad. También puedes soltarlo en la página.',
     confirm:
       'Abrir {{file}} sustituye el CV que tienes ahora. Deshacer lo recupera mientras no recargues la página.',
     accept: 'Abrir y sustituir',
@@ -262,7 +265,7 @@ export const es = {
     close: 'Cerrar',
     unknown:
       'Ese archivo no es un CV de CriVell. Elige un PDF descargado aquí o una copia de seguridad.',
-    'no-data': 'Este PDF se creó sin datos para editar, así que solo se puede leer.',
+    'no-data': 'Este archivo se creó sin datos para editar, así que solo se puede leer.',
     damaged: 'El archivo está dañado y no se puede abrir.',
     newer:
       'Este CV se guardó con una versión más nueva de CriVell. Recarga la página e inténtalo otra vez.',

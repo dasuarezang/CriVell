@@ -1,13 +1,15 @@
 import { useState } from 'react'
-import { useTranslation } from 'react-i18next'
 import { Button } from '../design'
-import type { Project } from '../model/schema'
-import { downloadPdf, type PdfOptions } from './download'
 
-type Props = PdfOptions & { project: Project }
+type Props = {
+  label: string
+  /** Lo que se dice si no sale. */
+  failure: string
+  run: () => Promise<unknown>
+  variant?: 'secondary'
+}
 
-export function DownloadButton({ project, data, editable }: Props) {
-  const { t } = useTranslation()
+export function DownloadButton({ label, failure, run, variant }: Props) {
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
 
@@ -15,7 +17,7 @@ export function DownloadButton({ project, data, editable }: Props) {
     setBusy(true)
     setFailed(false)
     try {
-      await downloadPdf(project, { data, editable })
+      await run()
     } catch (error) {
       console.error(error)
       setFailed(true)
@@ -25,12 +27,12 @@ export function DownloadButton({ project, data, editable }: Props) {
 
   return (
     <div className="flex flex-col items-start gap-3">
-      <Button onClick={() => void download()} disabled={busy}>
-        {t('download.button')}
+      <Button variant={variant} onClick={() => void download()} disabled={busy}>
+        {label}
       </Button>
       {failed && (
         <p role="alert" className="m-0 text-sm">
-          {t('download.failed')}
+          {failure}
         </p>
       )}
     </div>

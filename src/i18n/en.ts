@@ -159,7 +159,7 @@ export const en: Dictionary = {
   },
   template: {
     ats: { name: 'Classic', hint: 'The one company filters read best.' },
-    word: { name: 'Compact', hint: 'A lot in little space.' },
+    word: { name: 'Compact', hint: 'A lot in little space. Also in Word.' },
     modern: { name: 'Modern', hint: 'Two columns, to hand to a person.' },
     art: { name: 'Notebook', hint: 'Handmade, for when you want something different.' },
     change: 'You can switch sheets whenever you like: what you write stays.',
@@ -233,6 +233,9 @@ export const en: Dictionary = {
     cancelled: 'Left as it was.',
   },
   download: {
+    word: 'Download as Word',
+    wordHint: 'The Word file looks like the sheet, but not identical.',
+    fileFailed: 'The file could not be created. Try again.',
     onePage: 'The compact sheet is meant to fit on one page.',
     pages_one: 'It takes {{count}} page.',
     pages_other: 'It takes {{count}} pages.',
@@ -254,7 +257,7 @@ export const en: Dictionary = {
   },
   open: {
     button: 'Open a CV I already have',
-    hint: 'A PDF downloaded here or a backup copy. You can also drop it on the page.',
+    hint: 'A PDF or Word file downloaded here, or a backup copy. You can also drop it on the page.',
     confirm:
       'Opening {{file}} replaces the CV you have now. Undo brings it back until you reload the page.',
     accept: 'Open and replace',
@@ -263,7 +266,7 @@ export const en: Dictionary = {
     opened: 'CV opened.',
     close: 'Close',
     unknown: 'That file is not a CriVell CV. Pick a PDF downloaded here or a backup copy.',
-    'no-data': 'This PDF was created without data for editing, so it can only be read.',
+    'no-data': 'This file was created without data for editing, so it can only be read.',
     damaged: 'The file is damaged and cannot be opened.',
     newer: 'This CV was saved with a newer version of CriVell. Reload the page and try again.',
     'too-big': 'The file is too large to be a CriVell CV.',

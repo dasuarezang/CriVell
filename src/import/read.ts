@@ -3,12 +3,13 @@ import { ATTACHMENT } from '../export/payload'
 import { parseProject } from '../model/migrate'
 import type { Project } from '../model/schema'
 import { jpegSize } from '../render/photo'
+import { inflate, TooBig } from './inflate'
+import { zipEntries } from './zip'
 
 export type Reason = 'unknown' | 'no-data' | 'damaged' | 'newer' | 'too-big'
 export type Read = { ok: true; project: Project } | { ok: false; reason: Reason }
 
 export const MAX_FILE = 30 * 1024 * 1024
-const MAX_UNPACKED = 40 * 1024 * 1024
 /** Sin contar las imágenes: un CV muy largo no llega ni a la décima parte. */
 const MAX_TEXT = 1_000_000
 
@@ -34,28 +35,6 @@ function impossible({ sections, header, layout }: Project): boolean {
     entries > MAX.entries ||
     lists.some((list) => Array.isArray(list) && list.length > MAX.list)
   )
-}
-
-class TooBig extends Error {}
-
-/** Descomprime parando en cuanto pasa del límite: un archivo pequeño puede inflarse sin fin. */
-async function inflate(bytes: Uint8Array, format: CompressionFormat): Promise<Uint8Array> {
-  const reader = new Response(bytes as BodyInit)
-    .body!.pipeThrough(new DecompressionStream(format))
-    .getReader()
-  const chunks: Uint8Array[] = []
-  let size = 0
-  for (;;) {
-    const { done, value } = await reader.read()
-    if (done) break
-    size += value.length
-    if (size > MAX_UNPACKED) {
-      await reader.cancel()
-      throw new TooBig()
-    }
-    chunks.push(value)
-  }
-  return new Uint8Array(await new Blob(chunks as BlobPart[]).arrayBuffer())
 }
 
 /** El archivo que CriVell metió en el PDF, aunque otro programa lo haya reordenado. */
@@ -155,9 +134,37 @@ function open(text: string, foreign: Reason): Read {
 const isPdf = (bytes: Uint8Array) =>
   new TextDecoder('latin1').decode(bytes.subarray(0, 1024)).includes('%PDF-')
 
-/** Lee un PDF de CriVell o una copia de seguridad. Todo pasa en el navegador. */
+const isZip = (bytes: Uint8Array) => bytes[0] === 0x50 && bytes[1] === 0x4b
+
+/** Los datos en base64 que van dentro de un Word o un .tex. */
+async function unpack(base64: string): Promise<Read> {
+  const bytes = Uint8Array.from(atob(base64.replace(/\s/g, '')), (c) => c.charCodeAt(0))
+  return open(new TextDecoder().decode(await inflate(bytes, 'gzip')), 'damaged')
+}
+
+async function fromZip(bytes: Uint8Array): Promise<Read> {
+  const entries = zipEntries(bytes)
+  const text = async (entry: (typeof entries)[number]) =>
+    new TextDecoder().decode(await entry.read())
+  // Word puede cambiarle el número a la parte: se reconoce por su espacio de nombres
+  for (const entry of entries.filter((e) => /^customXml\/item\d+\.xml$/.test(e.name))) {
+    const found = (await text(entry)).match(/xmlns="urn:crivell:cv"[^>]*>([A-Za-z0-9+/=\s]+)</)
+    if (found) return unpack(found[1]!)
+  }
+  const core = entries.find((e) => e.name === 'docProps/core.xml')
+  return fail(core && (await text(core)).includes('CriVell') ? 'no-data' : 'unknown')
+}
+
+/** Lee un PDF, un Word de CriVell o una copia de seguridad. Todo pasa en el navegador. */
 export async function readCv(bytes: Uint8Array): Promise<Read> {
   if (bytes.length > MAX_FILE) return fail('too-big')
+  if (isZip(bytes)) {
+    try {
+      return await fromZip(bytes)
+    } catch (error) {
+      return fail(error instanceof TooBig ? 'too-big' : 'damaged')
+    }
+  }
   if (!isPdf(bytes)) return open(new TextDecoder().decode(bytes), 'unknown')
   try {
     const { PDFDocument } = await import('pdf-lib')

@@ -266,7 +266,13 @@ function writer(width: number, measure: Measure, theme: Theme) {
 
 type Writer = ReturnType<typeof writer>
 
-function position(w: Writer, e: Position, language: Language) {
+/** Lo que el contenido necesita de quien lo escribe: la hoja, o el Word y el .tex. */
+export type ContentWriter = Pick<
+  Writer,
+  'theme' | 'text' | 'dated' | 'bullets' | 'labelled' | 'chips' | 'gap'
+> & { lines: unknown[] }
+
+function position(w: ContentWriter, e: Position, language: Language) {
   w.text(present([e.organization, e.location]).join(', '), { font: 'bold' })
   for (const role of e.roles) {
     w.dated(role.title, formatPeriod(role.period, language), { font: 'italic' })
@@ -279,7 +285,7 @@ function position(w: Writer, e: Position, language: Language) {
   }
 }
 
-function writeEntry(w: Writer, section: Section, id: string, language: Language) {
+function writeEntry(w: ContentWriter, section: Section, id: string, language: Language) {
   const find = <T extends { id: string }>(entries: T[]) => entries.find((e) => e.id === id)
   switch (section.kind) {
     case 'summary':
@@ -385,6 +391,32 @@ function headerLines(
   return w.lines
 }
 
+/** El contenido de un apartado, o de una entrada sacada aparte. */
+export function writeBody(
+  w: ContentWriter,
+  project: Project,
+  section: Section,
+  entryId: string | null,
+) {
+  if (section.kind === 'summary') return void w.text(section.text)
+  const apart = new Set(
+    project.layout.blocks.filter((b) => b.sectionId === section.id).map((b) => b.entryId),
+  )
+  const ids = entryId ? [entryId] : section.entries.map((e) => e.id).filter((id) => !apart.has(id))
+  for (const id of ids) {
+    const before = w.lines.length
+    // las listas de una línea por entrada van seguidas
+    if (before && section.kind !== 'skills' && section.kind !== 'languages') w.gap()
+    const mark = w.lines.length
+    writeEntry(w, section, id, project.cvLanguage)
+    if (w.lines.length === mark) w.lines.length = before
+  }
+}
+
+export const sectionTitle = (project: Project, section: Section) =>
+  section.title.trim() ||
+  (section.kind === 'custom' ? '' : cvText[project.cvLanguage].titles[section.kind])
+
 /** Filas de un bloque; `[]` si no tiene nada que enseñar. */
 export function blockLines(
   project: Project,
@@ -398,33 +430,12 @@ export function blockLines(
   if (sectionId === 'header') return headerLines(project.header, width, measure, theme, look)
   const section = project.sections.find((s) => s.id === sectionId)
   if (!section) return []
-  const language = project.cvLanguage
 
   const body = writer(width, measure, theme)
-  if (section.kind === 'summary') body.text(section.text)
-  else {
-    const apart = new Set(
-      project.layout.blocks.filter((b) => b.sectionId === sectionId).map((b) => b.entryId),
-    )
-    const ids = entryId
-      ? [entryId]
-      : section.entries.map((e) => e.id).filter((id) => !apart.has(id))
-    for (const id of ids) {
-      const before = body.lines.length
-      // las listas de una línea por entrada van seguidas
-      if (before && section.kind !== 'skills' && section.kind !== 'languages') body.gap()
-      const mark = body.lines.length
-      writeEntry(body, section, id, language)
-      if (body.lines.length === mark) body.lines.length = before
-    }
-  }
+  writeBody(body, project, section, entryId)
   if (body.lines.length === 0 || entryId) return body.lines
 
   const top = writer(width, measure, theme)
-  top.title(
-    section.title.trim() ||
-      (section.kind === 'custom' ? '' : cvText[language].titles[section.kind]),
-    look,
-  )
+  top.title(sectionTitle(project, section), look)
   return [...top.lines, ...body.lines]
 }

@@ -16,7 +16,7 @@ export function OpenButton({ onFile }: { onFile: (file: File) => void }) {
         type="file"
         hidden
         data-testid="open-cv"
-        accept=".pdf,.json,application/pdf,application/json"
+        accept=".pdf,.docx,.json,application/pdf,application/json"
         onChange={(event) => {
           const file = event.target.files?.[0]
           // se puede volver a elegir el mismo

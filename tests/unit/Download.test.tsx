@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Download } from '../../src/app/questions/Download'
 import * as files from '../../src/export/download'
@@ -10,6 +10,7 @@ import { sampleProject } from './sample'
 vi.mock('../../src/export/download', async (original) => ({
   ...(await original<typeof files>()),
   downloadPdf: vi.fn(async () => ({ missing: [] })),
+  downloadDocx: vi.fn(async () => {}),
   downloadBackup: vi.fn(),
 }))
 
@@ -68,4 +69,19 @@ it('al cambiar de opción vuelve el valor de esa opción', async () => {
 it('el PDF con todo se llama distinto para no mandarlo sin querer', () => {
   expect(files.fileName(project)).toBe('CV - Júlia Soler.pdf')
   expect(files.fileName(project, ' (editable).pdf')).toBe('CV - Júlia Soler (editable).pdf')
+})
+
+it('solo la hoja compacta ofrece Word, con lo mismo que el PDF', async () => {
+  const word = () => screen.queryByRole('button', { name: 'Descargar en Word' })
+  expect(word()).not.toBeInTheDocument()
+  cleanup()
+  const compact = { ...project, template: 'word' as const }
+  render(<Download project={compact} update={() => {}} next={() => {}} />)
+  await userEvent.click(option(/Enviar a una empresa/))
+  await userEvent.click(include())
+  await userEvent.click(word()!)
+  expect(files.downloadDocx).toHaveBeenCalledWith(compact, {
+    data: onlyVisible(compact),
+    editable: false,
+  })
 })

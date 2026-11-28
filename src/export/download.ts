@@ -56,3 +56,12 @@ export async function downloadPdf(
   save(bytes as BlobPart, 'application/pdf', name)
   return { missing }
 }
+
+const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+
+/** Genera el Word en el navegador y lo guarda. */
+export async function downloadDocx(project: Project, { data, editable }: PdfOptions) {
+  const { buildDocx } = await import('./docx')
+  const bytes = await buildDocx(project, data)
+  save(bytes as BlobPart, DOCX, fileName(project, editable ? ' (editable).docx' : '.docx'))
+}
