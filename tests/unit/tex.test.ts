@@ -99,3 +99,23 @@ it('el PDF compilado desde el .tex se puede volver a abrir', async () => {
   await doc.attach(new TextEncoder().encode(`${base64}\n`), TEX_ATTACHMENT)
   expect(await readCv(await doc.save())).toEqual({ ok: true, project })
 })
+
+it('una palabra larguísima puede partirse en vez de salirse de la hoja', () => {
+  const out = escapeTex('a'.repeat(90) + ' corta', missing())
+  expect(out.split('\\allowbreak{}').length).toBeGreaterThan(3)
+  expect(out.replaceAll('\\allowbreak{}', '')).toBe('a'.repeat(90) + ' corta')
+  expect(escapeTex('electroencefalograma', missing())).toBe('electroencefalograma')
+})
+
+it('lo que se queda vacío no deja viñetas ni dos puntos sueltos', async () => {
+  const project = sampleProject()
+  for (const s of project.sections) {
+    if (s.kind === 'projects') s.entries[0]!.bullets = ['日本']
+    if (s.kind === 'skills') s.entries = [{ id: 's', name: '日', items: ['C'] }]
+  }
+  const { tex } = await buildTex(project, null)
+  expect(tex).not.toMatch(/\\item *\n/)
+  expect(tex).not.toMatch(/\\begin\{itemize\}\n\\end\{itemize\}/)
+  expect(tex).not.toContain('\\textbf{:}')
+  expect(tex).not.toContain('\\vspace{-1mm}')
+})

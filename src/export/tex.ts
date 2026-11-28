@@ -85,16 +85,24 @@ export function escapeTex(value: string, missing: Set<string>): string {
     .replace(/[\u0000-\u0008\u000e-\u001f\u007f-\u009f\u200b-\u200f\ufeff]/g, '')
     .replace(/\s*[\t\n\v\f\r]\s*/g, ' ')
   const chars = [...text]
+  let run = 0
   return chars
     .map((char, i) => {
-      // dos guiones seguidos se juntarían en una raya
-      if (char === '-' && chars[i + 1] === '-') return '-{}'
-      if (Object.hasOwn(ESCAPES, char)) return ESCAPES[char]
-      if (PLAIN.test(char)) return char
-      missing.add(char)
-      return ''
+      // sin espacios LaTeX no parte la línea: en las palabras larguísimas se le da dónde
+      run = char === ' ' ? 0 : run + 1
+      const cut = run > 30 && run % 15 === 1 ? '\\allowbreak{}' : ''
+      return cut + one(char, i)
     })
     .join('')
+
+  function one(char: string, i: number) {
+    // dos guiones seguidos se juntarían en una raya
+    if (char === '-' && chars[i + 1] === '-') return '-{}'
+    if (Object.hasOwn(ESCAPES, char)) return ESCAPES[char]
+    if (PLAIN.test(char)) return char
+    missing.add(char)
+    return ''
+  }
 }
 
 const escapeUrl = (url: string) =>
@@ -123,8 +131,10 @@ function body(project: Project, missing: Set<string>) {
         const date = r.date ? `\\hfill ${soft(e(r.date))}` : ''
         return `{${style}${e(r.text)}}${date}\\par`
       }
-      case 'labelled':
-        return `\\textbf{${e(r.label)}:} ${e(r.value)}\\par`
+      case 'labelled': {
+        const label = e(r.label)
+        return `${label ? `\\textbf{${label}:} ` : ''}${e(r.value)}\\par`
+      }
       case 'text': {
         let text = e(r.text)
         if (r.font === 'bold') text = `\\textbf{${text}}`
@@ -143,10 +153,12 @@ function body(project: Project, missing: Set<string>) {
       const align = centred ? '\\centering ' : ''
       lines.push(`\\cvtitle{${align}${color}}{${e(title)}}`)
     }
-    rows.forEach((r, i) => {
-      if (r.kind === 'bullet' && rows[i - 1]?.kind !== 'bullet') lines.push('\\begin{itemize}')
+    // una línea hecha solo de signos que no salen dejaría una viñeta vacía
+    const printed = rows.filter((r) => r.kind !== 'bullet' || e(r.text).trim())
+    printed.forEach((r, i) => {
+      if (r.kind === 'bullet' && printed[i - 1]?.kind !== 'bullet') lines.push('\\begin{itemize}')
       lines.push(row(r, sectionId === 'header'))
-      if (r.kind === 'bullet' && rows[i + 1]?.kind !== 'bullet') lines.push('\\end{itemize}')
+      if (r.kind === 'bullet' && printed[i + 1]?.kind !== 'bullet') lines.push('\\end{itemize}')
     })
     return lines.join('\n')
   }
@@ -203,7 +215,7 @@ export async function buildTex(project: Project, data: Project | null) {
     '\\setlength{\\parindent}{0pt}',
     '\\hyphenpenalty=10000 \\exhyphenpenalty=10000 \\emergencystretch=3em',
     '\\pagestyle{empty}',
-    '\\newcommand{\\cvtitle}[2]{\\par\\vspace{3mm}{#1\\large\\bfseries #2\\par\\vspace{-1mm}\\hrule}\\vspace{2mm}}',
+    '\\newcommand{\\cvtitle}[2]{\\par\\vspace{3mm}{#1\\large\\bfseries #2\\par\\nointerlineskip\\vspace{1mm}\\hrule}\\vspace{2mm}}',
     '\\begin{document}',
     ...(shown ? [picture(shown)] : []),
     // sin nada escrito, LaTeX no sacaría ninguna página
