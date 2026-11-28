@@ -172,11 +172,14 @@ export function movePhoto(project: Project, measure: Measure, to: PhotoPosition)
   const { photo } = project.layout
   if (JSON.stringify(photo.position) === JSON.stringify(position)) return project
   const { blocks } = materialize(project, measure)
-  return { ...project, layout: { blocks, photo: { ...photo, position } } }
+  return { ...project, layout: { ...project.layout, blocks, photo: { ...photo, position } } }
 }
 
 export function resetLayout(project: Project): Project {
   const { blocks, photo } = project.layout
   if (!blocks.length && !photo.position) return project
-  return { ...project, layout: { blocks: [], photo: { ...photo, position: null } } }
+  return {
+    ...project,
+    layout: { ...project.layout, blocks: [], photo: { ...photo, position: null } },
+  }
 }

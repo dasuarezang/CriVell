@@ -35,6 +35,10 @@ export function createProject(language: Project['cvLanguage'] = 'es'): Project {
     layout: {
       blocks: [],
       photo: { assetId: null, visible: false, position: null },
+      decor: [],
+      background: { kind: 'template', assetId: null },
+      extraPages: 0,
+      artStyle: 'notebook',
     },
     assets: {},
   }

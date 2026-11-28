@@ -96,7 +96,8 @@ function tidy(project: Project): Project {
           entries: section.entries.map((e) => ('logo' in e ? { ...e, logo: kept(e.logo) } : e)),
         } as typeof section),
   )
-  const { blocks, photo } = project.layout
+  const { blocks, photo, decor, background } = project.layout
+  const near = (v: number) => Math.min(400, Math.max(-400, v))
   const at = photo.position
   const lost =
     !!at && (at.page > 49 || Math.abs(at.x) > 400 || Math.abs(at.y) > 400 || at.width > 80)
@@ -109,6 +110,15 @@ function tidy(project: Project): Project {
       photo: kept(photo.assetId)
         ? { ...photo, position: lost ? null : at }
         : { assetId: null, visible: false, position: null },
+      decor: decor
+        .filter((d) => d.kind !== 'image' || kept(d.assetId) !== null)
+        .map((d) => ({ ...d, x: near(d.x), y: near(d.y) })),
+      background:
+        background.kind === 'image' && kept(background.assetId) === null
+          ? { kind: 'template', assetId: null }
+          : { ...background, assetId: kept(background.assetId) },
+      extraPages: project.layout.extraPages,
+      artStyle: project.layout.artStyle,
     },
   }
 }

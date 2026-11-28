@@ -33,14 +33,13 @@ const steps: Record<number, Migration> = {
   0: (d) => ({ ...d, assets: {} }),
   1: (d) => {
     const { nom, ...rest } = d
-    return { ...rest, header: { ...(rest.header as object), name: nom }, schemaVersion: 1 }
+    return { ...rest, header: { ...(rest.header as object), name: nom } }
   },
 }
 
 it('aplica las migraciones en orden', () => {
-  // la versión 1 es la actual del esquema, así que el ejemplo empieza en -1
-  const raw = { ...old(), schemaVersion: -1 }
-  const result = parseProject(raw, { [-1]: steps[0]!, 0: steps[1]! }, 1)
+  // la versión 2 es la actual del esquema
+  const result = parseProject(old(), steps, 2)
   expect(result.ok && result.project.header.name).toBe('Júlia')
 })
 

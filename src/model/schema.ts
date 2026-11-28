@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-export const CURRENT_VERSION = 1
+export const CURRENT_VERSION = 2
 export const COLUMNS = 12
 
 const text = z.string()
@@ -83,6 +83,66 @@ const block = z
   })
   .refine((b) => b.col + b.span <= COLUMNS)
 
+export const BACKGROUNDS = [
+  'template',
+  'plain',
+  'grid',
+  'lined',
+  'dots',
+  'kraft',
+  'aged',
+  'image',
+] as const
+export const ART_STYLES = ['notebook', 'typewriter', 'collage'] as const
+
+const color = z.string().regex(/^#[0-9a-fA-F]{6}$/)
+const number = z.number().finite()
+
+/** Lo común a las piezas sueltas: su centro, en milímetros, y el apartado al que van pegadas. */
+const piece = {
+  id,
+  page: z.number().int().min(0).max(50),
+  x: number,
+  y: number,
+  rotation: number,
+  anchor: z.strictObject({ block: id, dx: number, dy: number }).nullable(),
+}
+
+const decor = z.discriminatedUnion('kind', [
+  z.strictObject({
+    ...piece,
+    kind: z.literal('sticker'),
+    name: id,
+    width: number.positive().max(300),
+    color,
+    text: z.string().max(200),
+  }),
+  z.strictObject({
+    ...piece,
+    kind: z.literal('text'),
+    text: z.string().max(2000),
+    size: number.min(8).max(72),
+    color,
+    font: z.enum(['body', 'hand']),
+  }),
+  z.strictObject({
+    ...piece,
+    kind: z.literal('image'),
+    assetId: id,
+    width: number.positive().max(300),
+  }),
+  z.strictObject({
+    ...piece,
+    kind: z.literal('stroke'),
+    tool: z.enum(['pencil', 'pen', 'marker']),
+    color,
+    width: number.positive().max(20),
+    scale: number.positive().max(20),
+    // x, y, x, y… desde el centro
+    points: z.array(number).min(2).max(4000),
+  }),
+])
+
 export const projectSchema = z
   .strictObject({
     schemaVersion: z.literal(CURRENT_VERSION),
@@ -117,6 +177,12 @@ export const projectSchema = z
           })
           .nullable(),
       }),
+      // dibujos, pegatinas, textos e imágenes sueltos
+      decor: z.array(decor).max(500),
+      background: z.strictObject({ kind: z.enum(BACKGROUNDS), assetId: assetRef }),
+      // hojas añadidas a mano, además de las que pida el contenido
+      extraPages: z.number().int().min(0).max(10),
+      artStyle: z.enum(ART_STYLES),
     }),
     assets: z.record(id, z.strictObject({ mime: text, data: text })),
   })
@@ -138,7 +204,9 @@ export const projectSchema = z
     }
     if (!project.layout.blocks.every(exists)) issue('bloque sin contenido')
 
-    const used = [project.layout.photo.assetId]
+    if (!unique(project.layout.decor)) issue('piezas repetidas')
+    const used = [project.layout.photo.assetId, project.layout.background.assetId]
+    for (const d of project.layout.decor) if (d.kind === 'image') used.push(d.assetId)
     for (const s of project.sections)
       if (s.kind !== 'summary')
         for (const entry of s.entries) if ('logo' in entry) used.push(entry.logo)
@@ -150,3 +218,6 @@ export type Project = z.infer<typeof projectSchema>
 export type Section = Project['sections'][number]
 export type SectionKind = Section['kind']
 export type Block = Project['layout']['blocks'][number]
+export type Piece = Project['layout']['decor'][number]
+export type BackgroundKind = (typeof BACKGROUNDS)[number]
+export type ArtStyle = (typeof ART_STYLES)[number]

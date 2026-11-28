@@ -3,7 +3,19 @@ import { CURRENT_VERSION, projectSchema, type Project } from './schema'
 export type Migration = (data: Record<string, unknown>) => Record<string, unknown>
 
 // migrations[n] convierte la versión n en la n + 1
-const MIGRATIONS: Record<number, Migration> = {}
+const MIGRATIONS: Record<number, Migration> = {
+  // la 2 añade las piezas sueltas, el fondo, las hojas de más y el estilo de la hoja libre
+  1: (data) => ({
+    ...data,
+    layout: {
+      ...(data.layout as object),
+      decor: [],
+      background: { kind: 'template', assetId: null },
+      extraPages: 0,
+      artStyle: 'notebook',
+    },
+  }),
+}
 
 type Parsed = { ok: true; project: Project } | { ok: false; reason: 'invalid' | 'newer' }
 

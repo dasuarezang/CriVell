@@ -61,16 +61,30 @@ export function onlyVisible(project: Project): Project {
     return printed ? [kept] : [{ ...kept, title: '' }]
   })
   const visible = new Set(['header', ...sections.filter((s) => s.visible).map((s) => s.id)])
-  const { blocks, photo } = project.layout
+  const { blocks, photo, decor, background } = project.layout
   const asset = photo.visible && photo.assetId ? project.assets[photo.assetId] : undefined
+  // lo pegado a un apartado oculto se oculta con él
+  const pieces = decor.filter((d) => !d.anchor || visible.has(d.anchor.block.split(':')[0]!))
+  // solo las imágenes que se ven: la foto, las sueltas y el fondo
+  const used = [
+    asset ? photo.assetId : null,
+    background.assetId,
+    ...pieces.map((d) => (d.kind === 'image' ? d.assetId : null)),
+  ]
+  const assets = Object.fromEntries(
+    used.flatMap((id) => (id && project.assets[id] ? [[id, project.assets[id]]] : [])),
+  )
   return {
     ...project,
     sections,
     layout: {
       blocks: blocks.filter((b) => visible.has(b.sectionId)),
       photo: asset ? photo : { assetId: null, visible: false, position: null },
+      decor: pieces,
+      background,
+      extraPages: project.layout.extraPages,
+      artStyle: project.layout.artStyle,
     },
-    // solo la foto que se ve: los logotipos todavía no se pintan
-    assets: asset && photo.assetId ? { [photo.assetId]: asset } : {},
+    assets,
   }
 }

@@ -121,7 +121,11 @@ export function sampleCv(project: Project, lang: keyof typeof TEXTS): Project {
         ? { text: s('summary') }
         : { entries: entries[section.kind] ?? [] }),
     })) as Section[],
-    layout: { blocks: [], photo: { assetId: null, visible: false, position: null } },
+    layout: {
+      ...project.layout,
+      blocks: [],
+      photo: { assetId: null, visible: false, position: null },
+    },
     assets: {},
   }
 }
