@@ -1,6 +1,7 @@
 import { createProject } from '../../src/model/create'
 import { push, redo, startHistory, undo, type History } from '../../src/store/history'
-import { loadProject, type ProjectStorage } from '../../src/store/persistence'
+import { loadProject } from '../../src/store/persistence'
+import { memoryStorage } from './memoryStorage'
 
 const typed = (...steps: [number, string | null, number][]) =>
   steps.reduce<History<number>>((h, [v, key, at]) => push(h, v, key, at), startHistory(0))
@@ -37,54 +38,62 @@ it('no añade paso si nada cambia y recuerda como mucho 100', () => {
   expect(long.past[0]).toBe(50)
 })
 
-const memory = (value: unknown, fail: Partial<Record<'read' | 'backup', boolean>> = {}) => {
-  const backups: unknown[] = []
-  const writes: unknown[] = []
-  const storage: ProjectStorage = {
-    read: async () => {
-      if (fail.read) throw new Error('bloqueado')
-      return value
-    },
-    write: async (p) => void writes.push(p),
-    backup: async (raw) => {
-      if (fail.backup) throw new Error('lleno')
-      backups.push(raw)
-    },
+const blocked = (what: 'read' | 'backup', initial?: unknown) => {
+  const disk = memoryStorage(initial)
+  disk.storage[what] = async () => {
+    throw new Error(what)
   }
-  return { storage, backups, writes }
+  return disk.storage
 }
 
 it('sin nada guardado empieza un CV nuevo en el idioma pedido', async () => {
-  const result = await loadProject(memory(undefined).storage, 'ca')
-  expect(result).toMatchObject({ status: 'new', canSave: true })
+  const result = await loadProject(memoryStorage().storage, 'ca')
+  expect(result).toMatchObject({ status: 'new', canSave: true, revision: 0 })
   expect(result.project.cvLanguage).toBe('ca')
 })
 
 it('recupera lo guardado', async () => {
   const project = createProject('es')
-  const result = await loadProject(memory(project).storage, 'en')
-  expect(result).toEqual({ status: 'loaded', canSave: true, project })
+  const result = await loadProject(memoryStorage({ revision: 3, project }).storage, 'en')
+  expect(result).toEqual({ status: 'loaded', canSave: true, revision: 3, project })
 })
 
 it('guarda copia de lo que no puede leer antes de empezar de nuevo', async () => {
-  const { storage, backups, writes } = memory('basura')
+  const { storage, state } = memoryStorage('basura')
   expect(await loadProject(storage, 'es')).toMatchObject({ status: 'recovered', canSave: true })
-  expect(backups).toEqual(['basura'])
-  expect(writes).toEqual([])
+  expect(state.backups).toEqual(['basura'])
+  expect(state.writes).toBe(0)
+})
+
+it('un dato que no se conoce no se tira en silencio: copia y aviso', async () => {
+  const project = { ...createProject('es'), extra: 'importante' }
+  const { storage, state } = memoryStorage({ revision: 1, project })
+  expect(await loadProject(storage, 'es')).toMatchObject({ status: 'recovered' })
+  expect(state.backups).toEqual([project])
 })
 
 it('si no puede hacer la copia, no permite guardar encima', async () => {
-  const { storage } = memory('basura', { backup: true })
-  expect(await loadProject(storage, 'es')).toMatchObject({ status: 'recovered', canSave: false })
+  const result = await loadProject(blocked('backup', 'basura'), 'es')
+  expect(result).toMatchObject({ status: 'recovered', canSave: false })
 })
 
 it('no toca un CV de una versión más nueva', async () => {
-  const { storage, backups, writes } = memory({ schemaVersion: 99 })
+  const { storage, state } = memoryStorage({ schemaVersion: 99 })
   expect(await loadProject(storage, 'es')).toMatchObject({ status: 'newer', canSave: false })
-  expect([backups, writes]).toEqual([[], []])
+  expect([state.backups, state.writes]).toEqual([[], 0])
 })
 
 it('con el almacenamiento bloqueado la web sigue funcionando', async () => {
-  const { storage } = memory(undefined, { read: true })
-  expect(await loadProject(storage, 'es')).toMatchObject({ status: 'unavailable', canSave: false })
+  const result = await loadProject(blocked('read'), 'es')
+  expect(result).toMatchObject({ status: 'unavailable', canSave: false })
+})
+
+it('si leer no responde nunca, no se queda esperando', async () => {
+  vi.useFakeTimers()
+  const { storage } = memoryStorage()
+  storage.read = () => new Promise(() => {})
+  const result = loadProject(storage, 'es')
+  await vi.advanceTimersByTimeAsync(5000)
+  expect(await result).toMatchObject({ status: 'unavailable', canSave: false })
+  vi.useRealTimers()
 })

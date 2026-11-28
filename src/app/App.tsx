@@ -16,9 +16,11 @@ export function App({ store }: { store: ProjectStore }) {
   const shown = (id: string) => project.sections.some((s) => s.id === id && s.visible)
 
   const saveMessage = () => {
+    if (!ready) return 'loading'
     if (status === 'newer' || status === 'unavailable') return status
-    if (status === 'recovered') return canSave ? 'recovered' : 'locked'
-    return saveFailed ? 'unavailable' : 'ok'
+    if (status === 'recovered' && !canSave) return 'locked'
+    if (saveFailed) return 'failed'
+    return status === 'recovered' ? 'recovered' : 'ok'
   }
 
   return (
@@ -60,7 +62,7 @@ export function App({ store }: { store: ProjectStore }) {
           </fieldset>
 
           <p role="status" className="m-0 text-sm">
-            {ready && t(`save.${saveMessage()}`)}
+            {t(`save.${saveMessage()}`)}
           </p>
           <p className="m-0 text-sm">{t('home.status')}</p>
         </div>

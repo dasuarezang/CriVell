@@ -10,6 +10,8 @@ export const es = {
     sectionsLabel: 'Apartados',
   },
   save: {
+    loading: 'Abriendo tu CV…',
+    failed: 'No se ha podido guardar el último cambio. Lo seguimos intentando.',
     ok: 'Se guarda solo en este navegador.',
     unavailable: 'Este navegador no deja guardar. Si cierras la pestaña, se pierde.',
     recovered: 'No se ha podido abrir tu CV anterior. Queda una copia guardada.',

@@ -12,6 +12,8 @@ export const en: Dictionary = {
     sectionsLabel: 'Sections',
   },
   save: {
+    loading: 'Opening your CV…',
+    failed: 'The last change could not be saved. Still trying.',
     ok: 'Saved automatically in this browser.',
     unavailable: 'This browser does not allow saving. If you close the tab, it is lost.',
     recovered: 'Your previous CV could not be opened. A copy has been kept.',

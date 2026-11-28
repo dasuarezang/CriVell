@@ -12,6 +12,8 @@ export const ca: Dictionary = {
     sectionsLabel: 'Apartats',
   },
   save: {
+    loading: 'S’està obrint el teu CV…',
+    failed: 'No s’ha pogut desar l’últim canvi. Ho continuem provant.',
     ok: 'Es desa sol en aquest navegador.',
     unavailable: 'Aquest navegador no deixa desar. Si tanques la pestanya, es perd.',
     recovered: 'No s’ha pogut obrir el teu CV anterior. En queda una còpia desada.',

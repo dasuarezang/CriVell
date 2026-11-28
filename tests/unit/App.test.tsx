@@ -1,18 +1,17 @@
-import { act, render, screen, within } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { App } from '../../src/app/App'
 import { setLang } from '../../src/i18n'
 import { setHeaderName, setSectionVisible } from '../../src/model/operations'
-import type { ProjectStorage } from '../../src/store/persistence'
 import { createProjectStore } from '../../src/store/projectStore'
+import { memoryStorage } from './memoryStorage'
 
 beforeEach(() => setLang('es'))
 
-const storage = (read: () => Promise<unknown> = async () => undefined): ProjectStorage => ({
-  read,
-  write: async () => {},
-  backup: async () => {},
-})
+const storage = (read?: () => Promise<unknown>) => {
+  const { storage: base } = memoryStorage()
+  return read ? { ...base, read: async () => ({ value: await read(), revision: 0 }) } : base
+}
 
 async function renderLoaded(source = storage()) {
   const store = createProjectStore(source)
@@ -33,6 +32,7 @@ it('la cabecera es solo el nombre y el selector de idioma, sin lemas', async () 
 it('hasta que no carga no deja escribir', () => {
   render(<App store={createProjectStore(storage())} />)
   expect(nameField()).toBeDisabled()
+  expect(screen.getByRole('status')).toHaveTextContent('Abriendo tu CV')
   expect(screen.getByRole('checkbox', { name: 'Proyectos' })).toBeDisabled()
 })
 
@@ -91,6 +91,18 @@ it.each([
 ])('avisa del estado del guardado: %s', async (_name, read, message) => {
   await renderLoaded(storage(read))
   expect(screen.getByRole('status')).toHaveTextContent(message)
+})
+
+it('si un guardado falla lo dice sin dar la culpa al navegador', async () => {
+  const disk = memoryStorage()
+  await renderLoaded(disk.storage)
+  disk.state.failing = true
+  await userEvent.type(nameField(), 'a')
+  await waitFor(() =>
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'No se ha podido guardar el último cambio',
+    ),
+  )
 })
 
 it('cambiar de idioma traduce la portada', async () => {

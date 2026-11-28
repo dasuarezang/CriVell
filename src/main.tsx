@@ -18,6 +18,9 @@ void store.getState().load(i18n.language as Lang)
 
 const save = () => void store.getState().flush()
 window.addEventListener('pagehide', save)
+window.addEventListener('beforeunload', (event) => {
+  if (store.getState().unsaved()) event.preventDefault()
+})
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') save()
 })

@@ -120,3 +120,22 @@ test('lo escrito en una pestaña aparece en la otra', async ({ page, context }) 
   await page.getByRole('textbox').fill('Júlia Soler')
   await expect(other.getByRole('textbox')).toHaveValue('Júlia Soler')
 })
+
+test('dos pestañas editando a la vez conservan los dos cambios', async ({ page, context }) => {
+  await page.goto('/')
+  await expect(page.getByRole('textbox')).toBeEnabled()
+  const other = await context.newPage()
+  await other.goto('/')
+  await expect(other.getByRole('textbox')).toBeEnabled()
+  await Promise.all([
+    page.getByRole('textbox').fill('Anna'),
+    other.getByRole('checkbox', { name: 'Proyectos' }).uncheck(),
+  ])
+  for (const tab of [page, other]) {
+    await expect(tab.getByRole('textbox')).toHaveValue('Anna')
+    await expect(tab.getByRole('checkbox', { name: 'Proyectos' })).not.toBeChecked()
+  }
+  await page.reload()
+  await expect(page.getByRole('textbox')).toHaveValue('Anna')
+  await expect(page.getByRole('checkbox', { name: 'Proyectos' })).not.toBeChecked()
+})

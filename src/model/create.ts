@@ -33,7 +33,7 @@ export function createProject(language: Project['cvLanguage'] = 'es'): Project {
     sections: KINDS.map(emptySection),
     layout: {
       blocks: [],
-      photo: { assetId: null, visible: false, page: 0, x: 160, y: 15, width: 35, rotation: 0 },
+      photo: { assetId: null, visible: false, position: null },
     },
     assets: {},
   }

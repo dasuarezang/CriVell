@@ -65,6 +65,7 @@ it('el proyecto nuevo es válido y trae un apartado de cada tipo', () => {
     'languages',
   ])
   expect(p.layout.photo.visible).toBe(false)
+  expect(p.layout.photo.position).toBeNull()
   expect(p.layout.blocks).toEqual([])
 })
 
@@ -139,4 +140,12 @@ it.each([
 ])('mover de %i a %i no cambia nada', (from, to) => {
   const p = createProject('es')
   expect(moveSection(p, from, to)).toBe(p)
+})
+
+it('rechaza datos que no conoce en cualquier nivel', () => {
+  const p = createProject('es')
+  expect(projectSchema.safeParse({ ...p, extra: 1 }).success).toBe(false)
+  expect(projectSchema.safeParse({ ...p, header: { ...p.header, github: 'x' } }).success).toBe(
+    false,
+  )
 })

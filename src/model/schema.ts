@@ -11,29 +11,33 @@ const assetRef = id.nullable()
 const DATE = /^(\d{4}(-(0[1-9]|1[0-2]))?)?$/
 const date = z.string().regex(DATE)
 
-const period = z.object({
+const period = z.strictObject({
   start: date,
   end: z.union([date, z.literal('present')]),
   // sustituye a las fechas cuando no encajan en un rango ("veranos de 2023 a 2025")
   text,
 })
 
-const position = z.object({
+const position = z.strictObject({
   id,
   organization: text,
   logo: assetRef,
   location: text,
-  roles: z.array(z.object({ id, title: text, period, bullets: texts })),
-  quote: z.object({ text, author: text, role: text }).nullable(),
+  roles: z.array(z.strictObject({ id, title: text, period, bullets: texts })),
+  quote: z.strictObject({ text, author: text, role: text }).nullable(),
 })
 
 const base = { id, visible: z.boolean(), title: text }
 
 const listOf = <K extends string, S extends z.ZodRawShape>(kind: K, entry: S) =>
-  z.object({ ...base, kind: z.literal(kind), entries: z.array(z.object({ id, ...entry })) })
+  z.strictObject({
+    ...base,
+    kind: z.literal(kind),
+    entries: z.array(z.strictObject({ id, ...entry })),
+  })
 
 const section = z.discriminatedUnion('kind', [
-  z.object({ ...base, kind: z.literal('summary'), text }),
+  z.strictObject({ ...base, kind: z.literal('summary'), text }),
   listOf('experience', position.shape),
   listOf('volunteering', position.shape),
   listOf('education', {
@@ -54,7 +58,7 @@ const section = z.discriminatedUnion('kind', [
 ])
 
 const block = z
-  .object({
+  .strictObject({
     id,
     sectionId: id,
     entryId: id.nullable(),
@@ -66,7 +70,7 @@ const block = z
       .max(COLUMNS - 1),
     span: z.number().int().min(3).max(COLUMNS),
     y: z.number().min(0),
-    style: z.object({
+    style: z.strictObject({
       frame: z.boolean(),
       titleAlign: z.enum(['left', 'center']),
       accent: z
@@ -78,36 +82,41 @@ const block = z
   .refine((b) => b.col + b.span <= COLUMNS)
 
 export const projectSchema = z
-  .object({
+  .strictObject({
     schemaVersion: z.literal(CURRENT_VERSION),
     id,
     cvType: z.enum(['general', 'student', 'phd', 'industry', 'faculty']),
     pack: z.enum(['generic', 'telecom']),
     template: z.enum(['ats', 'modern', 'word', 'art']),
     cvLanguage: z.enum(['es', 'ca', 'en']),
-    header: z.object({
+    header: z.strictObject({
       name: text,
       headline: text,
       location: text,
       email: text,
       phone: text,
-      links: z.array(z.object({ id, label: text, url: text })),
+      links: z.array(z.strictObject({ id, label: text, url: text })),
     }),
     sections: z.array(section),
-    layout: z.object({
+    layout: z.strictObject({
       // vacío: vale la colocación de la plantilla
       blocks: z.array(block),
-      photo: z.object({
+      photo: z.strictObject({
         assetId: assetRef,
         visible: z.boolean(),
-        page: z.number().int().min(0),
-        x: z.number(),
-        y: z.number(),
-        width: z.number().positive(),
-        rotation: z.number(),
+        // vacío: donde la ponga la plantilla
+        position: z
+          .strictObject({
+            page: z.number().int().min(0),
+            x: z.number(),
+            y: z.number(),
+            width: z.number().positive(),
+            rotation: z.number(),
+          })
+          .nullable(),
       }),
     }),
-    assets: z.record(id, z.object({ mime: text, data: text })),
+    assets: z.record(id, z.strictObject({ mime: text, data: text })),
   })
   .superRefine((project, ctx) => {
     const issue = (message: string) => ctx.addIssue({ code: 'custom', message })
