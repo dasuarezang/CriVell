@@ -1,5 +1,5 @@
 import { createProject } from '../../src/model/create'
-import { setHeaderName, setSectionVisible } from '../../src/model/operations'
+import { setHeader, setSectionVisible } from '../../src/model/operations'
 import type { Project } from '../../src/model/schema'
 import type { ProjectStorage } from '../../src/store/persistence'
 import { createProjectStore, type Channel, type ProjectStore } from '../../src/store/projectStore'
@@ -8,7 +8,7 @@ import { memoryStorage } from './memoryStorage'
 beforeEach(() => vi.useFakeTimers())
 afterEach(() => vi.useRealTimers())
 
-const name = (value: string) => (p: Project) => setHeaderName(p, value)
+const name = (value: string) => (p: Project) => setHeader(p, { name: value })
 const hideProjects = (p: Project) => setSectionVisible(p, 'projects', false)
 const projectsShown = (p: Project) => p.sections.find((s) => s.id === 'projects')?.visible
 const settle = () => vi.advanceTimersByTimeAsync(0)
@@ -28,7 +28,7 @@ function wired() {
 }
 
 it('antes de cargar no acepta cambios ni escribe', async () => {
-  const project = setHeaderName(createProject('es'), 'Guardado')
+  const project = setHeader(createProject('es'), { name: 'Guardado' })
   const disk = memoryStorage({ revision: 1, project })
   const store = createProjectStore(disk.storage)
   type(store, 'Pisado')

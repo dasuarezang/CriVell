@@ -2,7 +2,7 @@ import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { App } from '../../src/app/App'
 import { setLang } from '../../src/i18n'
-import { setHeaderName, setSectionVisible } from '../../src/model/operations'
+import { setHeader, setSectionVisible } from '../../src/model/operations'
 import { createProjectStore } from '../../src/store/projectStore'
 import { memoryStorage } from './memoryStorage'
 
@@ -47,7 +47,9 @@ it('muestra lo que ya estaba guardado', async () => {
   const { store, unmount } = await renderLoaded()
   unmount()
   act(() => {
-    store.getState().update((p) => setSectionVisible(setHeaderName(p, 'Pau'), 'projects', false))
+    store
+      .getState()
+      .update((p) => setSectionVisible(setHeader(p, { name: 'Pau' }), 'projects', false))
   })
   render(<App store={store} />)
   expect(nameField()).toHaveValue('Pau')

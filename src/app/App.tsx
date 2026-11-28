@@ -6,7 +6,7 @@ import { Logo } from '../design/Logo'
 import { DownloadButton } from '../export/DownloadButton'
 import { exampleProject } from '../i18n/example'
 import { LanguageSwitcher } from '../i18n/LanguageSwitcher'
-import { setHeaderName, setSectionVisible } from '../model/operations'
+import { setHeader, setSectionVisible } from '../model/operations'
 import { SheetView } from '../render/SheetView'
 import type { ProjectStore } from '../store/projectStore'
 
@@ -61,7 +61,7 @@ export function App({ store }: { store: ProjectStore }) {
             <TextField
               label={t('home.nameLabel')}
               value={name}
-              onChange={(value) => update((p) => setHeaderName(p, value), 'header.name')}
+              onChange={(value) => update((p) => setHeader(p, { name: value }), 'header.name')}
             />
 
             <fieldset className="m-0 border-0 p-0">

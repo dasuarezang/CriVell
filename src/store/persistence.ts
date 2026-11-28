@@ -1,4 +1,4 @@
-import { get, set, update } from 'idb-keyval'
+import { createStore, get, set, update } from 'idb-keyval'
 import { createProject } from '../model/create'
 import { parseProject } from '../model/migrate'
 import { CURRENT_VERSION, type Project } from '../model/schema'
@@ -43,20 +43,27 @@ export function compareAndSet(
 }
 
 // IndexedDB y no localStorage: las fotos no caben en 5 MB
-export const indexedDbStorage = (): ProjectStorage => ({
-  read: async () => open(await get(KEY)),
-  write: async (project, expected) => {
-    let result: WriteResult = { kind: 'conflict' }
-    // `update` lee y escribe en la misma transacción: nadie se cuela en medio
-    await update(KEY, (record: unknown) => {
-      const outcome = compareAndSet(record, project, expected)
-      result = outcome.result
-      return outcome.record
-    })
-    return result
-  },
-  backup: async (raw) => set(`crivell.backup.${new Date().toISOString()}`, raw),
-})
+export function indexedDbStorage(): ProjectStorage {
+  const db = createStore('crivell', 'project')
+  return {
+    read: async () => open(await get(KEY, db)),
+    write: async (project, expected) => {
+      let result: WriteResult = { kind: 'conflict' }
+      // `update` lee y escribe en la misma transacción: nadie se cuela en medio
+      await update(
+        KEY,
+        (record: unknown) => {
+          const outcome = compareAndSet(record, project, expected)
+          result = outcome.result
+          return outcome.record
+        },
+        db,
+      )
+      return result
+    },
+    backup: async (raw) => set(`crivell.backup.${new Date().toISOString()}`, raw, db),
+  }
+}
 
 export type Loaded = {
   status: 'new' | 'loaded' | 'recovered' | 'newer' | 'unavailable'

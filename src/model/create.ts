@@ -1,3 +1,4 @@
+import { newId } from './ids'
 import { CURRENT_VERSION, type Project, type Section } from './schema'
 
 const KINDS = [
@@ -24,7 +25,7 @@ function emptySection(kind: (typeof KINDS)[number]): Section {
 export function createProject(language: Project['cvLanguage'] = 'es'): Project {
   return {
     schemaVersion: CURRENT_VERSION,
-    id: crypto.randomUUID(),
+    id: newId(),
     cvType: 'general',
     pack: 'generic',
     template: 'ats',

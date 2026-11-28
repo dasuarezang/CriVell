@@ -124,11 +124,24 @@ export const projectSchema = z
     const ids = project.sections.map((s) => s.id)
     if (new Set(ids).size !== ids.length) issue('apartados repetidos')
 
+    const unique = (list: { id: string }[]) => new Set(list.map((x) => x.id)).size === list.length
+    if (!project.sections.every((s) => s.kind === 'summary' || unique(s.entries)))
+      issue('entradas repetidas')
+    if (!unique(project.layout.blocks)) issue('bloques repetidos')
+    const exists = (block: { sectionId: string; entryId: string | null }) => {
+      if (block.sectionId === 'header') return block.entryId === null
+      const found = project.sections.find((s) => s.id === block.sectionId)
+      if (!found || block.entryId === null) return !!found
+      return found.kind !== 'summary' && found.entries.some((e) => e.id === block.entryId)
+    }
+    if (!project.layout.blocks.every(exists)) issue('bloque sin contenido')
+
     const used = [project.layout.photo.assetId]
     for (const s of project.sections)
       if (s.kind !== 'summary')
         for (const entry of s.entries) if ('logo' in entry) used.push(entry.logo)
-    if (used.some((ref) => ref !== null && !(ref in project.assets))) issue('imagen perdida')
+    if (used.some((ref) => ref !== null && !Object.hasOwn(project.assets, ref)))
+      issue('imagen perdida')
   })
 
 export type Project = z.infer<typeof projectSchema>

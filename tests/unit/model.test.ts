@@ -1,10 +1,5 @@
 import { createProject } from '../../src/model/create'
-import {
-  moveSection,
-  removeEntry,
-  setHeaderName,
-  setSectionVisible,
-} from '../../src/model/operations'
+import { moveSection, removeEntry, setHeader, setSectionVisible } from '../../src/model/operations'
 import { projectSchema, type Project, type SectionKind } from '../../src/model/schema'
 
 const valid = (p: unknown) => projectSchema.safeParse(p).success
@@ -118,7 +113,7 @@ it('rechaza un logo o una foto que no estén guardados', () => {
 it('las operaciones no tocan el original', () => {
   const p = withProject()
   const copy = structuredClone(p)
-  expect(setHeaderName(p, 'Júlia').header.name).toBe('Júlia')
+  expect(setHeader(p, { name: 'Júlia' }).header.name).toBe('Júlia')
   const id = section(p, 'projects').id
   expect(section(setSectionVisible(p, id, false), 'projects').visible).toBe(false)
   expect(moveSection(p, 0, 2).sections[2]!.id).toBe(p.sections[0]!.id)

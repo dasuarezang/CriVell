@@ -24,6 +24,12 @@ it('teclear seguido en el mismo sitio cuenta como un paso', () => {
   expect(typed([1, 'name', 0], [2, 'city', 10]).past).toEqual([0, 1])
 })
 
+it('teclear mucho rato seguido se parte en varios pasos', () => {
+  let h = startHistory(0)
+  for (let i = 1; i <= 20; i += 1) h = push(h, i, 'name', i * 500)
+  expect(h.past.length).toBeGreaterThan(1)
+})
+
 it('tras deshacer, teclear en el mismo sitio es un paso nuevo', () => {
   const h = undo(typed([1, 'name', 0]))
   expect(push(h, 7, 'name', 10).past).toEqual([0])
