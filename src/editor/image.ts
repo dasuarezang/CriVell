@@ -11,12 +11,12 @@ export type Prepared =
  * Deja la imagen lista para guardarla: derecha, pequeña y sin datos añadidos (al redibujarla se
  * pierden la ubicación, la cámara y la fecha). No sale del navegador.
  */
-export async function prepareImage(file: File): Promise<Prepared> {
+export async function prepareImage(file: File, longSide = LONG_SIDE): Promise<Prepared> {
   if (!file.type.startsWith('image/')) return { ok: false, reason: 'type' }
   if (file.size > MAX_BYTES) return { ok: false, reason: 'size' }
   try {
     const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' })
-    const scale = Math.min(1, LONG_SIDE / Math.max(bitmap.width, bitmap.height))
+    const scale = Math.min(1, longSide / Math.max(bitmap.width, bitmap.height))
     const canvas = document.createElement('canvas')
     canvas.width = Math.max(1, Math.round(bitmap.width * scale))
     canvas.height = Math.max(1, Math.round(bitmap.height * scale))

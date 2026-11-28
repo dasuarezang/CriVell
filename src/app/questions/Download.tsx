@@ -20,6 +20,7 @@ export function Download({ project }: QuestionProps) {
   const [include, setInclude] = useState(true)
   const pages = layoutSheet(project, measure).pages.length
   const missing = missingChars(project)
+  const decorated = project.layout.decor.length > 0 || project.layout.background.kind !== 'template'
   const lost = project.template === 'ats' ? texMissing(project) : []
   const mine = purpose === 'mine'
   const data = !include ? null : mine ? project : onlyVisible(project)
@@ -84,6 +85,10 @@ export function Download({ project }: QuestionProps) {
         failure={t('download.failed')}
         run={() => downloadPdf(project, options)}
       />
+
+      {decorated && (project.template === 'word' || project.template === 'ats') && (
+        <p className="m-0 text-sm">{t('download.plainFormats')}</p>
+      )}
 
       {project.template === 'word' && (
         <div className="flex flex-col items-start gap-2">

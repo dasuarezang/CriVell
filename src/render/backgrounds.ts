@@ -69,11 +69,14 @@ export function backgroundItems(project: Project): Item[] {
       return [
         full('#f1e2bd'),
         ...[
-          [24, 262, 13],
-          [188, 34, 9],
-          [196, 281, 22],
-          [12, 22, 17],
-        ].map(([x, y, r]): Item => ({ kind: 'circle', x: x!, y: y!, r: r!, color: '#ead7a8' })),
+          [188, 286, 5],
+          [196, 281, 2],
+          [182, 290, 1.4],
+          [12, 22, 2.5],
+          [17, 17, 1.2],
+          [201, 96, 1.6],
+          [9, 203, 1],
+        ].map(([x, y, r]): Item => ({ kind: 'circle', x: x!, y: y!, r: r!, color: '#e6d2a0' })),
       ]
     case 'image': {
       const asset = assetId ? project.assets[assetId] : undefined
