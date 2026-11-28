@@ -3,7 +3,7 @@ import { keepInside, photoRatio, type PhotoPosition } from '../render/photo'
 import { MIN_MARGIN, PAGE, spanWidth } from '../render/grid'
 import { effectiveBlocks, layoutSheet, withNamePlaceholder } from '../render/layout'
 import type { Measure } from '../render/measure'
-import { blockLines } from '../render/ats'
+import { blockLines } from '../render/content'
 
 // Todas devuelven el mismo objeto cuando no cambian nada, como las del cuestionario.
 

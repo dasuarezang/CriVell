@@ -1,6 +1,6 @@
 import { createProject } from '../../src/model/create'
 import type { Block, Project } from '../../src/model/schema'
-import { blockLines } from '../../src/render/ats'
+import { blockLines } from '../../src/render/content'
 import { columnX, MIN_MARGIN, PAGE, spanWidth } from '../../src/render/grid'
 import { effectiveBlocks, layoutSheet, resolve } from '../../src/render/layout'
 import { measure } from '../../src/render/measure'

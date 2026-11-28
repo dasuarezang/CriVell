@@ -1,5 +1,5 @@
 import { createProject } from '../../src/model/create'
-import { blockLines, formatPeriod } from '../../src/render/ats'
+import { blockLines, formatPeriod } from '../../src/render/content'
 import { measure } from '../../src/render/measure'
 import type { Item, Line } from '../../src/render/types'
 import { sampleProject } from './sample'

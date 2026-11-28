@@ -1,5 +1,6 @@
 import type { Project } from '../model/schema'
-import { PAGE } from './grid'
+import { PAGE, spanWidth } from './grid'
+import type { Theme } from './themes'
 
 export type PhotoPosition = NonNullable<Project['layout']['photo']['position']>
 
@@ -38,16 +39,14 @@ export function photoRatio(project: Project): number | null {
 /** Alto máximo en su sitio de plantilla: una imagen alargada se estrecha. */
 const HOME_HEIGHT = 60
 
-/** Donde la pone la plantilla: arriba a la derecha. */
-export const homePosition = (ratio: number): PhotoPosition => {
-  const width = Math.min(PHOTO_WIDTH.start, HOME_HEIGHT / ratio)
-  return {
-    page: 0,
-    x: PAGE.width - PAGE.margin - width,
-    y: PAGE.margin,
-    width,
-    rotation: 0,
-  }
+/** Donde la pone la plantilla: arriba a la derecha, o encima de la barra lateral. */
+export function homePosition(ratio: number, home: Theme['photo']): PhotoPosition {
+  const width = Math.min(home.width, HOME_HEIGHT / ratio)
+  const x =
+    home.place === 'right'
+      ? PAGE.width - PAGE.margin - width
+      : PAGE.margin + (spanWidth(4) - width) / 2
+  return { page: 0, x, y: PAGE.margin, width, rotation: home.rotation }
 }
 
 /** Lo que ocupa, ya girada. */
@@ -78,3 +77,12 @@ export function keepInside(position: PhotoPosition, ratio: number): PhotoPositio
     rotation,
   }
 }
+
+/** Marco blanco y cinta de la foto del cuaderno, en milímetros desde el centro de la foto. */
+export const photoFrame = (w: number, h: number) => ({
+  behind: [
+    { x: -w / 2 - 2.3, y: -h / 2 - 2.3, w: w + 4.6, h: h + 9.6, color: '#e3dccd' },
+    { x: -w / 2 - 2, y: -h / 2 - 2, w: w + 4, h: h + 9, color: '#ffffff' },
+  ],
+  above: [{ x: -9, y: -h / 2 - 4.5, w: 18, h: 6, color: '#f4a6b8' }],
+})

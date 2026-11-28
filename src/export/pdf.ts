@@ -1,6 +1,8 @@
 import fontkit from '@pdf-lib/fontkit'
 import { degrees, PDFDocument, PDFString, rgb, type PDFFont, type PDFPage } from 'pdf-lib'
 import type { Project } from '../model/schema'
+import { photoFrame } from '../render/photo'
+import type { Item } from '../render/types'
 import { PAGE } from '../render/grid'
 import { layoutSheet, type PlacedPhoto } from '../render/layout'
 import { pdfOptions } from '../render/fonts'
@@ -39,20 +41,74 @@ function addLink(page: PDFPage, rect: number[], url: string) {
   )
 }
 
-/** pdf-lib gira desde la esquina de abajo y al revés que la pantalla, que gira desde el centro. */
+type Box = { x: number; y: number; w: number; h: number }
+
+/**
+ * pdf-lib gira desde la esquina de abajo y al revés que la pantalla, que gira desde el centro de la
+ * foto: aquí se calcula dónde queda esa esquina. `box` va desde ese centro.
+ */
+function turned(photo: PlacedPhoto, box: Box) {
+  const angle = (photo.rotation * Math.PI) / 180
+  const [cos, sin] = [Math.cos(angle), Math.sin(angle)]
+  const [x, y] = [box.x, box.y + box.h]
+  return {
+    x: pt(photo.x + photo.w / 2 + x * cos - y * sin),
+    y: flip(photo.y + photo.h / 2 + x * sin + y * cos),
+    width: pt(box.w),
+    height: pt(box.h),
+    rotate: degrees(-photo.rotation),
+  }
+}
+
 async function drawPhoto(page: PDFPage, data: string, photo: PlacedPhoto) {
   const image = await page.doc.embedJpg(data)
-  const width = pt(photo.w)
-  const height = pt(photo.h)
-  const angle = (-photo.rotation * Math.PI) / 180
-  const [cos, sin] = [Math.cos(angle), Math.sin(angle)]
-  page.drawImage(image, {
-    x: pt(photo.x + photo.w / 2) - (width / 2) * cos + (height / 2) * sin,
-    y: flip(photo.y + photo.h / 2) - (width / 2) * sin - (height / 2) * cos,
-    width,
-    height,
-    rotate: degrees(-photo.rotation),
-  })
+  const frame = photo.frame ? photoFrame(photo.w, photo.h) : null
+  for (const r of frame?.behind ?? [])
+    page.drawRectangle({ ...turned(photo, r), color: color(r.color) })
+  page.drawImage(image, turned(photo, { x: -photo.w / 2, y: -photo.h / 2, w: photo.w, h: photo.h }))
+  for (const r of frame?.above ?? [])
+    page.drawRectangle({ ...turned(photo, r), color: color(r.color) })
+}
+
+function draw(page: PDFPage, item: Item, faces: Map<FontName, PDFFont>) {
+  switch (item.kind) {
+    case 'text':
+      return page.drawText(item.text, {
+        x: pt(item.x),
+        y: flip(item.y),
+        size: item.size,
+        font: faces.get(item.font),
+        color: color(item.color),
+      })
+    case 'line':
+      return page.drawLine({
+        start: { x: pt(item.x1), y: flip(item.y1) },
+        end: { x: pt(item.x2), y: flip(item.y2) },
+        thickness: pt(0.2),
+        color: color(item.color),
+      })
+    case 'rect':
+      return page.drawRectangle({
+        x: pt(item.x),
+        y: flip(item.y + item.h),
+        width: pt(item.w),
+        height: pt(item.h),
+        color: color(item.color),
+      })
+    case 'circle':
+      return page.drawCircle({
+        x: pt(item.x),
+        y: flip(item.y),
+        size: pt(item.r),
+        color: color(item.color),
+      })
+    case 'link':
+      return addLink(
+        page,
+        [pt(item.x), flip(item.y + item.h), pt(item.x + item.w), flip(item.y)],
+        item.url,
+      )
+  }
 }
 
 export async function buildPdf(
@@ -87,30 +143,9 @@ export async function buildPdf(
   }
   for (const [number, blocks] of layout.pages.entries()) {
     const page = doc.addPage([pt(PAGE.width), pt(PAGE.height)])
+    for (const item of layout.backgrounds[number]!) draw(page, item, faces)
     // se escribe en orden de lectura: es el orden en que se copia y se lee en voz alta
-    for (const item of blocks.flatMap((b) => b.items)) {
-      if (item.kind === 'text')
-        page.drawText(item.text, {
-          x: pt(item.x),
-          y: flip(item.y),
-          size: item.size,
-          font: faces.get(item.font),
-          color: color(item.color),
-        })
-      else if (item.kind === 'line')
-        page.drawLine({
-          start: { x: pt(item.x1), y: flip(item.y1) },
-          end: { x: pt(item.x2), y: flip(item.y2) },
-          thickness: pt(0.2),
-          color: color(item.color),
-        })
-      else
-        addLink(
-          page,
-          [pt(item.x), flip(item.y + item.h), pt(item.x + item.w), flip(item.y)],
-          item.url,
-        )
-    }
+    for (const item of blocks.flatMap((b) => b.items)) draw(page, item, faces)
     if (asset && layout.photo?.page === number) await drawPhoto(page, asset.data, layout.photo)
   }
 

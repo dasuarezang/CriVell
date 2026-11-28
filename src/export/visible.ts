@@ -1,5 +1,5 @@
 import type { Project, Section } from '../model/schema'
-import { blockLines } from '../render/ats'
+import { blockLines } from '../render/content'
 import { MIN_MARGIN, PAGE } from '../render/grid'
 import { measure } from '../render/measure'
 

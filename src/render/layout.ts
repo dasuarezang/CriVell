@@ -1,9 +1,10 @@
 import type { Block, Project } from '../model/schema'
-import { blockLines } from './ats'
+import { blockLines } from './content'
 import { BLOCK_GAP, columnX, MIN_MARGIN, PAGE, spanWidth } from './grid'
 import { PT_TO_MM, type Measure } from './measure'
 import { homePosition, photoRatio, turnedSize } from './photo'
-import type { Item, Line } from './types'
+import { themeOf } from './themes'
+import { outline, type Item, type Line } from './types'
 
 const BOTTOM = PAGE.height - PAGE.margin
 const ROOM = BOTTOM - PAGE.margin
@@ -78,26 +79,10 @@ export function resolve(boxes: Box[]): Spot[] {
 /** Aire entre el recuadro y el texto. */
 const PAD = 2
 
-function frame(x: number, y: number, w: number, h: number, color: string): Item[] {
-  const side = (x1: number, y1: number, x2: number, y2: number): Item => ({
-    kind: 'line',
-    x1,
-    y1,
-    x2,
-    y2,
-    color,
-  })
-  return [
-    side(x, y, x + w, y),
-    side(x + w, y, x + w, y + h),
-    side(x + w, y + h, x, y + h),
-    side(x, y + h, x, y),
-  ]
-}
-
 /** Los bloques de la persona más los que aún no ha tocado. */
 export function effectiveBlocks(project: Project): Block[] {
   const own = project.layout.blocks
+  const theme = themeOf(project.template)
   const have = new Set(own.map((b) => b.id))
   const page = Math.max(0, ...own.map((b) => b.page))
   const y = Math.max(PAGE.margin, ...own.filter((b) => b.page === page).map((b) => b.y + 1))
@@ -108,8 +93,7 @@ export function effectiveBlocks(project: Project): Block[] {
       sectionId: id,
       entryId: null,
       page,
-      col: 0,
-      span: 12,
+      ...theme.column(id),
       y,
       style: { frame: false, titleAlign: 'left', accent: null },
     }))
@@ -153,6 +137,8 @@ export function withNamePlaceholder(project: Project, name: string): Project {
 }
 
 export type PlacedPhoto = {
+  /** Con marco blanco y cinta, como pegada en el cuaderno. */
+  frame?: true
   page: number
   x: number
   y: number
@@ -180,43 +166,63 @@ function covers(photo: PlacedPhoto, blocks: Placed[], measure: Measure) {
     )
 }
 
+/** Lo que la franja sobresale por debajo de los datos cuando va de lado a lado. */
+const BAND_FOOT = 5
+const BAND_PAD = 3
+
+/** La franja llega a los bordes de la hoja si el nombre sigue arriba del todo y a lo ancho. */
+const spans = (block: Block) =>
+  block.col === 0 && block.span === 12 && block.page === 0 && block.y <= PAGE.margin + 1
+
 export function layoutSheet(
   project: Project,
   measure: Measure,
-): { pages: Placed[][]; photo: PlacedPhoto | null; warnings: Warning[] } {
+): {
+  pages: Placed[][]
+  /** Lo que va debajo de cada hoja: fondo de la plantilla y franjas. */
+  backgrounds: Item[][]
+  photo: PlacedPhoto | null
+  warnings: Warning[]
+} {
+  const theme = themeOf(project.template)
   const ratio = photoRatio(project)
   const stored = project.layout.photo.position
-  const at = stored ?? homePosition(ratio ?? 1)
-  // en su sitio de plantilla, la cabecera le deja hueco
-  const beside = ratio && !stored ? { width: at.width + BLOCK_GAP, height: at.width * ratio } : null
+  const at = stored ?? homePosition(ratio ?? 1, theme.photo)
+  // en su sitio de plantilla, los datos le dejan hueco: al lado o debajo
+  const room = ratio && !stored ? { width: at.width, height: at.width * ratio } : null
   const hidden = new Set(project.sections.filter((s) => !s.visible).map((s) => s.id))
   const contents = effectiveBlocks(project)
     .filter((block) => !hidden.has(block.sectionId))
     .map((block) => {
-      const pad = block.style.frame ? PAD : 0
-      const shares =
-        beside &&
-        block.id === 'header' &&
-        block.page === 0 &&
-        block.y <= PAGE.margin &&
-        block.col + block.span === 12 &&
-        block.span >= 8
-      const width = spanWidth(block.span) - 2 * pad - (shares ? beside.width : 0)
+      const header = block.id === 'header'
+      const banded = header && !!theme.header.band
+      const framed = block.style.frame ? PAD : 0
+      const inset = banded && !spans(block) ? BAND_PAD : 0
+      const padX = Math.max(framed, inset)
+      const padY = Math.max(framed, inset)
+      const top = header && room && block.page === 0 && block.y <= PAGE.margin
+      const beside =
+        top && theme.photo.place === 'right' && block.col + block.span === 12 && block.span >= 8
+      const below = top && theme.photo.place === 'sidebar' && block.col === 0
+      const width = spanWidth(block.span) - 2 * padX - (beside ? room.width + BLOCK_GAP : 0)
       const { sectionId, entryId, style } = block
       const written = blockLines(project, sectionId, entryId, width, measure, style)
-      const air = { height: pad, items: [] }
-      const lines = pad && written.length ? [air, ...written, air] : written
-      const spare = shares && lines.length ? beside.height - total(lines) : 0
-      return { block, pad, lines: spare > 0 ? [...lines, { height: spare, items: [] }] : lines }
+      const air = { height: padY, items: [] }
+      let lines = padY && written.length ? [air, ...written, air] : written
+      if (below && lines.length) lines = [{ height: room.height + BLOCK_GAP, items: [] }, ...lines]
+      const spare = beside && lines.length ? room.height - total(lines) : 0
+      if (spare > 0) lines = [...lines, { height: spare, items: [] }]
+      const foot = banded && spans(block) ? BAND_FOOT + 1 : 0
+      return { block, pad: padX, lines, gap: BLOCK_GAP + foot }
     })
     .filter(({ lines }) => lines.length > 0)
 
   const spots = resolve(
-    contents.map(({ block, lines }) => ({
+    contents.map(({ block, lines, gap }) => ({
       ...block,
       height: total(lines),
       rows: lines.map((line) => line.height),
-      gap: BLOCK_GAP,
+      gap,
     })),
   )
 
@@ -224,6 +230,7 @@ export function layoutSheet(
   // sin páginas en blanco entre medias
   const used = [...new Set(spots.map((s) => s.page))].sort((a, b) => a - b)
   const pages: Placed[][] = used.map(() => [])
+  const bands: Item[][] = used.map(() => [])
 
   for (const spot of spots) {
     const { block, lines, pad } = byId.get(spot.id)!
@@ -238,7 +245,15 @@ export function layoutSheet(
     })
     const w = spanWidth(block.span)
     const h = total(own)
-    if (block.style.frame) items.push(...frame(x, spot.y, w, h, block.style.accent ?? '#1a1a1a'))
+    if (block.id === 'header' && theme.header.band) {
+      const color = block.style.accent ?? theme.header.band
+      bands[page]!.push(
+        spans(block)
+          ? { kind: 'rect', x: 0, y: 0, w: PAGE.width, h: spot.y + h + BAND_FOOT, color }
+          : { kind: 'rect', x, y: spot.y, w, h, color },
+      )
+    }
+    if (block.style.frame) items.push(...outline(x, spot.y, w, h, block.style.accent ?? theme.ink))
     pages[page]!.push({
       id: block.id,
       sectionId: block.sectionId,
@@ -258,11 +273,20 @@ export function layoutSheet(
 
   const all = pages.length ? pages : [[]]
   const page = Math.min(at.page, all.length - 1)
-  const photo = ratio
-    ? { page, x: at.x, y: at.y, w: at.width, h: at.width * ratio, rotation: at.rotation }
+  const photo: PlacedPhoto | null = ratio
+    ? {
+        page,
+        x: at.x,
+        y: at.y,
+        w: at.width,
+        h: at.width * ratio,
+        rotation: at.rotation,
+        ...(theme.photo.frame ? { frame: true as const } : {}),
+      }
     : null
   return {
     pages: all,
+    backgrounds: all.map((_, i) => [...theme.page(), ...(bands[i] ?? [])]),
     photo,
     warnings: photo && covers(photo, all[page]!, measure) ? ['photo-covers-text'] : [],
   }

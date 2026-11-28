@@ -4,8 +4,9 @@ import { cvText } from '../i18n/cv'
 import type { Project } from '../model/schema'
 import { FACES } from './fonts'
 import { PAGE } from './grid'
-import { layoutSheet, withNamePlaceholder, type Placed } from './layout'
+import { layoutSheet, withNamePlaceholder, type Placed, type PlacedPhoto } from './layout'
 import { measure, PT_TO_MM } from './measure'
+import { photoFrame } from './photo'
 import type { Item } from './types'
 
 function Drawing({ item }: { item: Item }) {
@@ -20,6 +21,9 @@ function Drawing({ item }: { item: Item }) {
         strokeWidth={0.2}
       />
     )
+  if (item.kind === 'rect')
+    return <rect x={item.x} y={item.y} width={item.w} height={item.h} fill={item.color} />
+  if (item.kind === 'circle') return <circle cx={item.x} cy={item.y} r={item.r} fill={item.color} />
   // los enlaces solo se activan en el PDF
   if (item.kind === 'link') return null
   const face = FACES[item.font]
@@ -41,6 +45,33 @@ function Drawing({ item }: { item: Item }) {
   )
 }
 
+function Photo({ photo, href }: { photo: PlacedPhoto; href: string }) {
+  const { t } = useTranslation()
+  const [cx, cy] = [photo.x + photo.w / 2, photo.y + photo.h / 2]
+  const frame = photo.frame ? photoFrame(photo.w, photo.h) : null
+  const rects = (list: ReturnType<typeof photoFrame>['behind']) =>
+    list.map((r, i) => (
+      <rect key={i} x={cx + r.x} y={cy + r.y} width={r.w} height={r.h} fill={r.color} />
+    ))
+
+  return (
+    <g transform={`rotate(${photo.rotation} ${cx} ${cy})`}>
+      {frame && rects(frame.behind)}
+      <image
+        role="img"
+        aria-label={t('photo.alt')}
+        href={href}
+        x={photo.x}
+        y={photo.y}
+        width={photo.w}
+        height={photo.h}
+        preserveAspectRatio="none"
+      />
+      {frame && rects(frame.above)}
+    </g>
+  )
+}
+
 type Props = {
   project: Project
   label: string
@@ -53,7 +84,7 @@ export function SheetView({ project, label, overlay }: Props) {
   // el hueco del nombre solo existe en pantalla, nunca en el PDF
   const shown = withNamePlaceholder(project, t('sheet.emptyName'))
   const empty = shown !== project
-  const { pages, photo } = layoutSheet(shown, measure)
+  const { pages, backgrounds, photo } = layoutSheet(shown, measure)
   const asset = project.assets[project.layout.photo.assetId ?? '']
 
   const blockName = ({ sectionId }: Placed) => {
@@ -71,6 +102,11 @@ export function SheetView({ project, label, overlay }: Props) {
             viewBox={`0 0 ${PAGE.width} ${PAGE.height}`}
             className="paper block h-auto w-full shadow-sheet"
           >
+            <g aria-hidden="true">
+              {backgrounds[page]!.map((item, i) => (
+                <Drawing key={i} item={item} />
+              ))}
+            </g>
             {blocks.map((block) => (
               <g
                 key={block.id}
@@ -84,17 +120,7 @@ export function SheetView({ project, label, overlay }: Props) {
               </g>
             ))}
             {asset && photo?.page === page && (
-              <image
-                role="img"
-                aria-label={t('photo.alt')}
-                href={`data:${asset.mime};base64,${asset.data}`}
-                x={photo.x}
-                y={photo.y}
-                width={photo.w}
-                height={photo.h}
-                preserveAspectRatio="none"
-                transform={`rotate(${photo.rotation} ${photo.x + photo.w / 2} ${photo.y + photo.h / 2})`}
-              />
+              <Photo photo={photo} href={`data:${asset.mime};base64,${asset.data}`} />
             )}
           </svg>
           {overlay?.(blocks, page)}
