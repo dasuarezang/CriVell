@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'fase-*']
   pull_request:
 
 permissions:
@@ -24,3 +24,31 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm run e2e
+
+  latex:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: sudo apt-get update
+      - run: sudo apt-get install -y --no-install-recommends texlive-latex-base texlive-latex-recommended texlive-latex-extra texlive-fonts-recommended lmodern
+      - run: npx vitest run tests/unit/texSamples.test.ts
+        env:
+          TEX_OUT: tex-out
+      - name: Compilar los .tex
+        run: |
+          for dir in tex-out/*/; do
+            (cd "$dir" && pdflatex -interaction=nonstopmode -halt-on-error cv.tex > salida.txt) || { cat "$dir/salida.txt"; exit 1; }
+            if grep -E "Missing character|File .foto.jpg. not found" "$dir/cv.log"; then exit 1; fi
+          done
+      - run: npx vitest run tests/unit/texSamples.test.ts
+        env:
+          TEX_PDF: tex-out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tex-compilado
+          path: tex-out/*/cv.pdf
