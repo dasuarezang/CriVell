@@ -4,7 +4,8 @@ import { Button } from '../design'
 import { downloadBackup } from '../export/download'
 import type { Project } from '../model/schema'
 import type { ProjectStore } from '../store/projectStore'
-import { MAX_FILE, readCv, type Reason } from './read'
+import { MAX_FILE, type Read, type Reason } from './read'
+import { readFile } from './readFile'
 
 type State =
   | { kind: 'idle' }
@@ -40,12 +41,12 @@ export function useOpenCv(store: ProjectStore, onOpened: () => void) {
     async (file: File) => {
       if (!store.getState().ready) return
       const turn = ++latest.current
-      let result: Awaited<ReturnType<typeof readCv>>
+      let result: Read
       try {
         result =
           file.size > MAX_FILE
             ? { ok: false, reason: 'too-big' }
-            : await readCv(new Uint8Array(await file.arrayBuffer()))
+            : await readFile(new Uint8Array(await file.arrayBuffer()))
       } catch (error) {
         console.error(error)
         result = { ok: false, reason: 'damaged' }

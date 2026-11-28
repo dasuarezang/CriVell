@@ -1,4 +1,10 @@
 import type { Project, Section } from '../model/schema'
+import { blockLines } from '../render/ats'
+import { MIN_MARGIN, PAGE } from '../render/grid'
+import { measure } from '../render/measure'
+
+/** Para saber si hay algo que imprimir el ancho da igual. */
+const TEXT_WIDTH = PAGE.width - 2 * MIN_MARGIN
 
 type Period = { start: string; end: string; text: string }
 
@@ -16,8 +22,6 @@ function shown(section: Section): Section | null {
       ? { ...empty, kind: 'summary', text: '' }
       : { ...empty, kind: section.kind, entries: [] }
   }
-  // sin entradas no se imprime nada, ni siquiera el título
-  if (section.kind !== 'summary' && !section.entries.length) return { ...section, title: '' }
   switch (section.kind) {
     case 'experience':
     case 'volunteering':
@@ -49,7 +53,13 @@ function shown(section: Section): Section | null {
 
 /** El mismo CV sin nada que no salga en la hoja: es lo que puede viajar a una empresa. */
 export function onlyVisible(project: Project): Project {
-  const sections = project.sections.flatMap((s) => shown(s) ?? [])
+  const sections = project.sections.flatMap((section) => {
+    const kept = shown(section)
+    if (!kept) return []
+    // el título solo se imprime si debajo hay algo: lo decide quien dibuja la hoja
+    const printed = blockLines(project, section.id, null, TEXT_WIDTH, measure).length > 0
+    return printed ? [kept] : [{ ...kept, title: '' }]
+  })
   const visible = new Set(['header', ...sections.filter((s) => s.visible).map((s) => s.id)])
   const { blocks, photo } = project.layout
   const asset = photo.visible && photo.assetId ? project.assets[photo.assetId] : undefined

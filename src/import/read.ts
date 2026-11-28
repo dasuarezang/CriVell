@@ -12,7 +12,29 @@ const MAX_UNPACKED = 40 * 1024 * 1024
 /** Sin contar las imágenes: un CV muy largo no llega ni a la décima parte. */
 const MAX_TEXT = 1_000_000
 
+const MAX_NODES = 1000
+/** Muy por encima de cualquier CV: con más, cada pulsación congelaría la página. */
+const MAX = { sections: 60, entries: 2000, list: 600, photo: 2000 }
+
 const fail = (reason: Reason): Read => ({ ok: false, reason })
+
+function impossible({ sections, header, layout }: Project): boolean {
+  const lists: unknown[] = [header.links, layout.blocks]
+  let entries = 0
+  for (const section of sections) {
+    if (section.kind === 'summary') continue
+    entries += section.entries.length
+    for (const entry of section.entries) {
+      lists.push(...Object.values(entry))
+      if ('roles' in entry) lists.push(...entry.roles.map((role) => role.bullets))
+    }
+  }
+  return (
+    sections.length > MAX.sections ||
+    entries > MAX.entries ||
+    lists.some((list) => Array.isArray(list) && list.length > MAX.list)
+  )
+}
 
 class TooBig extends Error {}
 
@@ -45,10 +67,15 @@ async function attachment(doc: PDFDocument): Promise<Uint8Array | null> {
     .lookupMaybe(key('Names'), PDFDict)
     ?.lookupMaybe(key('EmbeddedFiles'), PDFDict)
   const pending: PDFDict[] = root ? [root] : []
-  for (let visited = 0; pending.length && visited < 200; visited += 1) {
+  const seen = new Set(pending)
+  while (pending.length) {
     const node = pending.pop()!
     const kids = node.lookupMaybe(key('Kids'), PDFArray)
-    for (let i = 0; kids && i < kids.size(); i += 1) pending.push(kids.lookup(i, PDFDict))
+    for (let i = 0; kids && i < Math.min(kids.size(), MAX_NODES) && seen.size < MAX_NODES; i += 1) {
+      const kid = kids.lookup(i, PDFDict)
+      if (!seen.has(kid)) pending.push(kid)
+      seen.add(kid)
+    }
     const names = node.lookupMaybe(key('Names'), PDFArray)
     for (let i = 0; names && i + 1 < names.size(); i += 2) {
       const name = names.lookup(i)
@@ -59,7 +86,9 @@ async function attachment(doc: PDFDocument): Promise<Uint8Array | null> {
         .lookup(key('EF'), PDFDict)
         .lookup(key('F'))
       if (!(stream instanceof PDFRawStream)) throw new Error('adjunto ilegible')
-      const filter = stream.dict.lookup(key('Filter'))
+      let filter = stream.dict.lookup(key('Filter'))
+      // otros programas lo escriben como lista de un solo elemento
+      if (filter instanceof PDFArray && filter.size() === 1) filter = filter.lookup(0)
       if (!filter) return stream.getContents()
       if (filter !== key('FlateDecode')) throw new Error('adjunto ilegible')
       return inflate(stream.getContents(), 'deflate')
@@ -71,10 +100,11 @@ async function attachment(doc: PDFDocument): Promise<Uint8Array | null> {
 /** Quita lo que, aun siendo válido, no puede venir de CriVell y colgaría la hoja. */
 function tidy(project: Project): Project {
   const assets = Object.fromEntries(
-    Object.entries(project.assets).filter(
-      ([, { mime, data }]) =>
-        mime === 'image/jpeg' && /^[A-Za-z0-9+/]*={0,2}$/.test(data) && jpegSize(data) !== null,
-    ),
+    Object.entries(project.assets).filter(([, { mime, data }]) => {
+      if (mime !== 'image/jpeg' || !/^[A-Za-z0-9+/]*={0,2}$/.test(data)) return false
+      const size = jpegSize(data)
+      return !!size && Math.max(size.width, size.height) <= MAX.photo
+    }),
   )
   const kept = (ref: string | null) => (ref !== null && Object.hasOwn(assets, ref) ? ref : null)
   const sections = project.sections.map((section) =>
@@ -115,7 +145,10 @@ function open(text: string, foreign: Reason): Read {
   if (typeof raw === 'object' && raw !== null)
     if (JSON.stringify({ ...raw, assets: undefined }).length > MAX_TEXT) return fail('too-big')
   const parsed = parseProject(raw)
-  if (parsed.ok) return { ok: true, project: tidy(parsed.project) }
+  if (parsed.ok)
+    return impossible(parsed.project)
+      ? fail('too-big')
+      : { ok: true, project: tidy(parsed.project) }
   return fail(parsed.reason === 'newer' ? 'newer' : 'damaged')
 }
 
