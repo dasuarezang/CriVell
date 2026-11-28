@@ -1,11 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { Button, PencilCheck, Sheet, TextField, WashiTape } from '../../src/design'
-
-it('el folio es una región con nombre', () => {
-  render(<Sheet label="Tu hoja">hola</Sheet>)
-  expect(screen.getByRole('region', { name: 'Tu hoja' })).toHaveTextContent('hola')
-})
+import { Button, PencilCheck, TextField, WashiTape } from '../../src/design'
 
 it('el botón no envía formularios por accidente', () => {
   render(<Button>Vale</Button>)

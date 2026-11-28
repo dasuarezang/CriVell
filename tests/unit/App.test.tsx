@@ -26,7 +26,7 @@ const nameField = () => screen.getByRole('textbox', { name: '¿Cómo te llamas?'
 it('la cabecera es solo el nombre y el selector de idioma, sin lemas', async () => {
   await renderLoaded()
   expect(screen.getByRole('banner')).toHaveTextContent(/^CriVellCastellanoCatalàEnglish$/)
-  expect(screen.queryByRole('heading', { level: 2 })).toHaveTextContent('Tu nombre')
+  expect(sheet()).toHaveTextContent('Tu nombre')
 })
 
 it('hasta que no carga no deja escribir', () => {
@@ -39,7 +39,7 @@ it('hasta que no carga no deja escribir', () => {
 it('el nombre escrito va a la hoja y al CV', async () => {
   const { store } = await renderLoaded()
   await userEvent.type(nameField(), 'Júlia Soler')
-  expect(within(sheet()).getByRole('heading', { name: 'Júlia Soler' })).toBeInTheDocument()
+  expect(within(sheet()).getByText('Júlia Soler')).toBeInTheDocument()
   expect(store.getState().project.header.name).toBe('Júlia Soler')
 })
 
@@ -52,7 +52,7 @@ it('muestra lo que ya estaba guardado', async () => {
   render(<App store={store} />)
   expect(nameField()).toHaveValue('Pau')
   expect(screen.getByRole('checkbox', { name: 'Proyectos' })).not.toBeChecked()
-  expect(within(sheet()).queryByRole('heading', { name: 'Proyectos' })).not.toBeInTheDocument()
+  expect(within(sheet()).queryByText('Proyectos')).not.toBeInTheDocument()
 })
 
 it('deshacer y rehacer están siempre a la vista', async () => {
@@ -103,6 +103,18 @@ it('si un guardado falla lo dice sin dar la culpa al navegador', async () => {
       'No se ha podido guardar el último cambio',
     ),
   )
+})
+
+it('la hoja de ejemplo se mira sin tocar lo escrito', async () => {
+  const { store } = await renderLoaded()
+  await userEvent.type(nameField(), 'Pau')
+  await userEvent.click(screen.getByRole('checkbox', { name: 'Ver una hoja de ejemplo' }))
+  expect(sheet()).toHaveTextContent('Filtro FIR para audio')
+  await userEvent.click(screen.getByRole('checkbox', { name: 'Proyectos' }))
+  expect(sheet()).not.toHaveTextContent('Filtro FIR para audio')
+  expect(store.getState().project.header.name).toBe('Pau')
+  await userEvent.click(screen.getByRole('checkbox', { name: 'Ver una hoja de ejemplo' }))
+  expect(sheet()).toHaveTextContent('Pau')
 })
 
 it('cambiar de idioma traduce la portada', async () => {

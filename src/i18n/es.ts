@@ -4,6 +4,7 @@ export const es = {
   },
   home: {
     status: 'Esta hoja es una prueba: todavía no se puede descargar.',
+    example: 'Ver una hoja de ejemplo',
     undo: 'Deshacer',
     redo: 'Rehacer',
     nameLabel: '¿Cómo te llamas?',
@@ -20,6 +21,7 @@ export const es = {
       'Tu CV es de una versión más nueva de CriVell. Recarga la página; mientras, no se guarda.',
   },
   sheet: {
+    header: 'Tus datos',
     label: 'Tu hoja',
     emptyName: 'Tu nombre',
   },
@@ -27,12 +29,6 @@ export const es = {
     experience: 'Experiencia',
     education: 'Educación',
     projects: 'Proyectos',
-  },
-  examples: {
-    contact: 'julia.soler@ejemplo.com, Barcelona',
-    experience: 'Prácticas de redes: documenté y revisé la configuración de los equipos.',
-    education: 'Grado en Ingeniería de Telecomunicación.',
-    projects: 'Implementé un filtro FIR en MATLAB para el proyecto de Señales.',
   },
 }
 

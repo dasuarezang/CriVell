@@ -6,6 +6,7 @@ export const en: Dictionary = {
   },
   home: {
     status: 'This page is a test: it cannot be downloaded yet.',
+    example: 'See an example page',
     undo: 'Undo',
     redo: 'Redo',
     nameLabel: 'What is your name?',
@@ -22,6 +23,7 @@ export const en: Dictionary = {
       'Your CV is from a newer version of CriVell. Reload the page; until then nothing is saved.',
   },
   sheet: {
+    header: 'Your details',
     label: 'Your page',
     emptyName: 'Your name',
   },
@@ -29,11 +31,5 @@ export const en: Dictionary = {
     experience: 'Experience',
     education: 'Education',
     projects: 'Projects',
-  },
-  examples: {
-    contact: 'julia.soler@example.com, Barcelona',
-    experience: 'Networking internship: documented and reviewed device configurations.',
-    education: 'BSc in Telecommunications Engineering.',
-    projects: 'Implemented an FIR filter in MATLAB for the Signals course project.',
   },
 }

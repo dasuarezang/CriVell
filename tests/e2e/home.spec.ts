@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
+import { measure, PT_TO_MM, type FontName } from '../../src/render/measure'
 
 const LANGUAGES = ['Castellano', 'Català', 'English']
 
@@ -50,7 +51,7 @@ test('cada control tiene foco visible al usar el teclado', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByRole('textbox')).toBeEnabled()
   const controls = await page.locator('button:not(:disabled), input:not(:disabled)').count()
-  expect(controls).toBe(7)
+  expect(controls).toBe(8)
   for (let i = 0; i < controls; i++) {
     await page.keyboard.press('Tab')
     const focused = page.locator(':focus')
@@ -108,7 +109,7 @@ test('con el guardado bloqueado se puede escribir y avisa', async ({ page }) => 
   })
   await page.goto('/')
   await page.getByRole('textbox').fill('Pau')
-  await expect(page.getByRole('heading', { level: 2 })).toHaveText('Pau')
+  await expect(page.getByRole('region', { name: 'Tu hoja' })).toContainText('Pau')
   await expect(page.getByRole('status')).toContainText('no deja guardar')
 })
 
@@ -138,4 +139,27 @@ test('dos pestañas editando a la vez conservan los dos cambios', async ({ page,
   await page.reload()
   await expect(page.getByRole('textbox')).toHaveValue('Anna')
   await expect(page.getByRole('checkbox', { name: 'Proyectos' })).not.toBeChecked()
+})
+
+test('en la hoja cada línea mide lo mismo que en el PDF', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('checkbox', { name: 'Ver una hoja de ejemplo' }).check()
+  const lines = await page.locator('svg text.cv-text').evaluateAll(async (nodes) => {
+    await document.fonts.ready
+    return (nodes as SVGTextElement[]).map((node) => ({
+      text: node.textContent ?? '',
+      font: node.getAttribute('font-weight')
+        ? 'bold'
+        : node.getAttribute('font-style')
+          ? 'italic'
+          : 'regular',
+      size: Number(node.getAttribute('font-size')),
+      width: node.getComputedTextLength(),
+    }))
+  })
+  expect(lines.length).toBeGreaterThan(20)
+  for (const line of lines) {
+    const expected = measure(line.text, line.font as FontName, line.size / PT_TO_MM)
+    expect(Math.abs(line.width - expected), line.text).toBeLessThan(0.5)
+  }
 })

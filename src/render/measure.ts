@@ -1,4 +1,4 @@
-import metrics from './metrics.json'
+import metrics from './metrics.json' with { type: 'json' }
 
 export type FontName = 'regular' | 'bold' | 'italic'
 /** Ancho en milímetros de un texto, a `size` puntos. */

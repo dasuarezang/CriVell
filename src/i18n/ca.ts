@@ -6,6 +6,7 @@ export const ca: Dictionary = {
   },
   home: {
     status: 'Aquest full és una prova: encara no es pot baixar.',
+    example: 'Veure un full d’exemple',
     undo: 'Desfés',
     redo: 'Refés',
     nameLabel: 'Com et dius?',
@@ -22,6 +23,7 @@ export const ca: Dictionary = {
       'El teu CV és d’una versió més nova de CriVell. Recarrega la pàgina; mentrestant, no es desa.',
   },
   sheet: {
+    header: 'Les teves dades',
     label: 'El teu full',
     emptyName: 'El teu nom',
   },
@@ -29,11 +31,5 @@ export const ca: Dictionary = {
     experience: 'Experiència',
     education: 'Formació',
     projects: 'Projectes',
-  },
-  examples: {
-    contact: 'julia.soler@exemple.cat, Barcelona',
-    experience: 'Pràctiques de xarxes: vaig documentar i revisar la configuració dels equips.',
-    education: 'Grau en Enginyeria de Telecomunicació.',
-    projects: 'Vaig implementar un filtre FIR en MATLAB per al projecte de Senyals.',
   },
 }

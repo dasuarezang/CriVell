@@ -62,7 +62,8 @@ Todo se rellena desde el cuestionario de la izquierda. También se puede hacer d
 ## Decisiones técnicas
 
 - El modelo guarda contenido y colocación por separado: cada bloque tiene página, columna, ancho y altura deseada. La altura visible se calcula: la deseada, o justo debajo de lo que la empuje.
-- Editor con HTML y SVG en lugar de Konva: el navegador ajusta el texto solo y el teclado y los lectores de pantalla funcionan mejor. Sustituye la decisión anterior.
+- Editor con HTML y SVG en lugar de Konva: el teclado y los lectores de pantalla funcionan mejor. Sustituye la decisión anterior.
+- Las líneas las parte nuestro código, no el navegador: pantalla y PDF dibujan lo mismo con la misma letra.
 
 ## Orden de las fases
 

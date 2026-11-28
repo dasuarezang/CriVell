@@ -40,6 +40,35 @@ body {
   outline-offset: 3px;
 }
 
+/* la letra del CV, la misma que va dentro del PDF */
+@font-face {
+  font-family: 'CriVell CV';
+  src: url('/fonts/lmroman10-regular.otf') format('opentype');
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'CriVell CV';
+  src: url('/fonts/lmroman10-bold.otf') format('opentype');
+  font-weight: 700;
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'CriVell CV';
+  src: url('/fonts/lmroman10-italic.otf') format('opentype');
+  font-style: italic;
+  font-display: block;
+}
+
+/* sin ajustes del navegador: tiene que medir lo mismo que en el PDF */
+.cv-text {
+  font-family: 'CriVell CV', serif;
+  font-kerning: none;
+  font-variant-ligatures: none;
+  text-rendering: geometricPrecision;
+}
+
 /* grano del papel */
 .paper {
   background-color: var(--color-sheet);
