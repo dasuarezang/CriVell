@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cvText } from '../i18n/cv'
 import type { Project } from '../model/schema'
@@ -40,7 +41,14 @@ function Drawing({ item }: { item: Item }) {
   )
 }
 
-export function SheetView({ project, label }: { project: Project; label: string }) {
+type Props = {
+  project: Project
+  label: string
+  /** Lo que se pone encima de cada hoja, como los controles del editor. */
+  overlay?: (blocks: Placed[], page: number) => ReactNode
+}
+
+export function SheetView({ project, label, overlay }: Props) {
   const { t } = useTranslation()
   // el hueco del nombre solo existe en pantalla, nunca en el PDF
   const shown = withNamePlaceholder(project, t('sheet.emptyName'))
@@ -57,24 +65,26 @@ export function SheetView({ project, label }: { project: Project; label: string 
   return (
     <section aria-label={label} className="mx-auto flex w-full max-w-2xl flex-col gap-4">
       {pages.map((blocks, page) => (
-        <svg
-          key={page}
-          viewBox={`0 0 ${PAGE.width} ${PAGE.height}`}
-          className="paper block h-auto w-full shadow-sheet"
-        >
-          {blocks.map((block) => (
-            <g
-              key={block.id}
-              role="group"
-              aria-label={blockName(block)}
-              opacity={empty && block.sectionId === 'header' ? 0.55 : undefined}
-            >
-              {block.items.map((item, i) => (
-                <Drawing key={i} item={item} />
-              ))}
-            </g>
-          ))}
-        </svg>
+        <div key={page} data-page className="relative">
+          <svg
+            viewBox={`0 0 ${PAGE.width} ${PAGE.height}`}
+            className="paper block h-auto w-full shadow-sheet"
+          >
+            {blocks.map((block) => (
+              <g
+                key={block.id}
+                role="group"
+                aria-label={blockName(block)}
+                opacity={empty && block.sectionId === 'header' ? 0.55 : undefined}
+              >
+                {block.items.map((item, i) => (
+                  <Drawing key={i} item={item} />
+                ))}
+              </g>
+            ))}
+          </svg>
+          {overlay?.(blocks, page)}
+        </div>
       ))}
     </section>
   )

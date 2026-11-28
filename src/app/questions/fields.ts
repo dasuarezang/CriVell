@@ -33,3 +33,9 @@ export const FIELDS: Record<EntryKind, Field[]> = {
   awards: [text('title'), text('issuer'), date, area('description')],
   custom: [text('title'), area('body')],
 }
+
+/** El nombre con el que se reconoce una entrada; vacío si aún no tiene. */
+export function entryName(kind: EntryKind, entry: Record<string, unknown>): string {
+  const first = entry[FIELDS[kind][0]!.key]
+  return typeof first === 'string' ? first.trim() : ''
+}

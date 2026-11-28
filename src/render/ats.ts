@@ -1,5 +1,5 @@
 import { cvText } from '../i18n/cv'
-import type { Project, Section } from '../model/schema'
+import type { Block, Project, Section } from '../model/schema'
 import { PT_TO_MM, sanitize, type FontName, type Measure } from './measure'
 import type { Item, Line } from './types'
 import { wrap } from './wrap'
@@ -31,6 +31,9 @@ export function formatPeriod({ start, end, text }: Period, language: Language): 
 const href = (url: string) => (/^(https?:\/\/|mailto:)/i.test(url) ? url : `https://${url}`)
 
 const present = (values: string[]) => values.filter((v) => v.trim())
+
+type Look = Pick<Block['style'], 'titleAlign' | 'accent'>
+const PLAIN: Look = { titleAlign: 'left', accent: null }
 
 type Style = { font?: FontName; size?: number; color?: string; indent?: number; url?: string }
 
@@ -121,19 +124,31 @@ function writer(width: number, measure: Measure) {
     })
   }
 
-  function title(value: string) {
+  /** Centra cada fila escrita desde `from`. */
+  function center(from: number) {
+    for (const line of lines.slice(from)) {
+      const words = line.items.find((i) => i.kind === 'text')
+      if (!words) continue
+      const shift = (width - measure(words.text, words.font, words.size)) / 2
+      line.items = line.items.map((i) => (i.kind === 'line' ? i : { ...i, x: i.x + shift }))
+    }
+  }
+
+  function title(value: string, { titleAlign, accent }: Look) {
     const before = lines.length
-    text(value, { font: 'bold', size: TITLE })
+    const color = accent ?? INK
+    text(value, { font: 'bold', size: TITLE, color })
     if (lines.length === before) return
+    if (titleAlign === 'center') center(before)
     lines.push({
       height: GAP,
-      items: [{ kind: 'line', x1: 0, y1: 0.5, x2: width, y2: 0.5, color: INK }],
+      items: [{ kind: 'line', x1: 0, y1: 0.5, x2: width, y2: 0.5, color }],
     })
   }
 
   const gap = () => void lines.push({ height: GAP, items: [] })
 
-  return { lines, text, dated, bullets, labelled, title, gap }
+  return { lines, text, dated, bullets, labelled, title, center, gap }
 }
 
 type Writer = ReturnType<typeof writer>
@@ -222,15 +237,21 @@ function writeEntry(w: Writer, section: Section, id: string, language: Language)
   }
 }
 
-function headerLines(header: Project['header'], width: number, measure: Measure): Line[] {
+function headerLines(
+  header: Project['header'],
+  width: number,
+  measure: Measure,
+  look: Look,
+): Line[] {
   const w = writer(width, measure)
-  w.text(header.name, { font: 'bold', size: NAME })
+  w.text(header.name, { font: 'bold', size: NAME, color: look.accent ?? INK })
   w.text(header.headline, { size: TITLE })
   w.text(present([header.location, header.email, header.phone]).join(' · '), { color: SOFT })
   for (const link of header.links) {
     const url = link.url.trim()
     w.text(present([link.label.trim(), url]).join(': '), { color: SOFT, url: url || undefined })
   }
+  if (look.titleAlign === 'center') w.center(0)
   return w.lines
 }
 
@@ -241,8 +262,9 @@ export function blockLines(
   entryId: string | null,
   width: number,
   measure: Measure,
+  look: Look = PLAIN,
 ): Line[] {
-  if (sectionId === 'header') return headerLines(project.header, width, measure)
+  if (sectionId === 'header') return headerLines(project.header, width, measure, look)
   const section = project.sections.find((s) => s.id === sectionId)
   if (!section) return []
   const language = project.cvLanguage
@@ -271,6 +293,7 @@ export function blockLines(
   top.title(
     section.title.trim() ||
       (section.kind === 'custom' ? '' : cvText[language].titles[section.kind]),
+    look,
   )
   return [...top.lines, ...body.lines]
 }

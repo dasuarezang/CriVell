@@ -74,6 +74,26 @@ export function resolve(boxes: Box[]): Spot[] {
   return spots.flat()
 }
 
+/** Aire entre el recuadro y el texto. */
+const PAD = 2
+
+function frame(x: number, y: number, w: number, h: number, color: string): Item[] {
+  const side = (x1: number, y1: number, x2: number, y2: number): Item => ({
+    kind: 'line',
+    x1,
+    y1,
+    x2,
+    y2,
+    color,
+  })
+  return [
+    side(x, y, x + w, y),
+    side(x + w, y, x + w, y + h),
+    side(x + w, y + h, x, y + h),
+    side(x, y + h, x, y),
+  ]
+}
+
 /** Los bloques de la persona más los que aún no ha tocado. */
 export function effectiveBlocks(project: Project): Block[] {
   const own = project.layout.blocks
@@ -135,10 +155,14 @@ export function layoutSheet(project: Project, measure: Measure): { pages: Placed
   const hidden = new Set(project.sections.filter((s) => !s.visible).map((s) => s.id))
   const contents = effectiveBlocks(project)
     .filter((block) => !hidden.has(block.sectionId))
-    .map((block) => ({
-      block,
-      lines: blockLines(project, block.sectionId, block.entryId, spanWidth(block.span), measure),
-    }))
+    .map((block) => {
+      const pad = block.style.frame ? PAD : 0
+      const width = spanWidth(block.span) - 2 * pad
+      const { sectionId, entryId, style } = block
+      const written = blockLines(project, sectionId, entryId, width, measure, style)
+      const air = { height: pad, items: [] }
+      return { block, pad, lines: pad && written.length ? [air, ...written, air] : written }
+    })
     .filter(({ lines }) => lines.length > 0)
 
   const spots = resolve(
@@ -156,16 +180,19 @@ export function layoutSheet(project: Project, measure: Measure): { pages: Placed
   const pages: Placed[][] = used.map(() => [])
 
   for (const spot of spots) {
-    const { block, lines } = byId.get(spot.id)!
+    const { block, lines, pad } = byId.get(spot.id)!
     const x = columnX(block.col)
     const page = used.indexOf(spot.page)
     const own = lines.slice(spot.from, spot.to)
     let offset = spot.y
     const items = own.flatMap((line) => {
-      const moved = line.items.map((item) => move(item, x, offset))
+      const moved = line.items.map((item) => move(item, x + pad, offset))
       offset += line.height
       return moved
     })
+    const w = spanWidth(block.span)
+    const h = total(own)
+    if (block.style.frame) items.push(...frame(x, spot.y, w, h, block.style.accent ?? '#1a1a1a'))
     pages[page]!.push({
       id: block.id,
       sectionId: block.sectionId,
@@ -175,8 +202,8 @@ export function layoutSheet(project: Project, measure: Measure): { pages: Placed
       span: block.span,
       x,
       y: spot.y,
-      w: spanWidth(block.span),
-      h: total(own),
+      w,
+      h,
       items,
     })
   }

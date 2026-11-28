@@ -22,7 +22,7 @@ import { Button } from '../../design'
 import { addEntry, moveEntry, removeEntry } from '../../model/operations'
 import type { Section } from '../../model/schema'
 import { EntryForm, type Entry } from './EntryForm'
-import { FIELDS, type EntryKind } from './fields'
+import { entryName, type EntryKind } from './fields'
 import type { QuestionProps } from './types'
 
 const LINK = 'min-h-11 cursor-pointer px-2 underline'
@@ -94,10 +94,8 @@ export function EntryList({ section, update }: ListProps) {
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   )
 
-  const nameOf = (entry: Entry, i: number) => {
-    const first = entry[FIELDS[kind][0]!.key]
-    return typeof first === 'string' && first.trim() ? first : t('entry.untitled', { n: i + 1 })
-  }
+  const nameOf = (entry: Entry, i: number) =>
+    entryName(kind, entry) || t('entry.untitled', { n: i + 1 })
   const index = (id: UniqueIdentifier) => entries.findIndex((e) => e.id === id)
   const spoken = (id: UniqueIdentifier) => ({
     name: nameOf(entries[index(id)]!, index(id)),

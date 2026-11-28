@@ -66,17 +66,21 @@ export const moveBlock = (
   project: Project,
   measure: Measure,
   id: string,
-  to: { page: number; col: number; y: number },
+  to: { page: number; col: number; y: number; span?: number },
 ) =>
   change(
     project,
     measure,
     id,
-    (block, pages) => ({
-      page: clamp(Math.round(to.page), 0, pages),
-      col: clamp(Math.round(to.col), 0, COLUMNS - block.span),
-      y: hundredths(clamp(to.y, MIN_MARGIN, PAGE.height - MIN_MARGIN)),
-    }),
+    (block, pages) => {
+      const span = clamp(Math.round(to.span ?? block.span), MIN_SPAN, COLUMNS)
+      return {
+        page: clamp(Math.round(to.page), 0, pages),
+        col: clamp(Math.round(to.col), 0, COLUMNS - span),
+        span,
+        y: hundredths(clamp(to.y, MIN_MARGIN, PAGE.height - MIN_MARGIN)),
+      }
+    },
     true,
   )
 

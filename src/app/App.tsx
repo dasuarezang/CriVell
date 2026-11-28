@@ -4,16 +4,16 @@ import { useStore } from 'zustand'
 import { Button } from '../design'
 import { Logo } from '../design/Logo'
 import { LanguageSwitcher } from '../i18n/LanguageSwitcher'
-import { SheetView } from '../render/SheetView'
+import { SheetEditor } from '../editor/SheetEditor'
 import type { ProjectStore } from '../store/projectStore'
+import { go } from './route'
 import { Wizard } from './Wizard'
 
 const VIEWS = ['questions', 'sheet'] as const
 
 export function App({ store }: { store: ProjectStore }) {
   const { t } = useTranslation()
-  const { ready, project, status, saveFailed, canSave, canUndo, canRedo, undo, redo } =
-    useStore(store)
+  const { ready, status, saveFailed, canSave, canUndo, canRedo, undo, redo } = useStore(store)
   // en pantallas pequeñas no caben las dos cosas a la vez
   const [view, setView] = useState<(typeof VIEWS)[number]>('questions')
   const hidden = (name: typeof view) => (view === name ? '' : 'max-lg:hidden')
@@ -69,9 +69,15 @@ export function App({ store }: { store: ProjectStore }) {
           tabIndex={0}
           role="group"
           aria-label={t('nav.preview')}
-          className={`min-w-0 lg:sticky lg:top-4 lg:max-h-[calc(100dvh-2rem)] lg:overflow-y-auto ${hidden('sheet')}`}
+          className={`min-w-0 lg:sticky lg:top-4 lg:max-h-[calc(100dvh-6.5rem)] lg:overflow-y-auto ${hidden('sheet')}`}
         >
-          <SheetView project={project} label={t('sheet.label')} />
+          <SheetEditor
+            store={store}
+            onEdit={(screen) => {
+              go(screen)
+              setView('questions')
+            }}
+          />
         </div>
       </main>
     </>
