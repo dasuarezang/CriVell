@@ -77,3 +77,15 @@ test('carga igual con el almacenamiento bloqueado', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByRole('heading', { level: 1, name: 'CriVell' })).toBeVisible()
 })
+
+test('en alto contraste el check usa el color del texto del sistema', async ({ page }) => {
+  await page.emulateMedia({ forcedColors: 'active', colorScheme: 'dark' })
+  await page.goto('/')
+  const systemText = await page.evaluate(() => {
+    const probe = document.createElement('span')
+    probe.style.color = 'CanvasText'
+    document.body.append(probe)
+    return getComputedStyle(probe).color
+  })
+  await expect(page.locator('.pencil-stroke').first()).toHaveCSS('stroke', systemText)
+})

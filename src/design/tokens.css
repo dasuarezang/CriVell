@@ -67,3 +67,9 @@ input:checked ~ svg .pencil-stroke {
     scroll-behavior: auto !important;
   }
 }
+
+@media (forced-colors: active) {
+  .pencil-stroke {
+    stroke: CanvasText;
+  }
+}
