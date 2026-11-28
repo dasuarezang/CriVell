@@ -32,6 +32,8 @@ function Drawing({ item }: { item: Item }) {
       x={item.x}
       y={item.y}
       fontSize={item.size * PT_TO_MM}
+      // hay sistemas que redondean el ancho de cada letra: se fija el mismo que tendrá en el PDF
+      textLength={measure(item.text, item.font, item.size)}
       fill={item.color}
       className="cv-text"
       {...FACE[item.font]}

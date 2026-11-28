@@ -197,7 +197,9 @@ test('en la hoja cada línea mide lo mismo que en el PDF', async ({ page }) => {
           ? 'italic'
           : 'regular',
       size: Number(node.getAttribute('font-size')),
-      width: node.getComputedTextLength(),
+      // de donde empieza la primera letra a donde acaba la última: lo que se ve de verdad
+      width:
+        node.getEndPositionOfChar(node.getNumberOfChars() - 1).x - node.getStartPositionOfChar(0).x,
     }))
   })
   expect(lines.length).toBeGreaterThan(3)
