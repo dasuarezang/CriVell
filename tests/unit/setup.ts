@@ -4,5 +4,6 @@ import { afterEach } from 'vitest'
 
 afterEach(() => {
   cleanup()
-  localStorage.clear()
+  // las pruebas del PDF corren en node, sin navegador
+  if (typeof localStorage !== 'undefined') localStorage.clear()
 })
