@@ -4,16 +4,16 @@ import { OpenButton } from '../../import/OpenButton'
 import { setTemplate } from '../../model/operations'
 import { SheetThumb } from '../../render/SheetView'
 import type { Template as Kind } from '../../render/themes'
-import { sampleCv } from './sampleCv'
 import type { QuestionProps } from './types'
 
 const TEMPLATES: Kind[] = ['ats', 'word', 'modern', 'art']
 
 export function Template({ project, update, onFile }: QuestionProps) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const id = useId()
-  // sin nombre todavía no habría nada que comparar: se enseña un CV inventado
-  const shown = project.header.name.trim() ? project : sampleCv(project, t)
+  // sin nombre todavía no habría nada que comparar: se enseña un CV inventado ya dibujado, para no
+  // descargar las letras de las cuatro hojas solo por entrar (se hacen con scripts/thumbs.mjs)
+  const own = !!project.header.name.trim()
 
   return (
     <>
@@ -27,7 +27,17 @@ export function Template({ project, update, onFile }: QuestionProps) {
                 project.template === template ? 'border-ink' : 'border-transparent'
               }`}
             >
-              <SheetThumb project={{ ...shown, template }} />
+              {own ? (
+                <SheetThumb project={{ ...project, template }} />
+              ) : (
+                <img
+                  src={`/thumbs/${template}-${i18n.language}.webp`}
+                  alt=""
+                  width={420}
+                  height={594}
+                  className="block h-auto w-full"
+                />
+              )}
             </span>
             <span className="flex min-h-11 items-center gap-2">
               <input

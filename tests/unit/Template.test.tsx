@@ -1,5 +1,6 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { existsSync } from 'node:fs'
 import { App } from '../../src/app/App'
 import { moveBlock, setBlockStyle } from '../../src/editor/blocks'
 import { measure } from '../../src/render/measure'
@@ -48,13 +49,16 @@ it('lo primero es elegir hoja, entre cuatro, con la clásica marcada', async () 
   expect(store.getState().project.template).toBe('modern')
 })
 
-it('las miniaturas enseñan un CV de ejemplo hasta que hay nombre', async () => {
+it('sin nombre las miniaturas son imágenes ya hechas; con nombre, tu hoja', async () => {
   const { container, unmount } = await renderLoaded()
   const thumbs = () => [...container.querySelectorAll('[data-thumb]')]
   expect(thumbs()).toHaveLength(4)
-  for (const thumb of thumbs()) {
-    expect(thumb).toHaveAttribute('aria-hidden', 'true')
-    expect(thumb).toHaveTextContent('Laia Ferrer')
+  for (const [i, template] of ['ats', 'word', 'modern', 'art'].entries()) {
+    expect(thumbs()[i]).toHaveAttribute('aria-hidden', 'true')
+    const image = thumbs()[i]!.querySelector('img')!
+    expect(image).toHaveAttribute('src', `/thumbs/${template}-es.webp`)
+    for (const lang of ['es', 'ca', 'en'])
+      expect(existsSync(`public/thumbs/${template}-${lang}.webp`)).toBe(true)
   }
   unmount()
 
@@ -62,7 +66,7 @@ it('las miniaturas enseñan un CV de ejemplo hasta que hay nombre', async () => 
   await go('template')
   const first = mine.container.querySelector('[data-thumb]')
   expect(first).toHaveTextContent('Júlia Soler')
-  expect(first).not.toHaveTextContent('Laia Ferrer')
+  expect(first!.querySelector('img')).toBeNull()
 })
 
 it('cambiar de hoja no pierde nada y se puede deshacer', async () => {
@@ -123,4 +127,10 @@ it('si has colocado algo a mano, avisa de que los bloques no se recolocan', asyn
   expect(screen.queryByText(/se quedan donde están/)).not.toBeInTheDocument()
   store.getState().update((p) => moveBlock(p, measure, 'summary', { page: 0, col: 0, y: 200 }))
   expect(await screen.findByText(/se quedan donde están/)).toBeInTheDocument()
+})
+
+it('en la primera visita no pinta otra pregunta mientras carga', () => {
+  localStorage.clear()
+  render(<App store={createProjectStore(memoryStorage().storage)} />)
+  expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('¿Qué hoja quieres?')
 })

@@ -48,7 +48,9 @@ export function Wizard({ store, onFile }: Props) {
     // el apartado que se estaba viendo ya no está (deshacer, otra pestaña)
     if (ready && route.startsWith('s-')) return 'sections'
     const last = lastScreen()
-    return last && screens.includes(last) ? last : 'name'
+    if (last && screens.includes(last)) return last
+    // sin nada recordado es una primera visita: se pinta ya la primera pregunta, sin saltos
+    return ready ? 'name' : 'template'
   }
   const screen = screens.includes(route) ? route : fallback()
   const index = screens.indexOf(screen)

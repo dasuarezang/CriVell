@@ -6,16 +6,25 @@ Interfaz en castellano, catalán e inglés.
 
 ## Estado
 
-Fases 0 a 3 hechas. Se rellena un CV pregunta a pregunta, se ve la hoja real mientras se escribe, se mueven y redimensionan los bloques, se pone foto y se descarga en PDF con texto seleccionable. Todo se guarda solo en el navegador, con deshacer y rehacer.
+Fases 0 a 4 hechas. Se elige una hoja entre cuatro, se rellena pregunta a pregunta, se ve la hoja real mientras se escribe, se mueven y redimensionan los bloques, se pone foto y se descarga. Todo se guarda solo en el navegador, con deshacer y rehacer.
 
-El PDF se puede volver a abrir en la web (botón en la primera pregunta o soltándolo en la página), y también hay copia de seguridad. Al descargar se elige para qué es: "Guardar para mí" lleva todos los datos (el archivo termina en "(editable)"); "Enviar a una empresa" no lleva ninguno y, si se piden, solo lo que se ve en la hoja.
+| Hoja     | Para qué                                 | Descargas                         |
+| -------- | ---------------------------------------- | --------------------------------- |
+| Clásica  | La que mejor leen los filtros de empresa | PDF, `.tex` (y abrir en Overleaf) |
+| Compacta | Mucho en poco sitio                      | PDF, Word (`.docx`)               |
+| Moderna  | Dos columnas, para una persona           | PDF                               |
+| Cuaderno | Hecha a mano                             | PDF                               |
 
-Todavía no: otras plantillas, `.docx` y `.tex` (Fase 4), dibujos y pegatinas (Fase 5).
+Word y `.tex` se parecen a la hoja pero no son idénticos: ponen las columnas una detrás de otra.
 
-### Medidas de la Fase 2
+Lo descargado se puede volver a abrir en la web (botón en la primera pantalla o soltándolo en la página) si se incluyeron los datos para editar, y también hay copia de seguridad. Al descargar se elige para qué es: "Guardar para mí" lleva todos los datos (el archivo termina en "(editable)"); "Enviar a una empresa" no lleva ninguno y, si se piden, solo lo que se ve en la hoja. A Overleaf solo se envía lo que se ve, y la web pregunta antes.
 
-- Lighthouse sobre la build: rendimiento, accesibilidad y buenas prácticas 100, en móvil y escritorio.
-- Una pulsación con foto y 40 experiencias (6 hojas): mediana 7,5 ms; p90 20 ms. Con la CPU 4 veces más lenta, mediana 48 ms. Se nota solo en CV muy largos en equipos modestos; el arreglo propuesto es repintar solo los bloques que cambian.
+Todavía no: dibujos y pegatinas (Fase 5).
+
+### Medidas
+
+- Lighthouse sobre la build (Fase 4): móvil, rendimiento 91; escritorio, 100. Accesibilidad, buenas prácticas y SEO, 100 en los dos.
+- Una pulsación con foto y 40 experiencias (6 hojas, Fase 2): mediana 7,5 ms; p90 20 ms. Con la CPU 4 veces más lenta, mediana 48 ms. Se nota solo en CV muy largos en equipos modestos; el arreglo propuesto es repintar solo los bloques que cambian.
 
 | Fase | Contenido                                                                |
 | ---- | ------------------------------------------------------------------------ |
@@ -43,6 +52,8 @@ npm run dev
 | `npm run build` | Comprobar tipos y generar `dist/`     |
 | `npm run e2e`   | Pruebas en navegador, tras el `build` |
 
+Si cambia el aspecto de alguna hoja, las miniaturas de la primera pantalla se rehacen con `node scripts/thumbs.mjs` (una prueba avisa).
+
 La primera vez, `npm run e2e` necesita `npx playwright install chromium`.
 
 ## Documentos
@@ -50,6 +61,7 @@ La primera vez, `npm run e2e` necesita `npx playwright install chromium`.
 - [Especificación](docs/especificacion.md)
 - [Diseño](docs/superpowers/specs/2026-11-28-crivell-design.md)
 - [Diseño del editor](docs/superpowers/specs/2026-11-28-editor-design.md)
+- [Plan de la Fase 4](docs/superpowers/plans/2026-11-28-fase-4.md)
 - [Plan de la Fase 2](docs/superpowers/plans/2026-11-28-fase-2.md)
 - [Plan de la Fase 3](docs/superpowers/plans/2026-11-28-fase-3.md)
 - [Plan de la Fase 1](docs/superpowers/plans/2026-11-28-fase-1.md)
@@ -58,4 +70,4 @@ La primera vez, `npm run e2e` necesita `npx playwright install chromium`.
 
 ## Créditos
 
-La letra del CV es Latin Modern, con licencia GUST (en public/fonts). Fuentes de la web: [Caveat](https://github.com/googlefonts/caveat) y [Atkinson Hyperlegible Next](https://github.com/googlefonts/atkinson-hyperlegible-next), con licencia SIL Open Font License.
+Letras del CV (en public/fonts, con sus licencias): Latin Modern (licencia GUST), [Carlito](https://github.com/googlefonts/carlito), [Atkinson Hyperlegible Next](https://github.com/googlefonts/atkinson-hyperlegible-next) y [Caveat](https://github.com/googlefonts/caveat) (SIL Open Font License). La web usa Caveat y Atkinson Hyperlegible Next.
