@@ -1,10 +1,10 @@
-import { useId, useState } from 'react'
+import { useId, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useStore } from 'zustand'
 import { entryName } from '../app/questions/fields'
 import { sectionScreen } from '../app/screens'
 import { sendPhotoHome } from '../model/operations'
-import { layoutSheet } from '../render/layout'
+import { layoutSheet, withNamePlaceholder } from '../render/layout'
 import { measure } from '../render/measure'
 import type { PhotoPosition } from '../render/photo'
 import { PhotoOverlay, positionOf } from './PhotoOverlay'
@@ -18,7 +18,6 @@ import { BlockPanel } from './BlockPanel'
 import { movePhoto, resetLayout } from './blocks'
 import { Guides } from './Guides'
 import { inParallel } from './parallel'
-import { placedBlocks } from './placed'
 import { useDrag } from './useDrag'
 
 function screenOf(sectionId: string) {
@@ -35,8 +34,9 @@ export function SheetEditor({ store, onEdit }: Props) {
   const [photoDraft, setPhotoDraft] = useState<PhotoPosition | null>(null)
   const help = useId()
   const photoHelp = useId()
-  const { photo, warnings } = layoutSheet(project, measure)
-  const placed = placedBlocks(project)
+  // un solo reparto para saber qué hay, dónde y si algo se tapa
+  const view = useMemo(() => layoutSheet(withNamePlaceholder(project, '·'), measure), [project])
+  const placed = view.pages.flat()
 
   const nameOf = (id: string) => {
     const block = placed.find((b) => b.id === id)
@@ -60,14 +60,14 @@ export function SheetEditor({ store, onEdit }: Props) {
   const order = new Map(placed.map((b, i) => [b.id, i]))
   const current = placed.find((b) => b.id === selected)
   const movable = resetLayout(project) !== project
-  const parallel = inParallel(
-    [...new Set(placed.map((b) => b.page))].map((page) => placed.filter((b) => b.page === page)),
-  )
+  const { photo, warnings } = view
+  const parallel = inParallel(view.pages)
   const change = (recipe: (p: Project) => Project) => update(recipe)
   const movePhotoTo = (to: PhotoPosition, key?: string) =>
     update((p) => movePhoto(p, measure, to), key)
   const shownProject = photoDraft ? movePhoto(project, measure, photoDraft) : preview
-  const photoShown = layoutSheet(shownProject, measure).photo
+  const photoShown =
+    shownProject === project ? view.photo : layoutSheet(shownProject, measure).photo
 
   return (
     <div ref={rootRef} className="flex flex-col gap-3 select-none">

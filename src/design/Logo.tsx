@@ -15,7 +15,10 @@ export function Logo() {
           />
         </g>
       </svg>
-      <h1 className="m-0 font-hand text-4xl leading-none text-ink">CriVell</h1>
+      {/* ancho fijo: que la cabecera no cambie de alto cuando llega la letra */}
+      <h1 className="m-0 w-20 font-hand text-4xl leading-none whitespace-nowrap text-ink">
+        CriVell
+      </h1>
     </div>
   )
 }

@@ -9,7 +9,8 @@ export const PHOTO_WIDTH = { min: 15, max: 80, start: 30 }
 export function jpegSize(data: string): { width: number; height: number } | null {
   let bytes: string
   try {
-    bytes = atob(data)
+    // la cabecera está al principio: no hace falta descifrar la imagen entera en cada repintado
+    bytes = atob(data.slice(0, 65536))
   } catch {
     return null
   }
