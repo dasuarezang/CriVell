@@ -1,7 +1,35 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { App } from '../../src/app/App'
+import { setLang } from '../../src/i18n'
 
-it('muestra el nombre del producto', () => {
+beforeEach(() => setLang('es'))
+
+const sheet = () => screen.getByRole('region', { name: 'Tu hoja' })
+
+it('muestra el nombre del producto, el lema y el selector de idioma', () => {
   render(<App />)
   expect(screen.getByRole('heading', { level: 1, name: 'CriVell' })).toBeInTheDocument()
+  expect(screen.getByText('hecho a mano, listo para enviar')).toBeInTheDocument()
+  expect(screen.getByRole('group', { name: 'Idioma' })).toBeInTheDocument()
+})
+
+it('el nombre escrito aparece en la hoja', async () => {
+  render(<App />)
+  await userEvent.type(screen.getByRole('textbox', { name: '¿Cómo te llamas?' }), 'Júlia Soler')
+  expect(within(sheet()).getByRole('heading', { name: 'Júlia Soler' })).toBeInTheDocument()
+})
+
+it('desmarcar un apartado lo quita de la hoja', async () => {
+  render(<App />)
+  expect(within(sheet()).getByRole('heading', { name: 'Proyectos' })).toBeInTheDocument()
+  await userEvent.click(screen.getByRole('checkbox', { name: 'Proyectos' }))
+  expect(within(sheet()).queryByRole('heading', { name: 'Proyectos' })).not.toBeInTheDocument()
+})
+
+it('cambiar de idioma traduce la portada', async () => {
+  render(<App />)
+  await userEvent.click(screen.getByRole('button', { name: 'English' }))
+  expect(screen.getByText('handmade, ready to send')).toBeInTheDocument()
+  expect(screen.getByRole('region', { name: 'Your page' })).toBeInTheDocument()
 })
