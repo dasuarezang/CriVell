@@ -70,6 +70,8 @@ const block = z
       .max(COLUMNS - 1),
     span: z.number().int().min(3).max(COLUMNS),
     y: z.number().min(0),
+    // solo lleva estilo: la posición la sigue poniendo la plantilla
+    auto: z.literal(true).optional(),
     style: z.strictObject({
       frame: z.boolean(),
       titleAlign: z.enum(['left', 'center']),

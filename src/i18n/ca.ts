@@ -163,7 +163,7 @@ export const ca: Dictionary = {
     modern: { name: 'Modern', hint: 'Dues columnes, per donar-lo a una persona.' },
     art: { name: 'Quadern', hint: 'Fet a mà, per quan busques una cosa diferent.' },
     change: 'Pots canviar de full quan vulguis: el que escriguis es queda.',
-    kept: 'Com que has retocat el full, els blocs es queden on són. «Tornar al full original», al costat del full, els col·loca com en el triat i treu requadres i colors.',
+    kept: 'Com que has col·locat coses a mà, els blocs es queden on són. «Tornar al full original», al costat del full, els col·loca com en el triat i treu requadres i colors.',
     sample: {
       headline: 'Enginyera de telecomunicació',
       city: 'Girona',

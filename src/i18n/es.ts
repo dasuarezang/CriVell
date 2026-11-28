@@ -161,7 +161,7 @@ export const es = {
     modern: { name: 'Moderna', hint: 'Dos columnas, para entregarla a una persona.' },
     art: { name: 'Cuaderno', hint: 'Hecha a mano, para cuando buscas algo distinto.' },
     change: 'Puedes cambiar de hoja cuando quieras: lo que escribas se queda.',
-    kept: 'Como has retocado la hoja, los bloques se quedan donde están. «Volver a la hoja original», junto a la hoja, los coloca como en la elegida y quita recuadros y colores.',
+    kept: 'Como has colocado cosas a mano, los bloques se quedan donde están. «Volver a la hoja original», junto a la hoja, los coloca como en la elegida y quita recuadros y colores.',
     sample: {
       headline: 'Ingeniera de telecomunicación',
       city: 'Girona',

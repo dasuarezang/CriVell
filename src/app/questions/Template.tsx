@@ -51,7 +51,7 @@ export function Template({ project, update, onFile }: QuestionProps) {
         ))}
       </div>
       <p className="m-0 text-sm">{t('template.change')}</p>
-      {(project.layout.blocks.length > 0 || project.layout.photo.position) && (
+      {(project.layout.blocks.some((b) => !b.auto) || project.layout.photo.position) && (
         <p className="m-0 text-sm">{t('template.kept')}</p>
       )}
       {onFile && <OpenButton onFile={onFile} />}

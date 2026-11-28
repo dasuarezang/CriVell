@@ -1,7 +1,7 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { App } from '../../src/app/App'
-import { setBlockStyle } from '../../src/editor/blocks'
+import { moveBlock, setBlockStyle } from '../../src/editor/blocks'
 import { measure } from '../../src/render/measure'
 import { setLang } from '../../src/i18n'
 import { createProjectStore } from '../../src/store/projectStore'
@@ -115,10 +115,12 @@ it('el color por defecto del bloque se llama según la hoja', async () => {
   expect(screen.getByRole('button', { name: 'El de la hoja' })).toBeInTheDocument()
 })
 
-it('si has retocado la hoja, avisa de que los bloques no se recolocan', async () => {
+it('si has colocado algo a mano, avisa de que los bloques no se recolocan', async () => {
   const { store } = await renderLoaded(saved())
   await go('template')
   expect(screen.queryByText(/se quedan donde están/)).not.toBeInTheDocument()
   store.getState().update((p) => setBlockStyle(p, measure, 'summary', { frame: true }))
+  expect(screen.queryByText(/se quedan donde están/)).not.toBeInTheDocument()
+  store.getState().update((p) => moveBlock(p, measure, 'summary', { page: 0, col: 0, y: 200 }))
   expect(await screen.findByText(/se quedan donde están/)).toBeInTheDocument()
 })

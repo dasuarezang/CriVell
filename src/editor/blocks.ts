@@ -27,7 +27,7 @@ function materialize(project: Project, measure: Measure): { blocks: Block[]; pag
   for (const placed of pages.flat())
     if (!shown.has(placed.id)) shown.set(placed.id, { page: placed.page, y: placed.y })
 
-  const own = new Set(project.layout.blocks.map((b) => b.id))
+  const own = new Set(project.layout.blocks.filter((b) => !b.auto).map((b) => b.id))
   const blocks = effectiveBlocks(project)
     .filter((b) => own.has(b.id) || shown.has(b.id))
     .map((block) => {
@@ -103,12 +103,32 @@ export const resizeBlock = (
     return { span: clamp(Math.round(col) + 1 - block.col, MIN_SPAN, COLUMNS - block.col) }
   })
 
-export const setBlockStyle = (
+const isPlain = ({ frame, titleAlign, accent }: Block['style']) =>
+  !frame && titleAlign === 'left' && accent === null
+
+/**
+ * Retocar el aspecto no mueve nada: mientras no se haya colocado nada a mano, solo se guarda el
+ * estilo y la posición la sigue poniendo la plantilla.
+ */
+export function setBlockStyle(
   project: Project,
   measure: Measure,
   id: string,
   patch: Partial<Block['style']>,
-) => change(project, measure, id, (block) => ({ style: { ...block.style, ...patch } }))
+): Project {
+  const { blocks } = project.layout
+  if (blocks.some((b) => !b.auto))
+    return change(project, measure, id, (block) => ({ style: { ...block.style, ...patch } }))
+  const block = effectiveBlocks(project).find((b) => b.id === id)
+  if (!block) return project
+  const style = { ...block.style, ...patch }
+  if (JSON.stringify(style) === JSON.stringify(block.style)) return project
+  const others = blocks.filter((b) => b.id !== id)
+  return withBlocks(
+    project,
+    isPlain(style) ? others : [...others, { ...block, y: 0, auto: true, style }],
+  )
+}
 
 export const entryBlockId = (sectionId: string, entryId: string) => `${sectionId}:${entryId}`
 

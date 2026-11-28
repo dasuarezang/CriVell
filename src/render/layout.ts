@@ -81,7 +81,8 @@ const PAD = 2
 
 /** Los bloques de la persona más los que aún no ha tocado. */
 export function effectiveBlocks(project: Project): Block[] {
-  const own = project.layout.blocks
+  const own = project.layout.blocks.filter((b) => !b.auto)
+  const styles = new Map(project.layout.blocks.map((b) => [b.id, b.style]))
   const theme = themeOf(project.template)
   const have = new Set(own.map((b) => b.id))
   const page = Math.max(0, ...own.map((b) => b.page))
@@ -95,7 +96,7 @@ export function effectiveBlocks(project: Project): Block[] {
       page,
       ...theme.column(id),
       y,
-      style: { frame: false, titleAlign: 'left', accent: null },
+      style: styles.get(id) ?? { frame: false, titleAlign: 'left', accent: null },
     }))
   return [...own, ...missing]
 }

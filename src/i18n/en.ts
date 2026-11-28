@@ -163,7 +163,7 @@ export const en: Dictionary = {
     modern: { name: 'Modern', hint: 'Two columns, to hand to a person.' },
     art: { name: 'Notebook', hint: 'Handmade, for when you want something different.' },
     change: 'You can switch sheets whenever you like: what you write stays.',
-    kept: 'Since you have adjusted the sheet, blocks stay where they are. “Back to the original page”, next to the sheet, places them as in the chosen one and removes frames and colours.',
+    kept: 'Since you have placed things by hand, blocks stay where they are. “Back to the original page”, next to the sheet, places them as in the chosen one and removes frames and colours.',
     sample: {
       headline: 'Telecommunications engineer',
       city: 'Girona',
