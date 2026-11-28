@@ -98,6 +98,10 @@ export function escapeTex(value: string, missing: Set<string>): string {
   function one(char: string, i: number) {
     // dos guiones seguidos se juntarían en una raya
     if (char === '-' && chars[i + 1] === '-') return '-{}'
+    // y estas parejas, en un signo distinto del escrito: ¡ ¿ „ ”
+    if ((char === '!' || char === '?') && chars[i + 1] === '‘') return `${char}{}`
+    if (char === ',' && chars[i + 1] === ',') return ',{}'
+    if (char === "'" && (chars[i + 1] === "'" || chars[i + 1] === '’')) return "'{}"
     if (Object.hasOwn(ESCAPES, char)) return ESCAPES[char]
     if (PLAIN.test(char)) return char
     missing.add(char)

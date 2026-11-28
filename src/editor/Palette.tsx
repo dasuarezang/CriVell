@@ -1,4 +1,4 @@
-import { useState, type ChangeEvent, type ReactNode } from 'react'
+import { useState, type ChangeEvent, type KeyboardEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button, PencilCheck } from '../design'
 import { removePage, setBackground } from '../model/decor'
@@ -158,6 +158,14 @@ export function Palette({ project, update, tool, setTool, ...props }: Props) {
     setOpen(shown === category ? null : category)
     props.onCategory()
   }
+  const arrows = (event: KeyboardEvent<HTMLDivElement>) => {
+    const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key]
+    if (!step) return
+    event.preventDefault()
+    const buttons = [...event.currentTarget.querySelectorAll('button')]
+    const from = buttons.indexOf(event.target as HTMLButtonElement)
+    buttons[(from + step + buttons.length) % buttons.length]?.focus()
+  }
   const pen = (kind: 'pencil' | 'pen' | 'marker', c = color, size = thickness) => {
     // el resaltador empieza en amarillo: es lo que se espera
     const ink = kind === 'marker' && c === '#2b4c9b' ? '#ffe45c' : c
@@ -167,7 +175,12 @@ export function Palette({ project, update, tool, setTool, ...props }: Props) {
 
   return (
     <div className="flex flex-col gap-3">
-      <div role="toolbar" aria-label={t('palette.label')} className="flex justify-between gap-1">
+      <div
+        role="toolbar"
+        aria-label={t('palette.label')}
+        onKeyDown={arrows}
+        className="flex justify-between gap-1"
+      >
         {CATEGORIES.map((category) => (
           <button
             key={category}

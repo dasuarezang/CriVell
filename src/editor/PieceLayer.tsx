@@ -78,7 +78,7 @@ export function PieceLayer({ page, pieces, update, magnet, ...props }: Props) {
       ArrowDown: [0, step],
     }
     const turn = { r: 5, R: -5 }[event.key]
-    const grow = { '+': 1, '-': -1 }[event.key]
+    const grow = { '+': 1, '=': 1, '-': -1 }[event.key]
     const to = moves[event.key]
     if (to)
       update(
@@ -87,7 +87,10 @@ export function PieceLayer({ page, pieces, update, magnet, ...props }: Props) {
       )
     else if (turn)
       update(
-        (p) => updatePiece(p, piece.id, { rotation: ((piece.rotation + turn + 180) % 360) - 180 }),
+        (p) =>
+          updatePiece(p, piece.id, {
+            rotation: ((((piece.rotation + turn + 180) % 360) + 360) % 360) - 180,
+          }),
         `piece.${piece.id}.turn`,
       )
     else if (grow)

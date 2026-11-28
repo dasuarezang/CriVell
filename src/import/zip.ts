@@ -19,6 +19,13 @@ export function zipEntries(bytes: Uint8Array): Entry[] {
   if (count > MAX_ENTRIES) throw new TooBig()
   let at = view.getUint32(end + 16, true)
   const decoder = new TextDecoder()
+  // el límite es para todo el zip: muchas partes grandes también agotarían la memoria
+  let left = MAX_UNPACKED
+  const counted = (data: Uint8Array) => {
+    left -= data.length
+    if (left < 0) throw new TooBig()
+    return data
+  }
 
   return Array.from({ length: count }, () => {
     if (view.getUint32(at, true) !== 0x02014b50) throw new Error('zip dañado')
@@ -34,10 +41,9 @@ export function zipEntries(bytes: Uint8Array): Entry[] {
         const start =
           local + 30 + view.getUint16(local + 26, true) + view.getUint16(local + 28, true)
         const data = bytes.subarray(start, start + size)
-        if (method === 8) return inflate(data, 'deflate-raw')
+        if (method === 8) return counted(await inflate(data, 'deflate-raw'))
         if (method !== 0) throw new Error('compresión desconocida')
-        if (data.length > MAX_UNPACKED) throw new TooBig()
-        return data
+        return counted(data)
       },
     }
   })

@@ -21,7 +21,14 @@ export function TryDialog({ project, warnings, onClose }: Props) {
   useEffect(() => {
     const before = document.activeElement as HTMLElement | null
     close.current?.querySelector('button')?.focus()
-    const onKey = (event: KeyboardEvent) => event.key === 'Escape' && onClose()
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose()
+      // solo hay un mando: el tabulador no se va a lo de detrás
+      else if (event.key === 'Tab') {
+        event.preventDefault()
+        close.current?.querySelector('button')?.focus()
+      }
+    }
     window.addEventListener('keydown', onKey)
     return () => {
       window.removeEventListener('keydown', onKey)
