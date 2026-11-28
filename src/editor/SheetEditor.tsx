@@ -27,6 +27,7 @@ import { movePhoto, resetLayout } from './blocks'
 import { Guides } from './Guides'
 import { inParallel } from './parallel'
 import { useDrag } from './useDrag'
+import { useTurn } from './useTurn'
 
 function screenOf(sectionId: string) {
   if (sectionId === 'header') return 'name'
@@ -59,6 +60,7 @@ export function SheetEditor({ store, onEdit }: Props) {
   const [activePage, setActivePage] = useState(0)
   // a dónde debe ir el foco cuando se vuelva a pintar
   const focusNext = useRef<string | null>(null)
+  const turning = useTurn<HTMLDivElement>(`${project.template} ${project.layout.artStyle}`)
   const help = useId()
   const pieceHelp = useId()
   const photoHelp = useId()
@@ -170,64 +172,66 @@ export function SheetEditor({ store, onEdit }: Props) {
         {message}
       </p>
 
-      <SheetView
-        project={shownProject}
-        label={t('sheet.label')}
-        overlay={(blocks, page) => (
-          <>
-            {drag && (
-              <Guides
-                guides={drag.to.page === page ? drag.guides : []}
-                ghost={blocks.filter((b) => b.id === drag.id)}
-              />
-            )}
-            {ready &&
-              [...blocks]
-                .sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0))
-                .map((block) => (
-                  <BlockOverlay
-                    key={block.id}
-                    block={block}
-                    label={t('editor.block', { name: nameOf(block.id) })}
-                    describedBy={help}
-                    selected={selected === block.id}
-                    onSelect={() => setSelected(block.id)}
-                    onEdit={() => onEdit(screenOf(block.sectionId))}
-                    onPointerDown={onPointerDown}
-                    onKeyDown={onKeyDown}
-                    onBlur={onBlur}
-                  />
-                ))}
-            {ready && (
-              <PieceLayer
-                page={page}
-                pieces={view.pieces}
-                nameOf={pieceName}
-                selected={selected}
-                onSelect={setSelected}
-                update={change}
-                magnet={magnet}
-                describedBy={pieceHelp}
-                onRemoved={removed}
-              />
-            )}
-            {ready && tool && (
-              <Surface page={page} tool={tool} pieces={view.pieces} update={change} />
-            )}
-            {ready && photoShown?.page === page && (
-              <PhotoOverlay
-                photo={photoShown}
-                describedBy={photoHelp}
-                selected={selected === 'photo'}
-                onSelect={() => setSelected('photo')}
-                onEdit={() => onEdit('photo')}
-                onPreview={setPhotoDraft}
-                onMove={movePhotoTo}
-              />
-            )}
-          </>
-        )}
-      />
+      <div ref={turning} className="origin-left">
+        <SheetView
+          project={shownProject}
+          label={t('sheet.label')}
+          overlay={(blocks, page) => (
+            <>
+              {drag && (
+                <Guides
+                  guides={drag.to.page === page ? drag.guides : []}
+                  ghost={blocks.filter((b) => b.id === drag.id)}
+                />
+              )}
+              {ready &&
+                [...blocks]
+                  .sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0))
+                  .map((block) => (
+                    <BlockOverlay
+                      key={block.id}
+                      block={block}
+                      label={t('editor.block', { name: nameOf(block.id) })}
+                      describedBy={help}
+                      selected={selected === block.id}
+                      onSelect={() => setSelected(block.id)}
+                      onEdit={() => onEdit(screenOf(block.sectionId))}
+                      onPointerDown={onPointerDown}
+                      onKeyDown={onKeyDown}
+                      onBlur={onBlur}
+                    />
+                  ))}
+              {ready && (
+                <PieceLayer
+                  page={page}
+                  pieces={view.pieces}
+                  nameOf={pieceName}
+                  selected={selected}
+                  onSelect={setSelected}
+                  update={change}
+                  magnet={magnet}
+                  describedBy={pieceHelp}
+                  onRemoved={removed}
+                />
+              )}
+              {ready && tool && (
+                <Surface page={page} tool={tool} pieces={view.pieces} update={change} />
+              )}
+              {ready && photoShown?.page === page && (
+                <PhotoOverlay
+                  photo={photoShown}
+                  describedBy={photoHelp}
+                  selected={selected === 'photo'}
+                  onSelect={() => setSelected('photo')}
+                  onEdit={() => onEdit('photo')}
+                  onPreview={setPhotoDraft}
+                  onMove={movePhotoTo}
+                />
+              )}
+            </>
+          )}
+        />
+      </div>
 
       {trying && <TryDialog project={project} warnings={warnings} onClose={stopTrying} />}
 

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button, PencilCheck, TextField } from '../../design'
+import { Mascot } from '../../design/Mascot'
 import { setHeader } from '../../model/operations'
 import { chooseProfile, setPack, soundsTelecom } from '../../model/packs'
 import type { QuestionProps } from './types'
@@ -49,9 +50,12 @@ export function Start({ project, update, next }: QuestionProps) {
         placeholder={t('start.otherExample')}
         onEnter={startOther}
       />
-      <Button variant="secondary" className="self-start" onClick={startOther}>
-        {t('start.go')}
-      </Button>
+      <div className="flex items-end justify-between gap-3">
+        <Button variant="secondary" onClick={startOther}>
+          {t('start.go')}
+        </Button>
+        <Mascot name="pencil" className="h-24" />
+      </div>
     </>
   )
 }

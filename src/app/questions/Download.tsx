@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '../../design'
+import { Mascot } from '../../design/Mascot'
 import { downloadBackup, downloadDocx, downloadPdf, downloadTex } from '../../export/download'
 import { DownloadButton } from '../../export/DownloadButton'
 import { OverleafButton } from '../../export/OverleafButton'
@@ -36,7 +37,10 @@ export function Download({ project }: QuestionProps) {
 
   return (
     <>
-      <p className="m-0">{t('download.pages', { count: pages })}</p>
+      <div className="flex items-end justify-between gap-3">
+        <p className="m-0">{t('download.pages', { count: pages })}</p>
+        <Mascot name="bear" className="h-24 shrink-0" />
+      </div>
       {project.template === 'word' && pages > 1 && (
         <p className="m-0 text-sm">{t('download.onePage')}</p>
       )}
