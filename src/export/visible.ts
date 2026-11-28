@@ -2,6 +2,7 @@ import type { Project, Section } from '../model/schema'
 import { blockLines } from '../render/content'
 import { MIN_MARGIN, PAGE } from '../render/grid'
 import { measure } from '../render/measure'
+import { themeFor } from '../render/themes'
 
 /** Para saber si hay algo que imprimir el ancho da igual. */
 const TEXT_WIDTH = PAGE.width - 2 * MIN_MARGIN
@@ -12,7 +13,8 @@ type Period = { start: string; end: string; text: string }
 const period = (value: Period): Period =>
   value.text.trim() ? { start: '', end: '', text: value.text } : value
 
-function shown(section: Section): Section | null {
+function shown(section: Section, logos: boolean): Section | null {
+  const kept = (logo: string | null) => (logos ? logo : null)
   const { id, visible } = section
   if (!visible) {
     // los de serie se quedan vacíos para poder volver a usarlos; los propios desaparecen
@@ -29,7 +31,7 @@ function shown(section: Section): Section | null {
         ...section,
         entries: section.entries.map((e) => ({
           ...e,
-          logo: null,
+          logo: kept(e.logo),
           roles: e.roles.map((r) => ({ ...r, period: period(r.period) })),
           quote: e.quote?.text.trim() ? e.quote : null,
         })),
@@ -37,7 +39,11 @@ function shown(section: Section): Section | null {
     case 'education':
       return {
         ...section,
-        entries: section.entries.map((e) => ({ ...e, logo: null, period: period(e.period) })),
+        entries: section.entries.map((e) => ({
+          ...e,
+          logo: kept(e.logo),
+          period: period(e.period),
+        })),
       }
     case 'projects':
       return {
@@ -45,7 +51,7 @@ function shown(section: Section): Section | null {
         entries: section.entries.map((e) => ({ ...e, period: period(e.period) })),
       }
     case 'certifications':
-      return { ...section, entries: section.entries.map((e) => ({ ...e, logo: null })) }
+      return { ...section, entries: section.entries.map((e) => ({ ...e, logo: kept(e.logo) })) }
     default:
       return section
   }
@@ -54,7 +60,7 @@ function shown(section: Section): Section | null {
 /** El mismo CV sin nada que no salga en la hoja: es lo que puede viajar a una empresa. */
 export function onlyVisible(project: Project): Project {
   const sections = project.sections.flatMap((section) => {
-    const kept = shown(section)
+    const kept = shown(section, themeFor(project).logos)
     if (!kept) return []
     // el título solo se imprime si debajo hay algo: lo decide quien dibuja la hoja
     const printed = blockLines(project, section.id, null, TEXT_WIDTH, measure).length > 0
@@ -70,6 +76,11 @@ export function onlyVisible(project: Project): Project {
     asset ? photo.assetId : null,
     background.assetId,
     ...pieces.map((d) => (d.kind === 'image' ? d.assetId : null)),
+    ...sections.flatMap((section) =>
+      section.visible && section.kind !== 'summary'
+        ? section.entries.map((e) => ('logo' in e ? e.logo : null))
+        : [],
+    ),
   ]
   const assets = Object.fromEntries(
     used.flatMap((id) => (id && project.assets[id] ? [[id, project.assets[id]]] : [])),

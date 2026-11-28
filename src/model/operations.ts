@@ -124,6 +124,31 @@ export const moveEntry = (project: Project, sectionId: string, from: number, to:
     return next
   })
 
+/** Quita las imágenes que ya no usa nadie. */
+function prune(project: Project): Project {
+  const { photo, background, decor } = project.layout
+  const used = new Set([photo.assetId, background.assetId])
+  for (const d of decor) if (d.kind === 'image') used.add(d.assetId)
+  for (const s of project.sections)
+    if (s.kind !== 'summary') for (const e of s.entries) if ('logo' in e) used.add(e.logo)
+  const entries = Object.entries(project.assets)
+  const kept = entries.filter(([id]) => used.has(id))
+  return kept.length === entries.length ? project : { ...project, assets: Object.fromEntries(kept) }
+}
+
+/** Pone, cambia o quita el logotipo de una entrada. */
+export function setEntryLogo(
+  project: Project,
+  sectionId: string,
+  entryId: string,
+  asset: Project['assets'][string] | null,
+): Project {
+  const assetId = asset ? newId() : null
+  const next = updateEntry(project, sectionId, entryId, { logo: assetId })
+  if (next === project) return project
+  return prune(asset ? { ...next, assets: { ...next.assets, [assetId!]: asset } } : next)
+}
+
 export function removeEntry(project: Project, sectionId: string, entryId: string): Project {
   const next = mapEntries(project, sectionId, (entries) =>
     entries.some((e) => e.id === entryId) ? entries.filter((e) => e.id !== entryId) : entries,
@@ -132,7 +157,7 @@ export function removeEntry(project: Project, sectionId: string, entryId: string
   const blocks = next.layout.blocks.filter(
     (b) => !(b.sectionId === sectionId && b.entryId === entryId),
   )
-  return { ...next, layout: { ...next.layout, blocks } }
+  return prune({ ...next, layout: { ...next.layout, blocks } })
 }
 
 export function addCustomSection(project: Project): { project: Project; sectionId: string } {

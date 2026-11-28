@@ -165,6 +165,12 @@ export const es = {
     change: 'Puedes cambiar de hoja cuando quieras: lo que escribas se queda.',
     kept: 'Como has colocado cosas a mano, los bloques se quedan donde están. «Volver a la hoja original», junto a la hoja, los coloca como en la elegida y quita recuadros, colores, dibujos, pegatinas, fondo y hojas añadidas.',
   },
+  logo: {
+    choose: 'Añadir logotipo (opcional)',
+    change: 'Cambiar el logotipo',
+    remove: 'Quitar el logotipo',
+    where: 'Se ve en las hojas Moderna y Cuaderno.',
+  },
   photo: {
     optional: 'Es opcional. Se queda en este navegador.',
     choose: 'Elegir una foto',

@@ -5,7 +5,7 @@ import type { Section as SectionData } from '../../model/schema'
 import { EntryList } from './EntryList'
 import type { QuestionProps } from './types'
 
-export function Section({ section, update }: QuestionProps & { section: SectionData }) {
+export function Section({ project, section, update }: QuestionProps & { section: SectionData }) {
   const { t } = useTranslation()
 
   return (
@@ -19,7 +19,9 @@ export function Section({ section, update }: QuestionProps & { section: SectionD
           }
         />
       )}
-      {section.kind !== 'summary' && <EntryList section={section} update={update} />}
+      {section.kind !== 'summary' && (
+        <EntryList project={project} section={section} update={update} />
+      )}
     </>
   )
 }

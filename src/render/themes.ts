@@ -22,6 +22,8 @@ export type Theme = {
   bullet: 'dot' | 'square'
   /** Habilidades y etiquetas en casillas. */
   chips: { fill: string | null; line: string | null; text: string } | null
+  /** Logotipos junto a las entradas: las hojas que leen los filtros no llevan. */
+  logos: boolean
   /** Columna fija para el nombre de cada grupo de habilidades, en milímetros. */
   labelColumn: number
   header: {
@@ -57,6 +59,7 @@ const CLASSIC: Theme = {
   bullet: 'dot',
   chips: null,
   labelColumn: 0,
+  logos: false,
   header: {
     band: null,
     name: '#1a1a1a',
@@ -101,6 +104,7 @@ const SIDEBAR_EDGE = columnX(4) + 4
 
 const MODERN: Theme = {
   ...CLASSIC,
+  logos: true,
   body: 'clear',
   bold: 'clearBold',
   italic: 'clearItalic',
@@ -142,6 +146,7 @@ function notebook(): Item[] {
 
 const NOTEBOOK: Theme = {
   ...CLASSIC,
+  logos: true,
   body: 'clear',
   bold: 'clearBold',
   italic: 'clearItalic',
@@ -170,6 +175,7 @@ const NOTEBOOK: Theme = {
 /** Folio mecanografiado: una sola letra y la cinta roja para lo que destaca. */
 const TYPEWRITER: Theme = {
   ...CLASSIC,
+  logos: true,
   body: 'type',
   bold: 'typeBold',
   italic: 'typeItalic',

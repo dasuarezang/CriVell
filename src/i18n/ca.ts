@@ -167,6 +167,12 @@ export const ca: Dictionary = {
     change: 'Pots canviar de full quan vulguis: el que escriguis es queda.',
     kept: 'Com que has col·locat coses a mà, els blocs es queden on són. «Tornar al full original», al costat del full, els col·loca com en el triat i treu requadres, colors, dibuixos, adhesius, fons i fulls afegits.',
   },
+  logo: {
+    choose: 'Afegir logotip (opcional)',
+    change: 'Canviar el logotip',
+    remove: 'Treure el logotip',
+    where: 'Es veu als fulls Modern i Quadern.',
+  },
   photo: {
     optional: 'És opcional. Es queda en aquest navegador.',
     choose: 'Triar una foto',

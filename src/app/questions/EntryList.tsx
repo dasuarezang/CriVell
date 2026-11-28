@@ -79,11 +79,11 @@ function Row({
   )
 }
 
-type ListProps = Pick<QuestionProps, 'update'> & {
+type ListProps = Pick<QuestionProps, 'project' | 'update'> & {
   section: Exclude<Section, { kind: 'summary' }>
 }
 
-export function EntryList({ section, update }: ListProps) {
+export function EntryList({ project, section, update }: ListProps) {
   const { t } = useTranslation()
   const kind: EntryKind = section.kind
   const entries = section.entries as Entry[]
@@ -174,7 +174,13 @@ export function EntryList({ section, update }: ListProps) {
                   }
                 >
                   {open === entry.id && (
-                    <EntryForm update={update} sectionId={section.id} kind={kind} entry={entry} />
+                    <EntryForm
+                      project={project}
+                      update={update}
+                      sectionId={section.id}
+                      kind={kind}
+                      entry={entry}
+                    />
                   )}
                 </Row>
               )

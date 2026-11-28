@@ -1,10 +1,11 @@
 import type { KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button, TextField } from '../../design'
-import { emptyRole, updateEntry } from '../../model/operations'
+import { emptyRole, setEntryLogo, updateEntry } from '../../model/operations'
 import type { Section } from '../../model/schema'
 import { FIELDS, type EntryKind, type Field } from './fields'
 import { ListField } from './ListField'
+import { LogoField } from './LogoField'
 import { DateField, PeriodField } from './PeriodField'
 import type { QuestionProps } from './types'
 
@@ -117,13 +118,13 @@ function QuoteFields({
   )
 }
 
-type FormProps = Pick<QuestionProps, 'update'> & {
+type FormProps = Pick<QuestionProps, 'project' | 'update'> & {
   sectionId: string
   kind: EntryKind
   entry: Entry
 }
 
-export function EntryForm({ update, sectionId, kind, entry }: FormProps) {
+export function EntryForm({ project, update, sectionId, kind, entry }: FormProps) {
   const { t, i18n } = useTranslation()
   const set = (field: string, value: unknown, key?: string) =>
     update(
@@ -198,6 +199,12 @@ export function EntryForm({ update, sectionId, kind, entry }: FormProps) {
   return (
     <div role="presentation" onKeyDown={enterGoesDown} className="flex flex-col gap-4">
       {FIELDS[kind].map(control)}
+      {'logo' in entry && (
+        <LogoField
+          asset={project.assets[(entry.logo as string | null) ?? '']}
+          onChange={(asset) => update((p) => setEntryLogo(p, sectionId, entry.id, asset))}
+        />
+      )}
     </div>
   )
 }

@@ -167,6 +167,12 @@ export const en: Dictionary = {
     change: 'You can switch sheets whenever you like: what you write stays.',
     kept: 'Since you have placed things by hand, blocks stay where they are. “Back to the original page”, next to the sheet, places them as in the chosen one and removes frames, colours, drawings, stickers, the background and added pages.',
   },
+  logo: {
+    choose: 'Add a logo (optional)',
+    change: 'Change the logo',
+    remove: 'Remove the logo',
+    where: 'It shows on the Modern and Notebook pages.',
+  },
   photo: {
     optional: 'It is optional. It stays in this browser.',
     choose: 'Choose a photo',

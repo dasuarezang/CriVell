@@ -1,6 +1,7 @@
 import { cvText } from '../i18n/cv'
 import type { Block, Project, Section } from '../model/schema'
 import { PT_TO_MM, sanitize, type FontName, type Measure } from './measure'
+import { jpegSize } from './photo'
 import { themeFor, type Theme } from './themes'
 import { outline, type Item, type Line } from './types'
 import { wrap } from './wrap'
@@ -8,6 +9,9 @@ import { wrap } from './wrap'
 const INDENT = 4
 const GAP = 2
 const CHIP_PAD = 1.5
+/** Los logotipos caben en un cuadrado de este lado, en milímetros. */
+const LOGO = 9
+const LOGO_AIR = 2.5
 const MARK = '#ffe45c'
 const TRAIL = '#d9e4f2'
 
@@ -39,7 +43,8 @@ type Role = 'regular' | 'bold' | 'italic' | 'name' | 'title'
 type Style = { font?: Role; size?: number; color?: string; indent?: number; url?: string }
 
 /** Escribe filas dentro de un ancho, con la letra y los colores de la plantilla. */
-function writer(width: number, measure: Measure, theme: Theme) {
+function writer(full: number, measure: Measure, theme: Theme, assets: Project['assets'] = {}) {
+  let width = full
   const lines: Line[] = []
   const BODY = theme.size.body
   const faces: Record<Role, FontName> = {
@@ -262,7 +267,32 @@ function writer(width: number, measure: Measure, theme: Theme) {
 
   const gap = () => void lines.push({ height: GAP, items: [] })
 
-  return { lines, theme, text, dated, bullets, labelled, chips, title, center, gap }
+  /** Escribe lo que venga dejando sitio a la izquierda para el logotipo de la entrada. */
+  function logo(assetId: string | null, write: () => void) {
+    const asset = theme.logos && assetId ? assets[assetId] : undefined
+    const size = asset && jpegSize(asset.data)
+    if (!assetId || !size) return write()
+    const scale = LOGO / Math.max(size.width, size.height)
+    const [w, h] = [size.width * scale, size.height * scale]
+    const room = LOGO + LOGO_AIR
+    const from = lines.length
+    width -= room
+    write()
+    width += room
+    const written = lines.slice(from)
+    const first = written[0]
+    if (!first) return
+    for (const line of written)
+      line.items = line.items.map((i) =>
+        i.kind === 'line' ? { ...i, x1: i.x1 + room, x2: i.x2 + room } : { ...i, x: i.x + room },
+      )
+    first.items.push({ kind: 'image', x: 0, y: 0.5, w, h, assetId })
+    // la fila de abajo no puede subirse encima del logotipo
+    const tall = written.reduce((sum, line) => sum + line.height, 0)
+    if (tall < h + 1) lines.push({ height: h + 1 - tall, items: [] })
+  }
+
+  return { lines, theme, text, dated, bullets, labelled, chips, title, center, gap, logo }
 }
 
 type Writer = ReturnType<typeof writer>
@@ -271,7 +301,7 @@ type Writer = ReturnType<typeof writer>
 export type ContentWriter = Pick<
   Writer,
   'theme' | 'text' | 'dated' | 'bullets' | 'labelled' | 'chips' | 'gap'
-> & { lines: unknown[] }
+> & { lines: unknown[]; logo?: Writer['logo'] }
 
 function position(w: ContentWriter, e: Position, language: Language) {
   w.text(present([e.organization, e.location]).join(', '), { font: 'bold' })
@@ -294,16 +324,22 @@ function writeEntry(w: ContentWriter, section: Section, id: string, language: La
     case 'experience':
     case 'volunteering': {
       const e = find(section.entries)
-      if (e) position(w, e, language)
+      if (!e) return
+      if (w.logo) w.logo(e.logo, () => position(w, e, language))
+      else position(w, e, language)
       return
     }
     case 'education': {
       const e = find(section.entries)
       if (!e) return
-      w.dated(e.degree, formatPeriod(e.period, language))
-      w.text(e.school)
-      w.text(e.details)
-      w.bullets(e.highlights)
+      const write = () => {
+        w.dated(e.degree, formatPeriod(e.period, language))
+        w.text(e.school)
+        w.text(e.details)
+        w.bullets(e.highlights)
+      }
+      if (w.logo) w.logo(e.logo, write)
+      else write()
       return
     }
     case 'projects': {
@@ -332,8 +368,12 @@ function writeEntry(w: ContentWriter, section: Section, id: string, language: La
     case 'certifications': {
       const e = find(section.entries)
       if (!e) return
-      w.dated(e.title, formatDate(e.date, language))
-      w.text(e.issuer)
+      const write = () => {
+        w.dated(e.title, formatDate(e.date, language))
+        w.text(e.issuer)
+      }
+      if (w.logo) w.logo(e.logo, write)
+      else write()
       return
     }
     case 'publications': {
@@ -432,7 +472,7 @@ export function blockLines(
   const section = project.sections.find((s) => s.id === sectionId)
   if (!section) return []
 
-  const body = writer(width, measure, theme)
+  const body = writer(width, measure, theme, project.assets)
   writeBody(body, project, section, entryId)
   if (body.lines.length === 0 || entryId) return body.lines
 

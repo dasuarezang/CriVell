@@ -208,7 +208,11 @@ export async function buildPdf(
   }
   // cada imagen se guarda una vez aunque se use en varias hojas
   const images = new Map<string, PDFImage>()
-  const wanted = [...layout.backgrounds.flat(), ...layout.pieces.flatMap((piece) => piece.items)]
+  const wanted = [
+    ...layout.backgrounds.flat(),
+    ...layout.pages.flat().flatMap((block) => block.items),
+    ...layout.pieces.flatMap((piece) => piece.items),
+  ]
   for (const item of wanted)
     if (item.kind === 'image' && !images.has(item.assetId)) {
       const source = project.assets[item.assetId]
