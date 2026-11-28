@@ -1,18 +1,20 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Button, TextField } from '../../design'
-import { setCvType, setHeader } from '../../model/operations'
+import { Button, PencilCheck, TextField } from '../../design'
+import { setHeader } from '../../model/operations'
+import { chooseProfile, setPack, soundsTelecom } from '../../model/packs'
 import type { QuestionProps } from './types'
 
 const PROFILES = ['student', 'phd', 'industry', 'faculty'] as const
 
-export function Start({ update, next }: QuestionProps) {
+export function Start({ project, update, next }: QuestionProps) {
   const { t } = useTranslation()
   const [other, setOther] = useState('')
 
   const startOther = () => {
     update((p) => {
-      const typed = setCvType(p, 'general')
+      const sector = soundsTelecom(other) ? setPack(p, 'telecom') : p
+      const typed = chooseProfile(sector, 'general')
       return other.trim() ? setHeader(typed, { headline: other.trim() }) : typed
     })
     next()
@@ -20,6 +22,11 @@ export function Start({ update, next }: QuestionProps) {
 
   return (
     <>
+      <PencilCheck
+        label={t('start.telecom')}
+        checked={project.pack === 'telecom'}
+        onChange={(on) => update((p) => setPack(p, on ? 'telecom' : 'generic'))}
+      />
       <div className="flex flex-col gap-3">
         {PROFILES.map((profile) => (
           <Button
@@ -27,7 +34,7 @@ export function Start({ update, next }: QuestionProps) {
             variant="secondary"
             className="text-left"
             onClick={() => {
-              update((p) => setCvType(p, profile))
+              update((p) => chooseProfile(p, profile))
               next()
             }}
           >

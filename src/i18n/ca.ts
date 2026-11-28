@@ -413,7 +413,9 @@ export const ca: Dictionary = {
     awards: 'T’han donat algun premi?',
     custom: 'El teu apartat',
   },
+  tips: { example: 'Per exemple:' },
   start: {
+    telecom: 'Soc de telecomunicacions o electrònica',
     student: 'Estudio un grau o un màster',
     phd: 'Faig un doctorat',
     industry: 'Treballo o busco feina',

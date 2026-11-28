@@ -1,0 +1,151 @@
+{
+  "id": "generic",
+  "sections": [],
+  "advice": {
+    "headline": {
+      "tip": {
+        "es": "Qué eres y qué buscas, en una frase.",
+        "ca": "Què ets i què busques, en una frase.",
+        "en": "What you are and what you are looking for, in one sentence."
+      },
+      "example": {
+        "es": "Estudiante de Administración. Busco prácticas de medio día.",
+        "ca": "Estudiant d'Administració. Busco pràctiques de mitja jornada.",
+        "en": "Business student looking for a part-time internship."
+      }
+    },
+    "summary": {
+      "tip": {
+        "es": "Dos o tres líneas. Di algo que se pueda comprobar.",
+        "ca": "Dues o tres línies. Digues alguna cosa que es pugui comprovar.",
+        "en": "Two or three lines. Say something that can be checked."
+      },
+      "example": {
+        "es": "Dos veranos atendiendo al público. Hablo tres idiomas y aprendo deprisa programas nuevos.",
+        "ca": "Dos estius atenent el públic. Parlo tres idiomes i aprenc de pressa programes nous.",
+        "en": "Two summers working with the public. I speak three languages and pick up new software quickly."
+      }
+    },
+    "experience": {
+      "tip": {
+        "es": "Empieza cada punto por lo que hiciste y, si puedes, pon una cifra.",
+        "ca": "Comença cada punt pel que vas fer i, si pots, posa-hi una xifra.",
+        "en": "Start each point with what you did and add a number if you can."
+      },
+      "example": {
+        "es": "Reorganicé el almacén y los pedidos salían un día antes.",
+        "ca": "Vaig reorganitzar el magatzem i les comandes sortien un dia abans.",
+        "en": "Reorganised the stockroom so orders left a day earlier."
+      }
+    },
+    "education": {
+      "tip": {
+        "es": "Primero lo más reciente. La nota, solo si te favorece.",
+        "ca": "Primer el més recent. La nota, només si t'afavoreix.",
+        "en": "Most recent first. Add your grade only if it helps you."
+      },
+      "example": {
+        "es": "Nota media 8,1. Asignaturas destacadas: Estadística, Contabilidad.",
+        "ca": "Nota mitjana 8,1. Assignatures destacades: Estadística, Comptabilitat.",
+        "en": "Average 8.1/10. Key courses: Statistics, Accounting."
+      }
+    },
+    "projects": {
+      "tip": {
+        "es": "Qué hiciste tú, con qué y qué salió.",
+        "ca": "Què vas fer tu, amb què i què en va sortir.",
+        "en": "What you did, with what, and what came out of it."
+      },
+      "example": {
+        "es": "Monté la web de la asociación y la mantengo desde hace dos años.",
+        "ca": "Vaig muntar el web de l'associació i el mantinc des de fa dos anys.",
+        "en": "Built the association's website and have maintained it for two years."
+      }
+    },
+    "skills": {
+      "tip": {
+        "es": "Agrúpalas y pon solo las que sabrías explicar en una entrevista.",
+        "ca": "Agrupa-les i posa només les que sabries explicar en una entrevista.",
+        "en": "Group them and list only what you could explain in an interview."
+      },
+      "example": {
+        "es": "Ofimática: hojas de cálculo, presentaciones.",
+        "ca": "Ofimàtica: fulls de càlcul, presentacions.",
+        "en": "Office: spreadsheets, presentations."
+      }
+    },
+    "languages": {
+      "tip": {
+        "es": "Indica el nivel con el marco europeo (A1 a C2) o di si es tu lengua.",
+        "ca": "Indica el nivell amb el marc europeu (A1 a C2) o digues si és la teva llengua.",
+        "en": "Give your level on the European scale (A1 to C2) or say it is your first language."
+      },
+      "example": {
+        "es": "Inglés: B2 (First, 2025).",
+        "ca": "Anglès: B2 (First, 2025).",
+        "en": "Spanish: B2 (DELE, 2025)."
+      }
+    },
+    "certifications": {
+      "tip": {
+        "es": "Nombre, quién lo da y cuándo.",
+        "ca": "Nom, qui el dona i quan.",
+        "en": "Name, who issued it and when."
+      },
+      "example": {
+        "es": "Carné de manipulador de alimentos, 2025.",
+        "ca": "Carnet de manipulador d'aliments, 2025.",
+        "en": "Food handler certificate, 2025."
+      }
+    },
+    "publications": {
+      "tip": {
+        "es": "Título, dónde salió y el enlace si lo hay.",
+        "ca": "Títol, on va sortir i l'enllaç si n'hi ha.",
+        "en": "Title, where it appeared and the link if there is one."
+      },
+      "example": {
+        "es": "«Riego con sensores baratos», revista del instituto, 2024.",
+        "ca": "«Reg amb sensors barats», revista de l'institut, 2024.",
+        "en": "“Watering with cheap sensors”, school journal, 2024."
+      }
+    },
+    "volunteering": {
+      "tip": {
+        "es": "Cuenta de qué te encargabas, no solo dónde estabas.",
+        "ca": "Explica de què t'encarregaves, no només on eres.",
+        "en": "Say what you were in charge of, not just where you were."
+      },
+      "example": {
+        "es": "Organicé los turnos de veinte voluntarios en el banco de alimentos.",
+        "ca": "Vaig organitzar els torns de vint voluntaris al banc d'aliments.",
+        "en": "Scheduled shifts for twenty volunteers at the food bank."
+      }
+    },
+    "awards": {
+      "tip": {
+        "es": "Di entre cuántos: da la medida del premio.",
+        "ca": "Digues entre quants: dona la mida del premi.",
+        "en": "Say out of how many: it shows what the award is worth."
+      },
+      "example": {
+        "es": "Segundo premio entre 40 equipos.",
+        "ca": "Segon premi entre 40 equips.",
+        "en": "Second prize out of 40 teams."
+      }
+    },
+    "custom": {
+      "tip": {
+        "es": "Ponle un título corto que se entienda solo.",
+        "ca": "Posa-li un títol curt que s'entengui sol.",
+        "en": "Give it a short title that makes sense on its own."
+      },
+      "example": {
+        "es": "Carné de conducir: B, con coche propio.",
+        "ca": "Carnet de conduir: B, amb cotxe propi.",
+        "en": "Driving licence: B, own car."
+      }
+    }
+  },
+  "profiles": {}
+}

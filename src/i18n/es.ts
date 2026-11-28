@@ -412,7 +412,9 @@ export const es = {
     awards: '¿Te han dado algún premio?',
     custom: 'Tu apartado',
   },
+  tips: { example: 'Por ejemplo:' },
   start: {
+    telecom: 'Soy de telecomunicaciones o electrónica',
     student: 'Estudio un grado o un máster',
     phd: 'Hago un doctorado',
     industry: 'Trabajo o busco trabajo',

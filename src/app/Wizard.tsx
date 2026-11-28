@@ -12,6 +12,7 @@ import { Sections } from './questions/Sections'
 import { Start } from './questions/Start'
 import { Summary } from './questions/Summary'
 import { Template } from './questions/Template'
+import { Tips } from './questions/Tips'
 import type { QuestionProps } from './questions/types'
 import { go, replace, useRoute } from './route'
 import { lastScreen, rememberScreen, screenList, sectionScreen } from './screens'
@@ -132,12 +133,22 @@ export function Wizard({ store, onFile }: Props) {
       <form ref={form} onSubmit={next} noValidate>
         <fieldset disabled={!ready} className="m-0 flex min-w-0 flex-col gap-6 border-0 p-0">
           <h2 tabIndex={-1} className="m-0 font-hand text-3xl leading-tight text-night">
-            {isFixed(screen) ? t(`question.${screen}`) : t(`question.${section?.kind ?? 'custom'}`)}
+            {isFixed(screen)
+              ? t(`question.${screen}`)
+              : section?.id.startsWith('pack-')
+                ? title(screen)
+                : t(`question.${section?.kind ?? 'custom'}`)}
           </h2>
 
           <div key={screen} className="flex flex-col gap-6">
             {Fixed && <Fixed {...props} />}
             {section && <Section {...props} section={section} />}
+            {(section || screen === 'headline' || screen === 'summary') && (
+              <Tips
+                project={project}
+                about={section?.id.startsWith('pack-') ? section.id : (section?.kind ?? screen)}
+              />
+            )}
           </div>
 
           <div className="flex justify-between gap-3">

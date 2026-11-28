@@ -1,5 +1,6 @@
 import { jpegSize, keepInside } from '../render/photo'
 import { newId } from './ids'
+import { retitle } from './packs'
 import type { Project, Section, SectionKind } from './schema'
 
 // Todas devuelven el mismo objeto cuando no cambian nada: así no ensucian el deshacer.
@@ -188,7 +189,7 @@ const PROFILES: Record<Project['cvType'], SectionKind[]> = {
   ],
 }
 
-const hasContent = (s: Section) =>
+export const hasContent = (s: Section) =>
   s.kind === 'summary' ? s.text.trim() !== '' : s.entries.length > 0
 
 export function setCvType(project: Project, cvType: Project['cvType']): Project {
@@ -205,7 +206,13 @@ export function setCvType(project: Project, cvType: Project['cvType']): Project 
 }
 
 export const setCvLanguage = (project: Project, cvLanguage: Project['cvLanguage']): Project =>
-  project.cvLanguage === cvLanguage ? project : { ...project, cvLanguage }
+  project.cvLanguage === cvLanguage
+    ? project
+    : {
+        ...project,
+        cvLanguage,
+        sections: retitle(project.sections, project.cvLanguage, cvLanguage),
+      }
 
 /** Cambiar de hoja no toca nada más: el contenido y lo movido siguen igual. */
 export const setTemplate = (project: Project, template: Project['template']): Project =>

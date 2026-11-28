@@ -1,0 +1,257 @@
+{
+  "id": "telecom",
+  "sections": [
+    {
+      "id": "pack-thesis",
+      "after": "education",
+      "visibleFor": ["student", "phd"],
+      "title": { "es": "TFG / TFM", "ca": "TFG / TFM", "en": "Thesis" }
+    },
+    {
+      "id": "pack-hackathons",
+      "after": "projects",
+      "visibleFor": [],
+      "title": { "es": "Hackatones", "ca": "Hackatons", "en": "Hackathons" }
+    },
+    {
+      "id": "pack-erasmus",
+      "after": "projects",
+      "visibleFor": [],
+      "title": { "es": "Erasmus", "ca": "Erasmus", "en": "Erasmus" }
+    },
+    {
+      "id": "pack-patents",
+      "after": "projects",
+      "visibleFor": [],
+      "title": { "es": "Patentes", "ca": "Patents", "en": "Patents" }
+    }
+  ],
+  "advice": {
+    "projects": {
+      "tip": {
+        "es": "Señal, radiofrecuencia, redes, electrónica o software: di qué montaste tú, con qué herramienta y qué se medía.",
+        "ca": "Senyal, radiofreqüència, xarxes, electrònica o programari: digues què vas muntar tu, amb quina eina i què es mesurava.",
+        "en": "Signals, RF, networks, electronics or software: say what you built, with which tool and what you measured."
+      },
+      "example": {
+        "es": "Implementé un filtro FIR en MATLAB para el proyecto de Señales.",
+        "ca": "Vaig implementar un filtre FIR en MATLAB per al projecte de Senyals.",
+        "en": "Implemented a FIR filter in MATLAB for the Signals course project."
+      }
+    },
+    "education": {
+      "tip": {
+        "es": "Añade como destacadas las asignaturas que tengan que ver con el puesto.",
+        "ca": "Afegeix com a destacades les assignatures que tinguin a veure amb la feina.",
+        "en": "List as highlights the courses that relate to the job."
+      },
+      "example": {
+        "es": "Asignaturas destacadas: Procesado de señal, Radiofrecuencia, Redes.",
+        "ca": "Assignatures destacades: Processament del senyal, Radiofreqüència, Xarxes.",
+        "en": "Key courses: Signal Processing, Radio Frequency, Networks."
+      }
+    },
+    "skills": {
+      "tip": {
+        "es": "Tu stack técnico por grupos: lenguajes, herramientas, instrumentos.",
+        "ca": "El teu stack tècnic per grups: llenguatges, eines, instruments.",
+        "en": "Your technical stack in groups: languages, tools, instruments."
+      },
+      "example": {
+        "es": "Laboratorio: osciloscopio, analizador de espectros, soldadura SMD.",
+        "ca": "Laboratori: oscil·loscopi, analitzador d'espectres, soldadura SMD.",
+        "en": "Lab: oscilloscope, spectrum analyser, SMD soldering."
+      }
+    },
+    "experience": {
+      "tip": {
+        "es": "En prácticas o becas, di qué quedó funcionando cuando te fuiste.",
+        "ca": "En pràctiques o beques, digues què va quedar funcionant quan vas marxar.",
+        "en": "For internships, say what was left working when you finished."
+      },
+      "example": {
+        "es": "Automaticé las copias de configuración de 30 switches con Python.",
+        "ca": "Vaig automatitzar les còpies de configuració de 30 commutadors amb Python.",
+        "en": "Automated configuration backups for 30 switches with Python."
+      }
+    },
+    "volunteering": {
+      "tip": {
+        "es": "Las asociaciones estudiantiles cuentan: di tu cargo y qué sacasteis adelante.",
+        "ca": "Les associacions d'estudiants compten: digues el teu càrrec i què vau tirar endavant.",
+        "en": "Student associations count: give your role and what you got done."
+      },
+      "example": {
+        "es": "Coordiné las charlas técnicas de la asociación: ocho en un curso.",
+        "ca": "Vaig coordinar les xerrades tècniques de l'associació: vuit en un curs.",
+        "en": "Ran the association's technical talks: eight in one year."
+      }
+    },
+    "publications": {
+      "tip": {
+        "es": "Artículos y comunicaciones a congresos, con el enlace o DOI.",
+        "ca": "Articles i comunicacions a congressos, amb l'enllaç o DOI.",
+        "en": "Papers and conference contributions, with link or DOI."
+      },
+      "example": {
+        "es": "«Antena de parche para 2,4 GHz», congreso nacional, 2025.",
+        "ca": "«Antena de pegat per a 2,4 GHz», congrés nacional, 2025.",
+        "en": "“A 2.4 GHz patch antenna”, national conference, 2025."
+      }
+    },
+    "pack-thesis": {
+      "tip": {
+        "es": "Título, qué resolviste y con qué. La nota, si es buena.",
+        "ca": "Títol, què vas resoldre i amb què. La nota, si és bona.",
+        "en": "Title, what you solved and how. Add the grade if it is good."
+      },
+      "example": {
+        "es": "TFG: receptor SDR de señales ADS-B con GNU Radio. Nota 9.",
+        "ca": "TFG: receptor SDR de senyals ADS-B amb GNU Radio. Nota 9.",
+        "en": "Bachelor thesis: SDR receiver for ADS-B signals with GNU Radio. Grade 9/10."
+      }
+    },
+    "pack-hackathons": {
+      "tip": {
+        "es": "El reto, tu parte y el resultado.",
+        "ca": "El repte, la teva part i el resultat.",
+        "en": "The challenge, your part and the result."
+      },
+      "example": {
+        "es": "Hackatón de IoT, 36 h: programé el nodo LoRa. Finalistas.",
+        "ca": "Hackató d'IoT, 36 h: vaig programar el node LoRa. Finalistes.",
+        "en": "36-hour IoT hackathon: programmed the LoRa node. Finalists."
+      }
+    },
+    "pack-erasmus": {
+      "tip": {
+        "es": "Universidad, ciudad, meses y en qué idioma estudiaste.",
+        "ca": "Universitat, ciutat, mesos i en quin idioma vas estudiar.",
+        "en": "University, city, months and the language you studied in."
+      },
+      "example": {
+        "es": "Un semestre en Turín, con las clases en inglés.",
+        "ca": "Un semestre a Torí, amb les classes en anglès.",
+        "en": "One semester in Turin, taught in English."
+      }
+    },
+    "pack-patents": {
+      "tip": {
+        "es": "Título, número y si está solicitada o concedida.",
+        "ca": "Títol, número i si està sol·licitada o concedida.",
+        "en": "Title, number and whether it is filed or granted."
+      },
+      "example": {
+        "es": "«Sistema de alimentación para sensores aislados», solicitada en 2025.",
+        "ca": "«Sistema d'alimentació per a sensors aïllats», sol·licitada el 2025.",
+        "en": "“Power system for remote sensors”, filed in 2025."
+      }
+    }
+  },
+  "profiles": {
+    "student": {
+      "headline": {
+        "tip": {
+          "es": "Qué estudias y de qué buscas prácticas.",
+          "ca": "Què estudies i de què busques pràctiques.",
+          "en": "What you study and the kind of internship you want."
+        },
+        "example": {
+          "es": "Estudiante de Telecomunicación. Busco prácticas de redes.",
+          "ca": "Estudiant de Telecomunicació. Busco pràctiques de xarxes.",
+          "en": "Telecom engineering student looking for a networking internship."
+        }
+      },
+      "summary": {
+        "tip": {
+          "es": "El curso, lo que más te interesa y un proyecto que lo demuestre.",
+          "ca": "El curs, el que més t'interessa i un projecte que ho demostri.",
+          "en": "Your year, what interests you most and a project that shows it."
+        },
+        "example": {
+          "es": "Tercer curso. Me interesa la radiofrecuencia; he diseñado y medido una antena de parche.",
+          "ca": "Tercer curs. M'interessa la radiofreqüència; he dissenyat i mesurat una antena de pegat.",
+          "en": "Third year. Interested in RF; I designed and measured a patch antenna."
+        }
+      }
+    },
+    "phd": {
+      "headline": {
+        "tip": {
+          "es": "Tu línea de investigación, con palabras que se busquen.",
+          "ca": "La teva línia de recerca, amb paraules que es busquin.",
+          "en": "Your research line, in words people search for."
+        },
+        "example": {
+          "es": "Doctorando en comunicaciones ópticas.",
+          "ca": "Doctorand en comunicacions òptiques.",
+          "en": "PhD candidate in optical communications."
+        }
+      },
+      "summary": {
+        "tip": {
+          "es": "El problema que investigas y qué has conseguido hasta ahora.",
+          "ca": "El problema que investigues i què has aconseguit fins ara.",
+          "en": "The problem you work on and what you have achieved so far."
+        },
+        "example": {
+          "es": "Investigo receptores coherentes de bajo consumo. Dos artículos de congreso.",
+          "ca": "Investigo receptors coherents de baix consum. Dos articles de congrés.",
+          "en": "I research low-power coherent receivers. Two conference papers."
+        }
+      }
+    },
+    "industry": {
+      "headline": {
+        "tip": {
+          "es": "Tu puesto y tu especialidad.",
+          "ca": "El teu lloc i la teva especialitat.",
+          "en": "Your role and speciality."
+        },
+        "example": {
+          "es": "Ingeniera de radiofrecuencia, cuatro años en redes móviles.",
+          "ca": "Enginyera de radiofreqüència, quatre anys en xarxes mòbils.",
+          "en": "RF engineer, four years in mobile networks."
+        }
+      },
+      "summary": {
+        "tip": {
+          "es": "Años, ámbito y un resultado con cifra.",
+          "ca": "Anys, àmbit i un resultat amb xifra.",
+          "en": "Years, field and one result with a number."
+        },
+        "example": {
+          "es": "Cuatro años optimizando redes 4G y 5G; reduje las llamadas caídas de una zona un 18 %.",
+          "ca": "Quatre anys optimitzant xarxes 4G i 5G; vaig reduir un 18 % les trucades caigudes d'una zona.",
+          "en": "Four years optimising 4G and 5G networks; cut dropped calls in one area by 18%."
+        }
+      }
+    },
+    "faculty": {
+      "headline": {
+        "tip": {
+          "es": "Categoría y área.",
+          "ca": "Categoria i àrea.",
+          "en": "Position and field."
+        },
+        "example": {
+          "es": "Profesor lector de electrónica analógica.",
+          "ca": "Professor lector d'electrònica analògica.",
+          "en": "Lecturer in analogue electronics."
+        }
+      },
+      "summary": {
+        "tip": {
+          "es": "Qué investigas, qué enseñas y desde cuándo.",
+          "ca": "Què investigues, què ensenyes i des de quan.",
+          "en": "What you research, what you teach and since when."
+        },
+        "example": {
+          "es": "Enseño electrónica analógica desde 2019 e investigo sensores de ultrabajo consumo.",
+          "ca": "Ensenyo electrònica analògica des del 2019 i investigo sensors d'ultrabaix consum.",
+          "en": "Teaching analogue electronics since 2019; researching ultra-low-power sensors."
+        }
+      }
+    }
+  }
+}

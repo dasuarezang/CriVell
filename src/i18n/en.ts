@@ -413,7 +413,9 @@ export const en: Dictionary = {
     awards: 'Have you won any awards?',
     custom: 'Your section',
   },
+  tips: { example: 'For example:' },
   start: {
+    telecom: 'I work in telecoms or electronics',
     student: 'I study a degree or a master’s',
     phd: 'I am doing a PhD',
     industry: 'I work or I am looking for work',
