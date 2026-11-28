@@ -32,7 +32,7 @@ Una web abierta para crear un CV de forma exageradamente fácil, nacida en la ET
 |---|---|
 | CV en otro idioma | Cambian títulos y fechas; el contenido sale como se escribió |
 | "Tipo de CV" | Es el perfil: decide qué apartados salen activados y en qué orden |
-| Foto | Opcional, desactivada por defecto, solo en Compacta y Artística |
+| Foto | Opcional y desactivada por defecto en las cuatro plantillas; se coloca donde se quiera (ver "Foto") |
 | Repo y despliegue | `dasuarezang/crivell`, privado al principio; Vercel |
 | Privacidad en `.tex`, `.docx` y JSON | El mismo interruptor que en PDF |
 | "Enviar a empresa" | Sin datos adjuntos por defecto; si se activan, solo lo visible |
@@ -75,6 +75,20 @@ Post-it, cinta washi y resaltador no son decoración fija: se reservan para cuan
 Aprobados los tres bocetos: sobria (ATS-LaTeX), con color (Word) y artística.
 
 La artística da **mucha libertad** y no tiene por qué parecer un cuaderno. El cuaderno es solo una de las hojas de partida. Se afinará con ejemplos que aporte el usuario antes de la Fase 5.
+
+## Cuarta plantilla: Moderna
+
+Barra lateral (contacto, habilidades, idiomas) y columna ancha (perfil, educación, proyectos, experiencia), un color de acento y foto. Se rellena con el asistente, sin montarla en el lienzo. Exporta PDF. Se construye en la Fase 4, junto a la de Word.
+
+## Foto
+
+- Las cuatro plantillas la admiten, incluida ATS-LaTeX. Esto cambia la regla "sin imágenes" de la sección 5.1.
+- Desactivada por defecto.
+- En todas se arrastra sobre la hoja hasta donde se quiera, como en el lienzo, con cuadrícula magnética. Cada plantilla propone un sitio de partida.
+- Si tapa texto, se avisa sin bloquear.
+- En ATS-LaTeX, al activarla se avisa de que algunos filtros de empresa leen peor un CV con foto.
+- La posición forma parte del modelo (Fase 1) y debe respetarse en PDF, `.tex` y `.docx`.
+- Al subirla se comprime y pierde sus metadatos.
 
 ## A criterio de quien construya
 
