@@ -5,6 +5,7 @@ import { PAGE } from '../render/grid'
 import { layoutSheet, type PlacedPhoto } from '../render/layout'
 import { measure, PDF_FONT_OPTIONS, type FontName } from '../render/measure'
 import { missingChars } from '../render/missing'
+import { ATTACHMENT, pack } from './payload'
 
 const pt = (mm: number) => (mm * 72) / 25.4
 const flip = (mm: number) => pt(PAGE.height - mm)
@@ -55,6 +56,8 @@ async function drawPhoto(page: PDFPage, data: string, photo: PlacedPhoto) {
 export async function buildPdf(
   project: Project,
   fonts: Record<FontName, Uint8Array>,
+  /** Lo que se guarda dentro para volver a abrirlo; sin nada, el PDF solo se puede leer. */
+  data: Project | null = null,
 ): Promise<{ bytes: Uint8Array; pages: number; missing: string[] }> {
   const doc = await PDFDocument.create()
   doc.registerFontkit(fontkit)
@@ -70,6 +73,12 @@ export async function buildPdf(
   doc.setProducer(creator)
   doc.setLanguage(project.cvLanguage)
   if (project.header.name.trim()) doc.setTitle(project.header.name.trim())
+
+  if (data)
+    await doc.attach(await pack(data), ATTACHMENT, {
+      mimeType: 'application/gzip',
+      description: 'CriVell',
+    })
 
   const layout = layoutSheet(project, measure)
   const asset = project.assets[project.layout.photo.assetId ?? '']
