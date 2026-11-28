@@ -421,7 +421,7 @@ export const en: Dictionary = {
   },
   tips: { example: 'For example:' },
   start: {
-    telecom: 'I work in telecoms or electronics',
+    telecom: 'I’m in telecoms or electronics',
     student: 'I study a degree or a master’s',
     phd: 'I am doing a PhD',
     industry: 'I work or I am looking for work',

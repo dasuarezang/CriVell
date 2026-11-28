@@ -51,7 +51,7 @@ export function LogoField({ asset, onChange }: Props) {
       <p className="m-0 text-sm">{t('logo.where')}</p>
       {problem && (
         <p role="alert" className="m-0 text-sm text-red">
-          {t(`photo.error.${problem}`)}
+          {t(`photo.errors.${problem}`)}
         </p>
       )}
     </div>

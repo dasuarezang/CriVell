@@ -16,7 +16,14 @@ type Pack = {
 
 const PACKS: Record<Project['pack'], Pack> = { generic, telecom }
 
-export const soundsTelecom = (text: string) => /tele[ck]|telecom|electr[oó]ni/i.test(text)
+/** «Teleco» o «telecomunicaciones», o electrónica como estudios u oficio: no «comercio electrónico». */
+const TELECOM = [
+  /\bteleco(s|m|ms|mmunications?|municaci[oó]n(es)?|municacions?)?(?![a-zà-ú])/i,
+  /\belectronics\b/i,
+  /^\s*electr[oóò]nica\b/i,
+  /(ingenier|enginyer|grado|grau|m[aá]ster|t[eé]cnic|t[èe]cnic|doctor)[^,.]*electr[oóò]ni/i,
+]
+export const soundsTelecom = (text: string) => TELECOM.some((pattern) => pattern.test(text))
 
 /** El consejo más ajustado que haya: perfil, pack y, si no, el general. */
 export function adviceFor(project: Project, key: string): Advice | undefined {

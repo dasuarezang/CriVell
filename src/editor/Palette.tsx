@@ -109,7 +109,7 @@ function ImageButton({ label, onImage }: { label: string; onImage: Props['onImag
       </label>
       {problem && (
         <p role="alert" className="m-0 text-sm text-red">
-          {t(`photo.error.${problem}`)}
+          {t(`photo.errors.${problem}`)}
         </p>
       )}
     </div>
