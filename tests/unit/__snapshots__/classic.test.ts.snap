@@ -1,0 +1,800 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`la hoja clásica no cambia 1`] = `
+"{
+ "pages": [
+  [
+   {
+    "id": "header",
+    "sectionId": "header",
+    "entryId": null,
+    "page": 0,
+    "col": 0,
+    "span": 12,
+    "x": 15,
+    "y": 15,
+    "w": 180,
+    "h": 40,
+    "items": [
+     {
+      "kind": "text",
+      "x": 15,
+      "y": 21.7,
+      "text": "Júlia Soler",
+      "font": "bold",
+      "size": 20,
+      "color": "#1a1a1a"
+     },
+     {
+      "kind": "text",
+      "x": 15,
+      "y": 27.84,
+      "text": "Ingeniera de telecomunicación",
+      "font": "regular",
+      "size": 12,
+      "color": "#1a1a1a"
+     },
+     {
+      "kind": "text",
+      "x": 15,
+      "y": 32.46,
+      "text": "Barcelona · julia@ejemplo.com · 600 000 000",
+      "font": "regular",
+      "size": 10,
+      "color": "#444444"
+     },
+     {
+      "kind": "text",
+      "x": 15,
+      "y": 36.87,
+      "text": "Portafolio: ejemplo.com/julia",
+      "font": "regular",
+      "size": 10,
+      "color": "#444444"
+     },
+     {
+      "kind": "link",
+      "x": 15,
+      "y": 33.52,
+      "w": 45.05,
+      "h": 4.41,
+      "url": "https://ejemplo.com/julia"
+     }
+    ]
+   },
+   {
+    "id": "summary",
+    "sectionId": "summary",
+    "entryId": null,
+    "page": 0,
+    "col": 0,
+    "span": 12,
+    "x": 15,
+    "y": 59,
+    "w": 180,
+    "h": 11.7,
+    "items": [
+     {
+      "kind": "text",
+      "x": 15,
+      "y": 63.02,
+      "text": "Perfil",
+      "font": "bold",
+      "size": 12,
+      "color": "#1a1a1a"
+     },
+     {
+      "kind": "line",
+      "x1": 15,
+      "y1": 64.79,
+      "x2": 195,
+      "y2": 64.79,
+      "color": "#1a1a1a"
+     },
+     {
+      "kind": "text",
+      "x": 15,
+      "y": 69.64,
+      "text": "Busco prácticas de redes",
+      "font": "regular",
+      "size": 10,
+      "color": "#1a1a1a"
+     }
+    ]
+   },
+   {
+    "id": "experience",
+    "sectionId": "experience",
+    "entryId": null,
+    "page": 0,
+    "col": 0,
+    "span": 12,
+    "x": 15,
+    "y": 74.7,
+    "w": 180,
+    "h": 38.16,
+    "items": [
+     {
+      "kind": "text",
+      "x": 15,
+      "y": 78.72,
+      "text": "Experiencia",
+      "font": "bold",
+      "size": 12,
+      "color": "#1a1a1a"
+     },
+     {
+      "kind": "line",
+      "x1": 15,
+      "y1": 80.49,
+      "x2": 195,
+      "y2": 80.49,
+      "color": "#1a1a1a"
+     },
+     {
+      "kind": "text",
+      "x": 15,
+      "y": 85.34,
+      "text": "Redes Ficticias, Girona",
+      "font": "bold",
+      "size": 10,
+      "color": "#1a1a1a"
+     },
+     {
+      "kind": "text",
+      "x": 15,
+      "y": 89.75,
+      "text": "Técnica de redes",
+      "font": "italic",
+      "size": 10,
+      "color": "#1a1a1a"
+     },
+     {
+      "kind": "text",
+      "x": 160.99,
+      "y": 89.75,
+      "text": "feb. 2024 – actualidad",
+      "font": "regular",
+      "size": 10,
+      "color": "#444444"
+     },
+     {
+      "kind": "text",
+      "x": 16,
+      "y": 94.16,
+      "text": "•",
+      "font": "regular",
+      "size": 10,
+      "color": "#1a1a1a"
+     },
+     {
+      "kind": "text",
+      "x": 19,
+      "y": 94.16,
+      "text": "Documenté los equipos",
+      "font": "regular",
+      "size": 10,
+      "color": "#1a1a1a"
+     },
+     {
+      "kind": "text",
+      "x": 15,
+      "y": 98.57,
+      "text": "Becaria",
+      "font": "italic",
+      "size": 10,
+      "color": "#1a1a1a"
+     },
+     {
+      "kind": "text",
+      "x": 176.78,
+      "y": 98.57,
+      "text": "2022 – 2023",
+      "font": "regular",
+      "size": 10,
+      "color": "#444444"
+     },
+     {
+      "kind": "text",
+      "x": 16,
+      "y": 102.98,
+      "text": "•",
+      "font": "regular",
+      "size": 10,
+      "color": "#1a1a1a"
+     },
+     {
+      "kind": "text",
+      "x": 19,
+      "y": 102.98,
+      "text": "Cableé armarios",
+      "font": "regular",
+      "size": 10,
+      "color": "#1a1a1a"
+     },
+     {
+      "kind": "text",
+      "x": 19,
+      "y": 107.39,
+      "text": "“Resolutiva y clara”",
+      "font": "italic",
+      "size": 10,
+      "color": "#444444"
+     },
+     {
+      "kind": "text",
+      "x": 19,
+      "y": 111.8,
+      "text": "Persona Inventada, Jefa de equipo",
+      "font": "regular",
+      "size": 10,
+      "color": "#444444"
+     }
+    ]
+   },
+   {
+    "id": "education",
+    "sectionId": "education",
+    "entryId": null,
+    "page": 0,
+    "col": 0,
+    "span": 12,
+    "x": 15,
+    "y": 116.86,
+    "w": 180,
+    "h": 24.93,
+    "items": [
+     {
+      "kind": "text",
+      "x": 15,
+      "y": 120.88,
+      "text": "Educación",
+      "font": "bold",
+      "size": 12,
+      "color": "#1a1a1a"
+     },
+     {
+      "kind": "line",
+      "x1": 15,
+      "y1": 122.65,
+      "x2": 195,
+      "y2": 122.65,
+      "color": "#1a1a1a"
+     },
+     {
+      "kind": "text",
+      "x": 15,
+      "y": 127.5,
+      "text": "Grado en Telecomunicación",
+      "font": "bold",
+      "size": 10,
+      "color": "#1a1a1a"
+     },
+     {
+      "kind": "text",
+      "x": 160.99,
+      "y": 127.5,
+      "text": "feb. 2024 – actualidad",
+      "font": "regular",
+      "size": 10,
+      "color": "#444444"
+     },
+     {
+      "kind": "text",
+      "x": 15,
+      "y": 131.91,
+      "text": "Universidad Inventada",
+      "font": "regular",
+      "size": 10,
+      "color": "#1a1a1a"
+     },
+     {
+      "kind": "text",
+      "x": 15,
+      "y": 136.32,
+      "text": "Mención en sistemas",
+      "font": "regular",
+      "size": 10,
+      "color": "#1a1a1a"
+     },
+     {
+      "kind": "text",
+      "x": 16,
+      "y": 140.73,
+      "text": "•",
+      "font": "regular",
+      "size": 10,
+      "color": "#1a1a1a"
+     },
+     {
+      "kind": "text",
+      "x": 19,
+      "y": 140.73,
+      "text": "Matrícula en Señales",
+      "font": "regular",
+      "size": 10,
+      "color": "#1a1a1a"
+     }
+    ]
+   },
+   {
+    "id": "projects",
+    "sectionId": "projects",
+    "entryId": null,
+    "page": 0,
+    "col": 0,
+    "span": 12,
+    "x": 15,
+    "y": 145.79,
+    "w": 180,
+    "h": 24.93,
+    "items": [
+     {
+      "kind": "text",
+      "x": 15,
+      "y": 149.81,
+      "text": "Proyectos",
+      "font": "bold",
+      "size": 12,
+      "color": "#1a1a1a"
+     },
+     {
+      "kind": "line",
+      "x1": 15,
+      "y1": 151.58,
+      "x2": 195,
+      "y2": 151.58,
+      "color": "#1a1a1a"
+     },
+     {
+      "kind": "text",
+      "x": 15,
+      "y": 156.43,
+      "text": "Filtro FIR",
+      "font": "bold",
+      "size": 10,
+      "color": "#1a1a1a"
+     },
+     {
+      "kind": "text",
+      "x": 160.99,
+      "y": 156.43,
+      "text": "feb. 2024 – actualidad",
+      "font": "regular",
+      "size": 10,
+      "color": "#444444"
+     },
+     {
+      "kind": "text",
+      "x": 15,
+      "y": 160.84,
+      "text": "MATLAB, VHDL",
+      "font": "regular",
+      "size": 10,
+      "color": "#444444"
+     },
+     {
+      "kind": "text",
+      "x": 16,
+      "y": 165.25,
+      "text": "•",
+      "font": "regular",
+      "size": 10,
+      "color": "#1a1a1a"
+     },
+     {
+      "kind": "text",
+      "x": 19,
+      "y": 165.25,
+      "text": "Diseñé el filtro",
+      "font": "regular",
+      "size": 10,
+      "color": "#1a1a1a"
+     },
+     {
+      "kind": "text",
+      "x": 15,
+      "y": 169.66,
+      "text": "ejemplo.com/filtro",
+      "font": "regular",
+      "size": 10,
+      "color": "#444444"
+     },
+     {
+      "kind": "link",
+      "x": 15,
+      "y": 166.31,
+      "w": 28.43,
+      "h": 4.41,
+      "url": "https://ejemplo.com/filtro"
+     }
+    ]
+   },
+   {
+    "id": "skills",
+    "sectionId": "skills",
+    "entryId": null,
+    "page": 0,
+    "col": 0,
+    "span": 12,
+    "x": 15,
+    "y": 174.72,
+    "w": 180,
+    "h": 11.7,
+    "items": [
+     {
+      "kind": "text",
+      "x": 15,
+      "y": 178.74,
+      "text": "Habilidades",
+      "font": "bold",
+      "size": 12,
+      "color": "#1a1a1a"
+     },
+     {
+      "kind": "line",
+      "x1": 15,
+      "y1": 180.51,
+      "x2": 195,
+      "y2": 180.51,
+      "color": "#1a1a1a"
+     },
+     {
+      "kind": "text",
+      "x": 15,
+      "y": 185.37,
+      "text": "Programación:",
+      "font": "bold",
+      "size": 10,
+      "color": "#1a1a1a"
+     },
+     {
+      "kind": "text",
+      "x": 42.19,
+      "y": 185.37,
+      "text": "Python, C",
+      "font": "regular",
+      "size": 10,
+      "color": "#1a1a1a"
+     }
+    ]
+   },
+   {
+    "id": "languages",
+    "sectionId": "languages",
+    "entryId": null,
+    "page": 0,
+    "col": 0,
+    "span": 12,
+    "x": 15,
+    "y": 190.42,
+    "w": 180,
+    "h": 11.7,
+    "items": [
+     {
+      "kind": "text",
+      "x": 15,
+      "y": 194.45,
+      "text": "Idiomas",
+      "font": "bold",
+      "size": 12,
+      "color": "#1a1a1a"
+     },
+     {
+      "kind": "line",
+      "x1": 15,
+      "y1": 196.22,
+      "x2": 195,
+      "y2": 196.22,
+      "color": "#1a1a1a"
+     },
+     {
+      "kind": "text",
+      "x": 15,
+      "y": 201.07,
+      "text": "Inglés:",
+      "font": "bold",
+      "size": 10,
+      "color": "#1a1a1a"
+     },
+     {
+      "kind": "text",
+      "x": 27.88,
+      "y": 201.07,
+      "text": "Avanzado",
+      "font": "regular",
+      "size": 10,
+      "color": "#1a1a1a"
+     }
+    ]
+   },
+   {
+    "id": "certifications",
+    "sectionId": "certifications",
+    "entryId": null,
+    "page": 0,
+    "col": 0,
+    "span": 12,
+    "x": 15,
+    "y": 206.12,
+    "w": 180,
+    "h": 16.11,
+    "items": [
+     {
+      "kind": "text",
+      "x": 15,
+      "y": 210.15,
+      "text": "Certificaciones",
+      "font": "bold",
+      "size": 12,
+      "color": "#1a1a1a"
+     },
+     {
+      "kind": "line",
+      "x1": 15,
+      "y1": 211.92,
+      "x2": 195,
+      "y2": 211.92,
+      "color": "#1a1a1a"
+     },
+     {
+      "kind": "text",
+      "x": 15,
+      "y": 216.77,
+      "text": "Certificado de redes",
+      "font": "bold",
+      "size": 10,
+      "color": "#1a1a1a"
+     },
+     {
+      "kind": "text",
+      "x": 187.94,
+      "y": 216.77,
+      "text": "2025",
+      "font": "regular",
+      "size": 10,
+      "color": "#444444"
+     },
+     {
+      "kind": "text",
+      "x": 15,
+      "y": 221.18,
+      "text": "Academia Falsa",
+      "font": "regular",
+      "size": 10,
+      "color": "#1a1a1a"
+     }
+    ]
+   },
+   {
+    "id": "publications",
+    "sectionId": "publications",
+    "entryId": null,
+    "page": 0,
+    "col": 0,
+    "span": 12,
+    "x": 15,
+    "y": 226.24,
+    "w": 180,
+    "h": 20.52,
+    "items": [
+     {
+      "kind": "text",
+      "x": 15,
+      "y": 230.26,
+      "text": "Publicaciones",
+      "font": "bold",
+      "size": 12,
+      "color": "#1a1a1a"
+     },
+     {
+      "kind": "line",
+      "x1": 15,
+      "y1": 232.03,
+      "x2": 195,
+      "y2": 232.03,
+      "color": "#1a1a1a"
+     },
+     {
+      "kind": "text",
+      "x": 15,
+      "y": 236.88,
+      "text": "Antenas pequeñas",
+      "font": "bold",
+      "size": 10,
+      "color": "#1a1a1a"
+     },
+     {
+      "kind": "text",
+      "x": 187.94,
+      "y": 236.88,
+      "text": "2025",
+      "font": "regular",
+      "size": 10,
+      "color": "#444444"
+     },
+     {
+      "kind": "text",
+      "x": 15,
+      "y": 241.29,
+      "text": "Revista Falsa",
+      "font": "italic",
+      "size": 10,
+      "color": "#1a1a1a"
+     },
+     {
+      "kind": "text",
+      "x": 15,
+      "y": 245.7,
+      "text": "a.example",
+      "font": "regular",
+      "size": 10,
+      "color": "#444444"
+     },
+     {
+      "kind": "link",
+      "x": 15,
+      "y": 242.35,
+      "w": 15.38,
+      "h": 4.41,
+      "url": "https://a.example"
+     }
+    ]
+   },
+   {
+    "id": "volunteering",
+    "sectionId": "volunteering",
+    "entryId": null,
+    "page": 0,
+    "col": 0,
+    "span": 12,
+    "x": 15,
+    "y": 250.76,
+    "w": 180,
+    "h": 20.52,
+    "items": [
+     {
+      "kind": "text",
+      "x": 15,
+      "y": 254.78,
+      "text": "Voluntariado",
+      "font": "bold",
+      "size": 12,
+      "color": "#1a1a1a"
+     },
+     {
+      "kind": "line",
+      "x1": 15,
+      "y1": 256.55,
+      "x2": 195,
+      "y2": 256.55,
+      "color": "#1a1a1a"
+     },
+     {
+      "kind": "text",
+      "x": 15,
+      "y": 261.4,
+      "text": "Club de radio, Reus",
+      "font": "bold",
+      "size": 10,
+      "color": "#1a1a1a"
+     },
+     {
+      "kind": "text",
+      "x": 15,
+      "y": 265.81,
+      "text": "Tesorero",
+      "font": "italic",
+      "size": 10,
+      "color": "#1a1a1a"
+     },
+     {
+      "kind": "text",
+      "x": 160.99,
+      "y": 265.81,
+      "text": "feb. 2024 – actualidad",
+      "font": "regular",
+      "size": 10,
+      "color": "#444444"
+     },
+     {
+      "kind": "text",
+      "x": 16,
+      "y": 270.22,
+      "text": "•",
+      "font": "regular",
+      "size": 10,
+      "color": "#1a1a1a"
+     },
+     {
+      "kind": "text",
+      "x": 19,
+      "y": 270.22,
+      "text": "Llevé las cuentas",
+      "font": "regular",
+      "size": 10,
+      "color": "#1a1a1a"
+     }
+    ]
+   }
+  ],
+  [
+   {
+    "id": "awards",
+    "sectionId": "awards",
+    "entryId": null,
+    "page": 1,
+    "col": 0,
+    "span": 12,
+    "x": 15,
+    "y": 15,
+    "w": 180,
+    "h": 20.52,
+    "items": [
+     {
+      "kind": "text",
+      "x": 15,
+      "y": 19.02,
+      "text": "Premios",
+      "font": "bold",
+      "size": 12,
+      "color": "#1a1a1a"
+     },
+     {
+      "kind": "line",
+      "x1": 15,
+      "y1": 20.79,
+      "x2": 195,
+      "y2": 20.79,
+      "color": "#1a1a1a"
+     },
+     {
+      "kind": "text",
+      "x": 15,
+      "y": 25.64,
+      "text": "Primer premio",
+      "font": "bold",
+      "size": 10,
+      "color": "#1a1a1a"
+     },
+     {
+      "kind": "text",
+      "x": 187.94,
+      "y": 25.64,
+      "text": "2024",
+      "font": "regular",
+      "size": 10,
+      "color": "#444444"
+     },
+     {
+      "kind": "text",
+      "x": 15,
+      "y": 30.05,
+      "text": "Feria",
+      "font": "regular",
+      "size": 10,
+      "color": "#1a1a1a"
+     },
+     {
+      "kind": "text",
+      "x": 15,
+      "y": 34.46,
+      "text": "Al prototipo",
+      "font": "regular",
+      "size": 10,
+      "color": "#1a1a1a"
+     }
+    ]
+   }
+  ]
+ ],
+ "photo": {
+  "page": 0,
+  "x": 165,
+  "y": 15,
+  "w": 30,
+  "h": 40,
+  "rotation": 0
+ }
+}"
+`;
