@@ -12,5 +12,7 @@ export default defineConfig({
     globals: true,
     setupFiles: './tests/unit/setup.ts',
     include: ['tests/unit/**/*.test.{ts,tsx}'],
+    // las pruebas que recorren la interfaz pasan de 5 s con la máquina cargada
+    testTimeout: 15_000,
   },
 })
